@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+
+/* Chrome is cool (basalt and patina). Warm colours appear only where there is risk. */
+:root {
+  color-scheme: light;
+  --page: #edf2f2; --surface: #ffffff; --raise: #f5f8f8; --ink: #17262b; --soft: #52646b; --line: #d2dcde;
+  --patina: #0f5f66; --patina-ink: #ffffff; --wash: #deecec; --nav: #1b2f36; --nav-ink: #d6e2e4; --nav-on: #2b4750;
+  --critical: #9c1433; --high: #d4501e; --medium: #e0a81a; --low: #3a78ad; --info: #8a979c; --stone: #c3ced1; --hollow: #e6ebec;
+  --good: #23795a;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0f191d; --surface: #18242a; --raise: #1f2d34; --ink: #e6eef0; --soft: #9fb1b7; --line: #2e3f46;
+  --patina: #6cc0c4; --patina-ink: #0d1c1f; --wash: #1f3a3f; --nav: #0a1316; --nav-ink: #c7d5d8; --nav-on: #1c3037;
+  --critical: #b7014d; --high: #cf5604; --medium: #b79909; --low: #4a8cc6; --info: #7f8e94; --stone: #41545b; --hollow: #26353b;
+  --good: #5bbd93;
+}
+@theme inline {
+  --color-page: var(--page); --color-surface: var(--surface); --color-raise: var(--raise); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line);
+  --color-patina: var(--patina); --color-patina-ink: var(--patina-ink); --color-wash: var(--wash); --color-nav: var(--nav); --color-nav-ink: var(--nav-ink); --color-nav-on: var(--nav-on);
+  --color-critical: var(--critical); --color-high: var(--high); --color-medium: var(--medium); --color-low: var(--low); --color-info: var(--info); --color-stone: var(--stone); --color-good: var(--good);
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+}
+@layer base {
+  html { font-family: var(--font-sans); background: var(--page); color: var(--ink); font-size: 15px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+  html[lang='ar'] { line-height: 1.75; }
+  body { margin: 0; min-height: 100dvh; }
+  h1 { font-size: 1.8rem; line-height: 1.3; font-weight: 700; }
+  h2 { font-size: 1.15rem; line-height: 1.4; font-weight: 600; }
+  h3 { font-size: 1rem; font-weight: 600; }
+  a { color: var(--patina); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.55; }
+  :focus-visible { outline: 2px solid var(--patina); outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: var(--wash); }
+}
+@layer components {
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+  .field { width: 100%; background: var(--surface); border: 1px solid var(--stone); border-radius: 4px; padding: 0.45rem 0.7rem; color: var(--ink); min-height: 2.5rem; }
+  select.field { width: auto; max-width: 100%; }
+  textarea.field { min-height: 5rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.5rem; padding: 0.35rem 1rem; border-radius: 4px; font-weight: 600; border: 1px solid var(--stone); background: var(--surface); color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--raise); border-color: var(--patina); }
+  .btn-main { background: var(--patina); border-color: var(--patina); color: var(--patina-ink); }
+  .btn-main:hover:not(:disabled) { background: var(--patina); filter: brightness(1.12); }
+  .btn-quiet { border-color: transparent; background: transparent; color: var(--patina); padding-inline: 0.6rem; }
+  .btn-danger { color: var(--critical); }
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th { text-align: start; font-weight: 500; color: var(--soft); padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--stone); white-space: nowrap; font-size: 0.93rem; }
+  .tbl td { text-align: start; vertical-align: top; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); }
+  .tbl tbody tr:last-child td { border-bottom: 0; }
+  .tbl .num { text-align: end; font-variant-numeric: tabular-nums; }
+  .tbl tbody tr.link { cursor: pointer; }
+  .tbl tbody tr.link:hover { background: var(--raise); }
+  .scroll-x { overflow-x: auto; position: relative; }
+  .code { font-family: var(--font-mono); font-size: 0.9em; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+  .tbl .code { overflow-wrap: break-word; }
+  [dir='rtl'] .code { text-align: right; }
+  [dir='rtl'] textarea.code, [dir='rtl'] input.code { text-align: left; }
+  .snippet { font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.6; direction: ltr; text-align: left; white-space: pre; overflow-x: auto; background: var(--raise); border: 1px solid var(--line); border-radius: 4px; padding: 0.8rem 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brick-in { animation: lay 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+  @keyframes lay { from { opacity: 0; transform: translateY(-9px); } }
+}
+@media (forced-colors: active) { .swatch { forced-color-adjust: none; } }

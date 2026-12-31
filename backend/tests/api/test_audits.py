@@ -31,6 +31,7 @@ def test_workflow(client, db):
         assert c.get(f"/api/audits/{aid}/model/{part}").status_code == 200
     dash = c.get("/api/dashboard").json()
     assert dash["totals"]["rules"] == 17 and dash["totals"]["critical"] == 4 and dash["posture"]["lowest"] == a["posture"] and dash["firewalls"][0]["wall"]
+    assert c.get("/api/firewalls").json()[0]["hostname"] == "RUH-BR01-FW"                    # lets the interface recognise the next version
 
 
 def test_stored_configuration_is_encrypted_and_masked(client, db):

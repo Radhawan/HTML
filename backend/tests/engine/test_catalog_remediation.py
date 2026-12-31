@@ -7,7 +7,7 @@ import pytest
 import fwaudit.remediation as rem
 from fwaudit.catalog import CHECKS, CONTROLS, LANGS, TERMS, controls, placeholders, render, term
 
-from .helpers import audit, conf, pol, sample
+from .helpers import SAMPLES, audit, conf, pol, sample
 from .test_checks import CASES
 
 PARAMS = json.loads((Path(rem.__file__).parent / "fortios_params.json").read_text())["sections"]
@@ -120,3 +120,19 @@ def test_rollback_restores_the_original_values():
     assert "set admintimeout 480" in f.remediation.rollback
     f = next(x for x in r.findings if x.check_id == "MGMT_EXPOSED")
     assert "set allowaccess ping https ssh http fgfm" in f.remediation.rollback and "set allowaccess ping fgfm" in f.remediation.commands
+
+
+def test_displayed_settings_and_comparison_fields_are_translated():
+    from app.compare import RULE_FIELDS, TABLES
+    from fwaudit.catalog import TERMS
+
+
+    fields = {*RULE_FIELDS, *(f for _, l in TABLES.values() for f in l), "id", "position", "interfaces", "sources", "min_tls", "certificate", "port"}
+    missing = {f"fld_{f}" for f in fields} - set(TERMS)
+    for p in sorted(SAMPLES.rglob("*.*")):
+        if p.suffix not in (".conf", ".cfg", ".xml"):
+            continue
+        for k in audit(p.read_bytes()).config.settings:
+            if k not in TERMS and k.rsplit(".", 1)[0] not in TERMS:
+                missing.add(k)
+    assert not missing

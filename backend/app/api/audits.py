@@ -68,7 +68,7 @@ def firewalls(u: Viewer, db: DB) -> list[dict]:
     out = []
     for f in db.scalars(select(Firewall).where(Firewall.org_id == u.org_id).order_by(Firewall.name)):
         a = last.get(f.id)
-        out.append(fw_view(f) | {"last_audit": audit_view(a) if a else None, "audits": db.scalar(select(func.count()).select_from(Audit).where(Audit.firewall_id == f.id))})
+        out.append(fw_view(f) | {"last_audit": audit_view(a) if a else None, "hostname": ((a.summary or {}).get("device") or {}).get("hostname", "") if a else "", "audits": db.scalar(select(func.count()).select_from(Audit).where(Audit.firewall_id == f.id))})
     return out
 
 
