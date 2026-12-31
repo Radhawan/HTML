@@ -7,7 +7,7 @@ RULE_ANY_ANY:
     w: "Rule {rule} ({rule_name}), position {position}, accepts traffic from {src_zone} to {dst_zone} with source, destination and service all unrestricted."
     y: The rule removes the access control function between these zones. Every host behind the destination side is reachable on all 65,535 TCP and UDP ports, and new systems become exposed the moment they are connected.
     a: An attacker who can send traffic from {src_kind:t} scans the whole destination side, finds one vulnerable or weakly protected service and uses the same rule to move on to further systems.
-    b: Compromise is limited only by the security of each individual host. Containment during an incident is not possible at this enforcement point, and the rule fails most audit frameworks outright.
+    b: Compromise is limited only by the security of each individual host. Containment during an incident is not possible at this enforcement point.
     f: Replace the rule with specific rules that name the required sources, destinations and services, then remove it.
     s: ["Enable full traffic logging on rule {rule} and collect at least two business weeks of traffic.", "Group the observed flows by application owner and confirm which are required.", "Create specific allow rules above rule {rule} for the confirmed flows.", "Watch the hit count of rule {rule}; when legitimate hits stop, disable it for one change window, then delete it."]
     e: Named source and destination objects, a defined service list, logging of all sessions, and security profiles on every allow rule between these zones.
@@ -17,7 +17,7 @@ RULE_ANY_ANY:
     w: "القاعدة {rule} ({rule_name}) في الترتيب {position} تقبل المرور من {src_zone} إلى {dst_zone} دون أي قيد على المصدر أو الوجهة أو الخدمة."
     y: تلغي هذه القاعدة وظيفة التحكم في الوصول بين هاتين المنطقتين. كل جهاز في جهة الوجهة يصبح قابلاً للوصول على جميع منافذ TCP وUDP، وأي نظام جديد ينكشف فور توصيله بالشبكة.
     a: مهاجم قادر على الإرسال من {src_kind:t} يفحص جهة الوجهة بالكامل، ويجد خدمة واحدة ضعيفة، ثم يستخدم القاعدة نفسها للانتقال إلى أنظمة أخرى.
-    b: لا يحد من الاختراق سوى حماية كل جهاز على حدة. لا يمكن احتواء الحوادث عند نقطة التحكم هذه، كما تخالف القاعدة معظم أطر التدقيق بشكل صريح.
+    b: لا يحد من الاختراق سوى حماية كل جهاز على حدة، ولا يمكن احتواء الحوادث عند نقطة التحكم هذه.
     f: استبدل القاعدة بقواعد محددة تسمي المصادر والوجهات والخدمات المطلوبة، ثم احذفها.
     s: ["فعّل التسجيل الكامل للمرور على القاعدة {rule} واجمع البيانات لأسبوعي عمل على الأقل.", "صنّف التدفقات المرصودة حسب مالك التطبيق وأكّد المطلوب منها.", "أنشئ قواعد سماح محددة أعلى القاعدة {rule} للتدفقات المؤكدة.", "راقب عداد القاعدة {rule}، وعند توقف الاستخدام المشروع عطّلها لنافذة تغيير واحدة ثم احذفها."]
     e: كائنات مصدر ووجهة مسماة، وقائمة خدمات محددة، وتسجيل لجميع الجلسات، وملفات حماية على كل قاعدة سماح بين هاتين المنطقتين.

@@ -261,7 +261,7 @@ MGMT_WEAK_TLS:
     w: "HTTPS administration accepts {versions}."
     y: These versions have known weaknesses and were withdrawn by the IETF (RFC 8996).
     a: An attacker on the path forces an old version and attacks the session.
-    b: Failure of common compliance requirements and weaker protection of administrator sessions.
+    b: Weaker protection of administrator sessions. An intercepted session gives control over the firewall.
     f: Allow only TLS 1.2 and TLS 1.3.
     s: ["Check that administrator browsers and tools support TLS 1.2.", "Remove the old versions."]
     o: Low.
@@ -270,7 +270,7 @@ MGMT_WEAK_TLS:
     w: "تقبل الإدارة عبر HTTPS الإصدارات {versions}."
     y: لهذه الإصدارات نقاط ضعف معروفة وقد سحبتها IETF (وثيقة RFC 8996).
     a: يجبر مهاجم على المسار استخدام إصدار قديم ثم يهاجم الجلسة.
-    b: مخالفة متطلبات امتثال شائعة وحماية أضعف لجلسات المسؤولين.
+    b: حماية أضعف لجلسات المسؤولين. واعتراض جلسة واحدة يمنح السيطرة على الجدار الناري.
     f: اسمح فقط بـ TLS 1.2 وTLS 1.3.
     s: ["تأكد أن متصفحات وأدوات المسؤولين تدعم TLS 1.2.", "أزل الإصدارات القديمة."]
     o: منخفض.
@@ -360,7 +360,7 @@ SYS_EOS:
     w: "Standard support for branch {branch} ended on {date}. An extended support contract, if one exists, is not visible in the configuration."
     y: New vulnerabilities in this branch are normally not fixed. This finding is about support status. The audit does not test for specific vulnerabilities.
     a: A vulnerability published after the end date is used against the device, and no patch exists.
-    b: Rising risk over time and non-compliance with patching requirements.
+    b: Rising risk over time, because newly found flaws stay open.
     f: Upgrade to a supported branch that is recommended for the hardware model.
     s: ["Check the support contract and the recommended release for the model.", "Read the upgrade path and release notes.", "Back up the configuration and test the upgrade.", "Upgrade in a maintenance window."]
     o: High. The upgrade restarts the device. Plan a maintenance window.
@@ -369,7 +369,7 @@ SYS_EOS:
     w: "انتهى الدعم القياسي للفرع {branch} في {date}. ولا يظهر في الإعدادات ما إذا كان هناك عقد دعم ممدد."
     y: لا تُعالج عادة الثغرات الجديدة في هذا الفرع. تخص هذه النتيجة حالة الدعم، ولا يختبر التدقيق وجود ثغرات بعينها.
     a: تُستخدم ضد الجهاز ثغرة نُشرت بعد تاريخ الانتهاء ولا يوجد لها تصحيح.
-    b: خطر متزايد مع الوقت ومخالفة لمتطلبات التحديث.
+    b: خطر متزايد مع الوقت، لأن الثغرات المكتشفة حديثاً تبقى مفتوحة.
     f: رقِّ الجهاز إلى فرع مدعوم موصى به لطراز العتاد.
     s: ["تحقق من عقد الدعم والإصدار الموصى به للطراز.", "اقرأ مسار الترقية وملاحظات الإصدار.", "خذ نسخة احتياطية واختبر الترقية.", "نفّذ الترقية في نافذة صيانة."]
     o: مرتفع. تعيد الترقية تشغيل الجهاز، لذا خطط لنافذة صيانة.

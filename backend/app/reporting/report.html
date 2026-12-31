@@ -98,7 +98,7 @@ h2{string-set:sec content()}
 {% else %}
 body{background:#e9edee}main,.cover,.toc{max-width:1080px;margin:0 auto;background:#fff;padding:3em 4em}
 .cover{padding-bottom:0}.cover .wall{display:block;width:100%;height:auto;margin-top:3em}
-@media(max-width:700px){main,.cover,.toc{padding:1.5em 1.1em}.grid{display:block;overflow-x:auto}}
+@media(max-width:700px){main,.cover,.toc{padding:1.5em 1.1em}table{display:block;max-width:100%;overflow-x:auto}.kv,.facts{display:table;table-layout:fixed}.kv th,.facts th{width:38%}.kv td,.facts td,.kv .t,.facts .t{overflow-wrap:anywhere;white-space:normal}.kv{min-width:0;width:100%}section>svg{max-width:100%;height:auto}}
 @media print{body{background:#fff}main,.cover,.toc{max-width:none;padding:0}}
 {% endif %}
 .cover h1{font-size:{{ '34pt' if pdf else '2.9em' }};margin:.15em 0 .2em;overflow-wrap:anywhere}

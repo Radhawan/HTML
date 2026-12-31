@@ -84,7 +84,8 @@ def collect(db: Session, r: Report) -> dict[str, Any]:
     m, summ = a.model, a.summary
     st = summ["stats"]
     kind = r.kind
-    chosen = tuple(x for x in SECTIONS if x in (o.get("sections") or [])) if kind == "custom" else KINDS[kind]
+    # coverage and limits are part of every report, also when the sections are chosen by hand
+    chosen = tuple(x for x in SECTIONS if x == "coverage" or x in (o.get("sections") or [])) if kind == "custom" else KINDS[kind]
     outcomes = {x["check_id"]: x for x in summ["outcomes"]}
     by_cat: dict[str, Counter] = {}
     by_zone: dict[str, Counter] = {}

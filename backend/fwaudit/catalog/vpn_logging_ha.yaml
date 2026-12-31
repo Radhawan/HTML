@@ -5,7 +5,7 @@ VPN_WEAK_CRYPTO:
     w: "Phase {phase} of tunnel {tunnel} (peer {peer}) offers {proposals}. Weak algorithms are {algorithms}. {strong_also?Stronger proposals are also offered, but the peer can select the weak one.|No strong proposal is offered.}"
     y: DES and 3DES use 64-bit blocks, and DES keys can be searched completely. MD5 and SHA-1 are retired for new use.
     a: An attacker who records the tunnel traffic attacks the weak cipher later.
-    b: Data between the sites may be disclosed. Most compliance frameworks do not accept these algorithms.
+    b: Data between the sites may be disclosed or changed on the way.
     f: Use AES-256-GCM, or AES-256 with SHA-256 or stronger, on both sides.
     s: ["Agree on new proposals with the peer.", "Add the strong proposal on both sides.", "Check that the tunnel uses it.", "Remove the weak proposals."]
     o: Medium. The tunnel restarts, and a mismatch interrupts it. Change both sides together.
@@ -14,7 +14,7 @@ VPN_WEAK_CRYPTO:
     w: "تعرض المرحلة {phase} من النفق {tunnel} (الطرف {peer}) الخيارات {proposals}. الخوارزميات الضعيفة هي {algorithms}. {strong_also?توجد خيارات أقوى أيضاً، لكن الطرف الآخر يستطيع اختيار الضعيف.|لا يوجد أي خيار قوي.}"
     y: يستخدم DES و3DES كتلاً بطول 64 بت، ويمكن البحث في مفاتيح DES بالكامل. أما MD5 وSHA-1 فقد أُوقف استخدامهما الجديد.
     a: يسجل المهاجم مرور النفق ثم يهاجم التشفير الضعيف لاحقاً.
-    b: قد تنكشف البيانات بين المواقع، ولا تقبل معظم أطر الامتثال هذه الخوارزميات.
+    b: قد تنكشف البيانات المتبادلة بين المواقع أو تُعدَّل في الطريق.
     f: استخدم AES-256-GCM، أو AES-256 مع SHA-256 أو أقوى، على الطرفين.
     s: ["اتفق على الخيارات الجديدة مع الطرف الآخر.", "أضف الخيار القوي على الطرفين.", "تأكد أن النفق يستخدمه.", "أزل الخيارات الضعيفة."]
     o: متوسط. يُعاد تشغيل النفق وينقطع عند عدم التطابق، لذا غيّر الطرفين معاً.

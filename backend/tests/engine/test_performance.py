@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from .helpers import conf, pol
+from .helpers import audit, conf, pol
 
 pytestmark = pytest.mark.slow
 BACKEND = Path(__file__).resolve().parents[2]
@@ -65,3 +65,13 @@ def test_deep_group_nesting():
     groups = "config firewall addrgrp\n" + "".join(f'edit "n{i}"\nset member "n{i + 1}" "n{i + 2}"\nnext\n' for i in range(400)) + 'edit "n400"\nset member "all"\nnext\nedit "n401"\nset member "n0"\nnext\nend\n'
     m = measure(conf(pol(1, s="n0"), pre=groups))
     assert m["seconds"] < 20 and not m["errors"]
+
+
+def test_a_limited_comparison_is_reported():
+    """More overlapping rules than the engine compares: the user must be told, not only the statistics."""
+    svcs = "config firewall service custom\n" + "".join(f'edit "u{i}"\nset tcp-portrange {1000 + 2 * i}\nnext\n' for i in range(320)) + "end\n"
+    res = audit(conf(*[pol(i + 1, s="h1", svc=f"u{i}") for i in range(320)], pol(900, s="lan-net", svc="ALL"), pre=svcs))
+    issue = next(x for x in res.config.parse.issues if x.code == "relations_limited")
+    assert issue.level == "warning" and issue.detail == "900"
+    out = next(o for o in res.outcomes if o.check_id == "REL_SHADOWED_UNION")
+    assert out.status == "not_assessable" and "900" in out.detail

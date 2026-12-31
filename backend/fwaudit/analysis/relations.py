@@ -7,6 +7,7 @@ wins, per VDOM/ACL/rulebase). Opaque values (FQDN, geography, dynamic groups) ne
 """
 from __future__ import annotations
 
+from ..model import ParseIssue
 from ..sets import covered_by_union
 from .base import Context, RuleView, module, short
 from .index import Masks, bits
@@ -39,7 +40,7 @@ def effective(v: RuleView, k: int, vs: list[RuleView], before: int) -> bool:
         "REL_SHADOWED_UNION", "REL_PARTIAL_BYPASS", "REL_PARTIAL_ALLOW", "REL_OVERLAP_TREATMENT", "REL_NEVER_MATCH")
 def relations(ctx: Context) -> None:
     links: dict[str, list[dict]] = {}
-    gave_up = pairs = 0
+    pairs, gave_up = 0, []
 
     def link(a: RuleView, b: RuleView, kind: str) -> None:
         links.setdefault(a.r.key, []).append({"rule": b.r.id, "key": b.r.key, "kind": kind})
@@ -123,11 +124,11 @@ def relations(ctx: Context) -> None:
             wide = v.src.is_any and v.dst.is_any and v.svc.is_any
             if len(cand) >= 2 and not wide:
                 if len(cand) > UNION_CANDIDATES:
-                    gave_up += 1
+                    gave_up.append(v.r.id)
                 else:
                     res = covered_by_union(v.box, [vs[k].box for k in cand])
                     if res is None:
-                        gave_up += 1
+                        gave_up.append(v.r.id)
                     elif res:
                         dead |= 1 << j
                         o = [vs[k] for k in cand]
@@ -166,4 +167,6 @@ def relations(ctx: Context) -> None:
         ctx.stats["relation_pairs"] = pairs
     ctx.stats["relation_links"] = links
     if gave_up:
-        ctx.stats["relation_unproven"] = gave_up
+        ctx.stats["relation_unproven"] = len(gave_up)
+        ctx.na(["REL_SHADOWED_UNION"], "na_relation_limit", short(gave_up))          # stays "issues found" when other rules have the finding
+        ctx.cfg.parse.issues.append(ParseIssue(level="warning", code="relations_limited", detail=short(gave_up, 30)))

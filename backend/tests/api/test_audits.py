@@ -195,7 +195,8 @@ def test_reports(client):
     h = c.get(f"/api/reports/{mk(format='html', kind='full', language='ar').json()['id']}/download").text
     assert 'dir="rtl"' in h and "الملخص التنفيذي" in h and "<script" not in h
     assert mk(kind="custom").status_code == 422
-    assert mk(kind="custom", format="html", sections=["roadmap"]).json()["status"] == "completed"
+    j = json.loads(c.get(f"/api/reports/{mk(kind='custom', format='json', sections=['roadmap']).json()['id']}/download").content)
+    assert list(j["sections"]) == ["coverage", "roadmap"]                      # the limits of the analysis cannot be left out
     assert mk(severities=["critical"]).json()["status"] == "completed"
 
 

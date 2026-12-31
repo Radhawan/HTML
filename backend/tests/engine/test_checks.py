@@ -1,9 +1,13 @@
 """Positive and negative case for individual checks."""
+import re
+from pathlib import Path
+
 import pytest
 
+from fwaudit.catalog import CHECKS
 from fwaudit.scoring import RiskPolicy
 
-from .helpers import ADMIN_OK, audit, conf, hits, pol, sample
+from .helpers import ADMIN_OK, SAMPLES, audit, conf, hits, pol, sample
 
 IPS = "set utm-status enable\nset ips-sensor \"s\"\nset ssl-ssh-profile \"deep\""
 VIP = """config firewall vip
@@ -106,6 +110,12 @@ def test_positive_and_negative(check, pos, subject, neg):
     if subject:
         assert subject in got
     assert not hits(audit(neg), check), "false positive"
+
+
+def test_no_check_is_without_a_test():
+    here = Path(__file__).parent
+    seen = "".join(p.read_text("utf-8") for p in [*here.glob("test_*.py"), *SAMPLES.rglob("*.expected.yaml")])
+    assert not [k for k in CHECKS if not re.search(rf"\b{k}\b", seen)]
 
 
 def test_database_access_from_a_whole_dmz_is_not_called_a_normal_design():
@@ -223,3 +233,11 @@ def test_same_input_gives_same_result():
     a, b = audit(raw), audit(raw)
     assert [f.model_dump() for f in a.findings] == [f.model_dump() for f in b.findings]
     assert len({f.fingerprint for f in a.findings}) == len(a.findings)
+
+
+def test_only_an_unrestricted_deny_rule_replaces_the_final_deny_log():
+    last = dict(src="any", dst="any", s="all", d="all", svc="ALL", act="deny")
+    grp = 'config user group\n    edit "staff"\n        set member "u1"\n    next\nend'
+    assert hits(audit(conf(pol(1), pre=grp)), "LOG_IMPLICIT_DENY")
+    assert not hits(audit(conf(pol(1), pol(9, **last), pre=grp)), "LOG_IMPLICIT_DENY")
+    assert hits(audit(conf(pol(1), pol(9, **last, extra='set groups "staff"'), pre=grp)), "LOG_IMPLICIT_DENY")      # logs only blocked traffic of this group

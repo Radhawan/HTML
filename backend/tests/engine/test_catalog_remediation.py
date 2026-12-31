@@ -76,6 +76,13 @@ def check_commands(text: str):
             assert t[0] in ("edit", "next", "delete", "move"), ln
 
 
+def test_no_compliance_or_absolute_claims():
+    """Findings describe risk. Whether an organisation complies with a framework cannot be read from a configuration."""
+    claim = re.compile(r"non-?complian|complian\w* (?:requirement|framework)|audit framework|certified|fails? (?:most|the) |guarantee|fully secure|completely safe|متطلبات (?:ال)?امتثال|أطر (?:ال)?(?:امتثال|تدقيق)|مخالفة ل", re.I)
+    bad = [(k, lg, f, x) for k, s in CHECKS.items() for lg in ("en", "ar") for f, v in s.text[lg].items() for x in (v if isinstance(v, list) else [v]) if claim.search(str(x))]
+    assert not bad
+
+
 def test_vendor_commands_use_documented_parameters_only(findings):
     n = 0
     for f in findings:

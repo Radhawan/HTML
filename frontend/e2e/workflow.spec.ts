@@ -105,6 +105,25 @@ test.describe.serial('workflow', () => {
     expect(readFileSync(await dl.path()).subarray(0, 5).toString()).toBe('%PDF-')
   })
 
+  test('the HTML report works on its own, also on a phone', async ({ page, browser }) => {
+    await login(page)
+    await page.goto('/reports')
+    await page.getByLabel('Audit').selectOption({ index: 1 })
+    await page.getByLabel('Report', { exact: true }).selectOption('full')
+    await page.getByLabel('Format', { exact: true }).selectOption('html')
+    await page.getByRole('button', { name: 'Create report' }).click()
+    await expect(page.locator('tbody tr').first()).toContainText('HTML')
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('tbody tr').first().getByRole('button', { name: 'Download' }).click({ timeout: 60_000 })])
+    const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: true })).newPage()
+    const outside: string[] = []
+    phone.on('request', (r) => { if (!/^(file|data):/.test(r.url())) outside.push(r.url()) })
+    await phone.setContent(readFileSync(await dl.path(), 'utf8'))
+    expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    expect(await phone.evaluate(() => document.scripts.length)).toBe(0)
+    expect(outside).toEqual([])
+    await phone.context().close()
+  })
+
   test('explains an unsupported file instead of failing silently', async ({ page }) => {
     await login(page)
     await page.goto('/audits/new')
