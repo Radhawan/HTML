@@ -1,0 +1,661 @@
+# Control titles are copied from the official NIST OSCAL, NIST CSF 2.0, CIS Controls v8.1 and MITRE ATT&CK
+# publications (retrieved 2026-12-31). The en/ar text is this project's explanation of relevance.
+frameworks:
+  800-41:
+    name: NIST SP 800-41 Rev. 1
+    title: Guidelines on Firewalls and Firewall Policy
+    url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+  800-53:
+    name: NIST SP 800-53 Rev. 5
+    title: Security and Privacy Controls for Information Systems and Organizations
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+  CSF:
+    name: NIST CSF 2.0
+    title: Cybersecurity Framework
+    url: https://www.nist.gov/cyberframework
+  CIS:
+    name: CIS Controls v8.1
+    title: CIS Critical Security Controls
+    url: https://www.cisecurity.org/controls/v8-1
+  ATT:
+    name: MITRE ATT&CK Enterprise
+    title: Adversary techniques and mitigations
+    url: https://attack.mitre.org/
+controls:
+  800-41:3.1:
+    title: Network Layouts with Firewalls
+    url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+    en: Describes how firewalls separate networks with different trust levels and where a DMZ belongs.
+    ar: يصف كيف تفصل الجدران النارية الشبكات ذات مستويات الثقة المختلفة وموضع المنطقة المعزولة.
+  800-41:3.2:
+    title: Firewalls Acting as Network Address Translators
+    url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+    en: Explains that address translation is not a security control and must work together with filtering rules.
+    ar: يوضح أن ترجمة العناوين ليست ضابطاً أمنياً ويجب أن تعمل مع قواعد الترشيح.
+  800-41:4.1:
+    title: Policies Based on IP Addresses and Protocols
+    url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+    en: Recommends blocking all traffic that is not expressly needed, and precise source, destination and service conditions.
+    ar: يوصي بحجب كل مرور غير مطلوب صراحة وبتحديد دقيق للمصدر والوجهة والخدمة.
+  800-41:4.1.1:
+    title: IP Addresses and Other IP Characteristics
+    url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+    en: Recommends blocking packets with invalid or forged source addresses.
+    ar: يوصي بحجب الحزم ذات عناوين المصدر غير الصالحة أو المزورة.
+  800-41:4.1.5:
+    title: IPsec Protocols
+    url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+    en: Covers firewall policy for IPsec protocols and gateways.
+    ar: يتناول سياسة الجدار الناري لبروتوكولات وبوابات IPsec.
+  800-41:5.2.3:
+    title: Logging and Alerts Configuration
+    url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+    en: Recommends logging of firewall activity, central log storage and alerts.
+    ar: يوصي بتسجيل نشاط الجدار الناري والتخزين المركزي للسجلات والتنبيهات.
+  800-41:5.5:
+    title: Manage
+    url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+    en: Recommends regular review of the rule set and controlled changes.
+    ar: يوصي بمراجعة مجموعة القواعد دورياً وضبط التغييرات.
+  800-53:AC-12:
+    title: Session Termination
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Sessions must end after defined conditions such as inactivity.
+    ar: يجب إنهاء الجلسات عند شروط محددة مثل الخمول.
+  800-53:AC-17:
+    title: Remote Access
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Remote access must be authorised and restricted.
+    ar: يجب التصريح بالوصول عن بعد وتقييده.
+  800-53:AC-17(2):
+    title: Protection of Confidentiality and Integrity Using Encryption
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Remote access sessions must be protected by encryption.
+    ar: يجب حماية جلسات الوصول عن بعد بالتشفير.
+  800-53:AC-2:
+    title: Account Management
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Accounts must be managed, assigned to persons and reviewed.
+    ar: يجب إدارة الحسابات وربطها بأشخاص ومراجعتها.
+  800-53:AC-4:
+    title: Information Flow Enforcement
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Information flow between networks must follow approved authorisations. The rule or setting decides this flow.
+    ar: يجب أن يتبع تدفق المعلومات بين الشبكات موافقات معتمدة، وهذه القاعدة أو الإعداد هو ما يقرره.
+  800-53:AC-6:
+    title: Least Privilege
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Only the access that is needed for a task may be granted.
+    ar: لا يُمنح سوى الوصول اللازم لأداء المهمة.
+  800-53:AC-6(5):
+    title: Privileged Accounts
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Privileged accounts must be limited to defined persons or roles.
+    ar: يجب قصر الحسابات ذات الامتيازات على أشخاص أو أدوار محددة.
+  800-53:AC-7:
+    title: Unsuccessful Logon Attempts
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Failed logon attempts must be limited.
+    ar: يجب تحديد عدد محاولات الدخول الفاشلة.
+  800-53:AC-8:
+    title: System Use Notification
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: A notification must be shown before access to the system.
+    ar: يجب عرض إشعار قبل الوصول إلى النظام.
+  800-53:AU-11:
+    title: Audit Record Retention
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Logs must be kept for a defined period.
+    ar: يجب الاحتفاظ بالسجلات مدة محددة.
+  800-53:AU-12:
+    title: Audit Record Generation
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: The system must generate records for the defined events.
+    ar: يجب أن يولّد النظام سجلات للأحداث المحددة.
+  800-53:AU-2:
+    title: Event Logging
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: The organisation must define which events the system logs.
+    ar: يجب أن تحدد المؤسسة الأحداث التي يسجلها النظام.
+  800-53:AU-4(1):
+    title: Transfer to Alternate Storage
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Logs must be transferred to a different system.
+    ar: يجب نقل السجلات إلى نظام آخر.
+  800-53:AU-6:
+    title: Audit Record Review, Analysis, and Reporting
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Logs must be reviewed and analysed, which needs complete and correct records.
+    ar: يجب مراجعة السجلات وتحليلها، وهذا يتطلب سجلات كاملة وصحيحة.
+  800-53:AU-8:
+    title: Time Stamps
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Log records need reliable timestamps.
+    ar: تحتاج السجلات إلى طوابع زمنية موثوقة.
+  800-53:AU-9(2):
+    title: Store on Separate Physical Systems or Components
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Logs must be stored on a separate system to protect them from deletion.
+    ar: يجب تخزين السجلات على نظام منفصل لحمايتها من الحذف.
+  800-53:CM-3:
+    title: Configuration Change Control
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Changes must be controlled and temporary changes must be closed.
+    ar: يجب ضبط التغييرات وإغلاق المؤقت منها.
+  800-53:CM-6:
+    title: Configuration Settings
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Settings must be defined, implemented and monitored. The active setting differs from the intended one.
+    ar: يجب تحديد الإعدادات وتطبيقها ومراقبتها، والإعداد الفعلي هنا يختلف عن المقصود.
+  800-53:CM-7:
+    title: Least Functionality
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Only necessary ports, protocols and services may be enabled.
+    ar: لا يُفعّل سوى المنافذ والبروتوكولات والخدمات الضرورية.
+  800-53:CM-7(1):
+    title: Periodic Review
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Unnecessary functions and services must be found and removed by regular review.
+    ar: يجب اكتشاف الوظائف والخدمات غير الضرورية وإزالتها بالمراجعة الدورية.
+  800-53:CM-8:
+    title: System Component Inventory
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Components and their role must be known.
+    ar: يجب معرفة المكونات ودورها.
+  800-53:CP-10:
+    title: System Recovery and Reconstitution
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: The system must be recoverable after a failure.
+    ar: يجب أن يكون النظام قابلاً للاستعادة بعد العطل.
+  800-53:IA-2(1):
+    title: Multi-factor Authentication to Privileged Accounts
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Access to privileged accounts requires multi-factor authentication.
+    ar: يتطلب الوصول إلى الحسابات ذات الامتيازات مصادقة متعددة العوامل.
+  800-53:IA-2(2):
+    title: Multi-factor Authentication to Non-privileged Accounts
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Access to other accounts requires multi-factor authentication.
+    ar: يتطلب الوصول إلى الحسابات الأخرى مصادقة متعددة العوامل.
+  800-53:IA-5:
+    title: Authenticator Management
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Passwords, keys and tokens must be managed, and default values changed.
+    ar: يجب إدارة كلمات المرور والمفاتيح والرموز وتغيير القيم الافتراضية.
+  800-53:IA-5(1):
+    title: Password-based Authentication
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Passwords must meet defined rules.
+    ar: يجب أن تستوفي كلمات المرور قواعد محددة.
+  800-53:SC-12:
+    title: Cryptographic Key Establishment and Management
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Cryptographic keys must be established and managed securely.
+    ar: يجب إنشاء مفاتيح التشفير وإدارتها بأمان.
+  800-53:SC-13:
+    title: Cryptographic Protection
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Only approved cryptography may be used.
+    ar: لا يُستخدم سوى التشفير المعتمد.
+  800-53:SC-17:
+    title: Public Key Infrastructure Certificates
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Certificates must come from an approved authority.
+    ar: يجب أن تصدر الشهادات من جهة معتمدة.
+  800-53:SC-23:
+    title: Session Authenticity
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: The authenticity of communication sessions must be protected.
+    ar: يجب حماية موثوقية جلسات الاتصال.
+  800-53:SC-24:
+    title: Fail in Known State
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: The system must fail to a known state.
+    ar: يجب أن ينتقل النظام عند العطل إلى حالة معروفة.
+  800-53:SC-32:
+    title: System Partitioning
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: The system must be divided into separate domains.
+    ar: يجب تقسيم النظام إلى نطاقات منفصلة.
+  800-53:SC-41:
+    title: Port and I/O Device Access
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Unused ports and input devices must be disabled.
+    ar: يجب تعطيل المنافذ وأجهزة الإدخال غير المستخدمة.
+  800-53:SC-45:
+    title: System Time Synchronization
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: System clocks must be synchronised.
+    ar: يجب مزامنة ساعات الأنظمة.
+  800-53:SC-5:
+    title: Denial-of-service Protection
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: The system must limit the effect of denial-of-service events.
+    ar: يجب أن يحد النظام من أثر هجمات حجب الخدمة.
+  800-53:SC-7:
+    title: Boundary Protection
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Traffic at external and key internal boundaries must be monitored and controlled.
+    ar: يجب مراقبة المرور والتحكم به عند الحدود الخارجية والحدود الداخلية الرئيسية.
+  800-53:SC-7(11):
+    title: Restrict Incoming Communications Traffic
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Only traffic from authorised sources to authorised destinations may enter.
+    ar: لا يدخل سوى المرور من مصادر مصرح بها إلى وجهات مصرح بها.
+  800-53:SC-7(13):
+    title: Isolation of Security Tools, Mechanisms, and Support Components
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Security tools and management components must be isolated in separate subnets.
+    ar: يجب عزل أدوات الأمن ومكونات الإدارة في شبكات فرعية منفصلة.
+  800-53:SC-7(21):
+    title: Isolation of System Components
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: System components with different functions must be isolated from each other.
+    ar: يجب عزل مكونات النظام ذات الوظائف المختلفة عن بعضها.
+  800-53:SC-7(22):
+    title: Separate Subnets for Connecting to Different Security Domains
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Different security domains need separate network addresses.
+    ar: تحتاج نطاقات الأمان المختلفة إلى عناوين شبكة منفصلة.
+  800-53:SC-7(5):
+    title: Deny by Default — Allow by Exception
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Network traffic is denied by default and permitted by exception.
+    ar: يُمنع مرور الشبكة افتراضياً ويُسمح به استثناءً.
+  800-53:SC-7(7):
+    title: Split Tunneling for Remote Devices
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Split tunnelling of remote devices must be prevented or securely provisioned.
+    ar: يجب منع تقسيم النفق على الأجهزة البعيدة أو إعداده بأمان.
+  800-53:SC-8:
+    title: Transmission Confidentiality and Integrity
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Data must be protected against reading and change during transmission.
+    ar: يجب حماية البيانات من القراءة والتعديل أثناء النقل.
+  800-53:SC-8(1):
+    title: Cryptographic Protection
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Cryptography must protect data during transmission.
+    ar: يجب أن يحمي التشفير البيانات أثناء النقل.
+  800-53:SI-2:
+    title: Flaw Remediation
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Flaws must be corrected with updates within a defined time.
+    ar: يجب إصلاح العيوب بالتحديثات ضمن مدة محددة.
+  800-53:SI-3:
+    title: Malicious Code Protection
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Malicious code must be detected and blocked at entry and exit points.
+    ar: يجب اكتشاف البرمجيات الخبيثة وحجبها عند نقاط الدخول والخروج.
+  800-53:SI-4:
+    title: System Monitoring
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: The system must be monitored for attacks.
+    ar: يجب مراقبة النظام لاكتشاف الهجمات.
+  800-53:SI-4(4):
+    title: Inbound and Outbound Communications Traffic
+    url: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+    en: Inbound and outbound traffic must be monitored for unusual activity.
+    ar: يجب مراقبة المرور الوارد والصادر بحثاً عن نشاط غير معتاد.
+  ATT:M1020:
+    title: SSL/TLS Inspection
+    url: https://attack.mitre.org/mitigations/M1020
+    en: Decryption lets security functions examine encrypted sessions.
+    ar: يتيح فك التشفير لوظائف الحماية فحص الجلسات المشفرة.
+  ATT:M1026:
+    title: Privileged Account Management
+    url: https://attack.mitre.org/mitigations/M1026
+    en: Limiting privileged accounts reduces the effect of stolen credentials.
+    ar: يقلل تحديد الحسابات ذات الامتيازات أثر سرقة بيانات الدخول.
+  ATT:M1027:
+    title: Password Policies
+    url: https://attack.mitre.org/mitigations/M1027
+    en: A password policy makes guessing harder.
+    ar: تجعل سياسة كلمات المرور التخمين أصعب.
+  ATT:M1029:
+    title: Remote Data Storage
+    url: https://attack.mitre.org/mitigations/M1029
+    en: Logs stored elsewhere cannot be deleted on the device.
+    ar: لا يمكن حذف السجلات المخزنة في مكان آخر من الجهاز.
+  ATT:M1030:
+    title: Network Segmentation
+    url: https://attack.mitre.org/mitigations/M1030
+    en: Segmentation limits how far an attacker can move.
+    ar: يحد التقسيم من مدى تحرك المهاجم.
+  ATT:M1031:
+    title: Network Intrusion Prevention
+    url: https://attack.mitre.org/mitigations/M1031
+    en: Intrusion prevention can block the attack at the network boundary.
+    ar: يستطيع منع التسلل حجب الهجوم عند حدود الشبكة.
+  ATT:M1032:
+    title: Multi-factor Authentication
+    url: https://attack.mitre.org/mitigations/M1032
+    en: A second factor makes a stolen password useless on its own.
+    ar: يجعل العامل الثاني كلمة المرور المسروقة بلا فائدة وحدها.
+  ATT:M1035:
+    title: Limit Access to Resource Over Network
+    url: https://attack.mitre.org/mitigations/M1035
+    en: Restricting network access to the service removes the entry point.
+    ar: تقييد الوصول الشبكي إلى الخدمة يزيل نقطة الدخول.
+  ATT:M1036:
+    title: Account Use Policies
+    url: https://attack.mitre.org/mitigations/M1036
+    en: Account lockout slows password guessing.
+    ar: يبطئ قفل الحساب تخمين كلمات المرور.
+  ATT:M1037:
+    title: Filter Network Traffic
+    url: https://attack.mitre.org/mitigations/M1037
+    en: Filtering of network traffic is the direct countermeasure.
+    ar: ترشيح مرور الشبكة هو الإجراء المضاد المباشر.
+  ATT:M1041:
+    title: Encrypt Sensitive Information
+    url: https://attack.mitre.org/mitigations/M1041
+    en: Encryption protects data against reading on the path.
+    ar: يحمي التشفير البيانات من القراءة على المسار.
+  ATT:M1047:
+    title: Audit
+    url: https://attack.mitre.org/mitigations/M1047
+    en: Audit records make the activity visible.
+    ar: تجعل سجلات التدقيق النشاط مرئياً.
+  ATT:M1051:
+    title: Update Software
+    url: https://attack.mitre.org/mitigations/M1051
+    en: Updates remove known vulnerabilities.
+    ar: تزيل التحديثات الثغرات المعروفة.
+  ATT:T1021:
+    title: Remote Services
+    url: https://attack.mitre.org/techniques/T1021
+    en: The condition allows remote services to be used for movement between systems.
+    ar: تتيح هذه الحالة استخدام الخدمات البعيدة للتنقل بين الأنظمة.
+  ATT:T1040:
+    title: Network Sniffing
+    url: https://attack.mitre.org/techniques/T1040
+    en: Unprotected traffic can be read on the path.
+    ar: يمكن قراءة المرور غير المحمي على المسار.
+  ATT:T1048:
+    title: Exfiltration Over Alternative Protocol
+    url: https://attack.mitre.org/techniques/T1048
+    en: Unrestricted outbound protocols can carry stolen data.
+    ar: يمكن للبروتوكولات الصادرة غير المقيدة حمل بيانات مسروقة.
+  ATT:T1071:
+    title: Application Layer Protocol
+    url: https://attack.mitre.org/techniques/T1071
+    en: Command traffic can hide in permitted protocols.
+    ar: يمكن لقنوات التحكم الاختباء في بروتوكولات مسموحة.
+  ATT:T1078:
+    title: Valid Accounts
+    url: https://attack.mitre.org/techniques/T1078
+    en: Stolen but valid accounts can be used without a further obstacle.
+    ar: يمكن استخدام حسابات صحيحة مسروقة دون عائق إضافي.
+  ATT:T1078.001:
+    title: Default Accounts
+    url: https://attack.mitre.org/techniques/T1078/001
+    en: Known default account names are a target of guessing.
+    ar: أسماء الحسابات الافتراضية المعروفة هدف للتخمين.
+  ATT:T1110:
+    title: Brute Force
+    url: https://attack.mitre.org/techniques/T1110
+    en: The exposed login can be attacked by password guessing.
+    ar: يمكن مهاجمة صفحة الدخول المكشوفة بتخمين كلمات المرور.
+  ATT:T1133:
+    title: External Remote Services
+    url: https://attack.mitre.org/techniques/T1133
+    en: An external remote service is reachable from outside.
+    ar: توجد خدمة وصول عن بعد متاحة من الخارج.
+  ATT:T1190:
+    title: Exploit Public-Facing Application
+    url: https://attack.mitre.org/techniques/T1190
+    en: A reachable service can be attacked through a vulnerability.
+    ar: يمكن مهاجمة الخدمة المتاحة عبر ثغرة.
+  ATT:T1498:
+    title: Network Denial of Service
+    url: https://attack.mitre.org/techniques/T1498
+    en: The interface can be flooded without a limit.
+    ar: يمكن إغراق الواجهة دون حد.
+  ATT:T1557:
+    title: Adversary-in-the-Middle
+    url: https://attack.mitre.org/techniques/T1557
+    en: An attacker on the path can change or read the session.
+    ar: يستطيع مهاجم على المسار تعديل الجلسة أو قراءتها.
+  ATT:T1570:
+    title: Lateral Tool Transfer
+    url: https://attack.mitre.org/techniques/T1570
+    en: Unrestricted internal traffic allows tools to be copied between systems.
+    ar: يسمح المرور الداخلي غير المقيد بنسخ الأدوات بين الأنظمة.
+  ATT:T1571:
+    title: Non-Standard Port
+    url: https://attack.mitre.org/techniques/T1571
+    en: Services on unusual ports can hide unwanted communication.
+    ar: قد تخفي الخدمات على منافذ غير معتادة اتصالاً غير مرغوب.
+  ATT:T1595:
+    title: Active Scanning
+    url: https://attack.mitre.org/techniques/T1595
+    en: The condition makes scanning more productive.
+    ar: تجعل هذه الحالة عمليات الفحص أكثر فائدة للمهاجم.
+  ATT:T1602.001:
+    title: SNMP (MIB Dump)
+    url: https://attack.mitre.org/techniques/T1602/001
+    en: SNMP can reveal the device configuration and network structure.
+    ar: يمكن أن يكشف SNMP إعدادات الجهاز وبنية الشبكة.
+  ATT:T1685:
+    title: Disable or Modify Tools
+    url: https://attack.mitre.org/techniques/T1685
+    en: Missing or local-only logs make it easy to hide activity.
+    ar: تسهّل السجلات المفقودة أو المحلية فقط إخفاء النشاط.
+  ATT:T1689:
+    title: Downgrade Attack
+    url: https://attack.mitre.org/techniques/T1689
+    en: Old protocol versions allow a forced downgrade.
+    ar: تتيح إصدارات البروتوكول القديمة فرض النزول إلى إصدار أضعف.
+  CIS:12.1:
+    title: Ensure Network Infrastructure is Up-to-Date
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Network devices must run current, supported software.
+    ar: يجب أن تعمل أجهزة الشبكة ببرامج حديثة ومدعومة.
+    direct: true
+  CIS:12.2:
+    title: Establish and Maintain a Secure Network Architecture
+    url: https://www.cisecurity.org/controls/v8-1
+    en: The network architecture must provide segmentation and least privilege.
+    ar: يجب أن توفر بنية الشبكة التقسيم وأقل الامتيازات.
+  CIS:12.3:
+    title: Securely Manage Network Infrastructure
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Network devices must be managed securely.
+    ar: يجب إدارة أجهزة الشبكة بأمان.
+    direct: true
+  CIS:12.6:
+    title: Use of Secure Network Management and Communication Protocols
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Network communication and management need secure protocols.
+    ar: تحتاج اتصالات الشبكة وإدارتها إلى بروتوكولات آمنة.
+  CIS:12.7:
+    title: Ensure Remote Devices Utilize a VPN and are Connecting to an Enterprise’s AAA Infrastructure
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Remote devices must connect through an authenticated VPN.
+    ar: يجب أن تتصل الأجهزة البعيدة عبر VPN بمصادقة.
+  CIS:12.8:
+    title: Establish and Maintain Dedicated Computing Resources for All Administrative Work
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Administrative work needs dedicated and separated systems.
+    ar: تحتاج الأعمال الإدارية إلى أنظمة مخصصة ومفصولة.
+  CIS:13.3:
+    title: Deploy a Network Intrusion Detection Solution
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Network traffic must be examined for intrusions.
+    ar: يجب فحص مرور الشبكة بحثاً عن الاختراقات.
+  CIS:13.4:
+    title: Perform Traffic Filtering Between Network Segments
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Traffic between network segments must be filtered.
+    ar: يجب ترشيح المرور بين أجزاء الشبكة.
+    direct: true
+  CIS:13.5:
+    title: Manage Access Control for Remote Assets
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Access of remote devices must depend on defined conditions.
+    ar: يجب أن يعتمد وصول الأجهزة البعيدة على شروط محددة.
+  CIS:13.6:
+    title: Collect Network Traffic Flow Logs
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Traffic logs must be collected from network devices.
+    ar: يجب جمع سجلات المرور من أجهزة الشبكة.
+  CIS:13.8:
+    title: Deploy a Network Intrusion Prevention Solution
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Intrusions must be blocked at network level where appropriate.
+    ar: يجب حجب الاختراقات على مستوى الشبكة حيثما كان مناسباً.
+    direct: true
+  CIS:2.2:
+    title: Ensure Authorized Software is Currently Supported
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Unsupported software must be replaced or covered by a documented exception.
+    ar: يجب استبدال البرامج غير المدعومة أو توثيق استثناء لها.
+  CIS:3.10:
+    title: Encrypt Sensitive Data in Transit
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Sensitive data must be encrypted during transmission.
+    ar: يجب تشفير البيانات الحساسة أثناء النقل.
+    direct: true
+  CIS:3.3:
+    title: Configure Data Access Control Lists
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Access to data must be limited to what users need.
+    ar: يجب قصر الوصول إلى البيانات على حاجة المستخدمين.
+  CIS:4.3:
+    title: Configure Automatic Session Locking on Enterprise Assets
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Sessions must lock automatically after inactivity.
+    ar: يجب قفل الجلسات تلقائياً بعد الخمول.
+  CIS:4.6:
+    title: Securely Manage Enterprise Assets and Software
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Administration must use secure protocols such as SSH and HTTPS.
+    ar: يجب أن تستخدم الإدارة بروتوكولات آمنة مثل SSH وHTTPS.
+  CIS:4.7:
+    title: Manage Default Accounts on Enterprise Assets and Software
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Default accounts must be disabled or made unusable.
+    ar: يجب تعطيل الحسابات الافتراضية أو جعلها غير قابلة للاستخدام.
+    direct: true
+  CIS:4.8:
+    title: Uninstall or Disable Unnecessary Services on Enterprise Assets and Software
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Services that are not needed must be disabled.
+    ar: يجب تعطيل الخدمات غير المطلوبة.
+  CIS:5.2:
+    title: Use Unique Passwords
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Passwords must be unique and have a minimum length.
+    ar: يجب أن تكون كلمات المرور فريدة وبطول أدنى.
+  CIS:5.4:
+    title: Restrict Administrator Privileges to Dedicated Administrator Accounts
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Administrator rights must be limited to dedicated accounts.
+    ar: يجب قصر صلاحيات المسؤول على حسابات مخصصة.
+  CIS:6.4:
+    title: Require MFA for Remote Network Access
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Remote network access requires multi-factor authentication.
+    ar: يتطلب الوصول عن بعد إلى الشبكة مصادقة متعددة العوامل.
+    direct: true
+  CIS:6.5:
+    title: Require MFA for Administrative Access
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Administrative access requires multi-factor authentication.
+    ar: يتطلب الوصول الإداري مصادقة متعددة العوامل.
+    direct: true
+  CIS:8.10:
+    title: Retain Audit Logs
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Logs must be retained for at least 90 days.
+    ar: يجب الاحتفاظ بالسجلات 90 يوماً على الأقل.
+    direct: true
+  CIS:8.2:
+    title: Collect Audit Logs
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Logs must be collected as defined by the log process.
+    ar: يجب جمع السجلات وفق عملية إدارة السجلات.
+    direct: true
+  CIS:8.3:
+    title: Ensure Adequate Audit Log Storage
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Log storage must be large enough.
+    ar: يجب أن تكون مساحة تخزين السجلات كافية.
+  CIS:8.4:
+    title: Standardize Time Synchronization
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Clocks must be synchronised, normally with two time sources.
+    ar: يجب مزامنة الساعات، عادة مع مصدرين للوقت.
+    direct: true
+  CIS:8.5:
+    title: Collect Detailed Audit Logs
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Logs must contain source, date, user and further details.
+    ar: يجب أن تحتوي السجلات على المصدر والتاريخ والمستخدم وتفاصيل أخرى.
+  CIS:8.9:
+    title: Centralize Audit Logs
+    url: https://www.cisecurity.org/controls/v8-1
+    en: Logs must be collected in a central place.
+    ar: يجب جمع السجلات في مكان مركزي.
+    direct: true
+  CSF:DE.CM-01:
+    title: Networks and network services are monitored to find potentially adverse events
+    url: https://www.nist.gov/cyberframework
+    en: The affected control provides, or prevents, network monitoring.
+    ar: يوفر الضابط المعني مراقبة الشبكة أو يمنعها.
+  CSF:ID.AM-03:
+    title: Representations of the organization's authorized network communication and internal and external network data flows are maintained
+    url: https://www.nist.gov/cyberframework
+    en: Trust levels and data flows between zones must be documented.
+    ar: يجب توثيق مستويات الثقة وتدفقات البيانات بين المناطق.
+  CSF:ID.AM-08:
+    title: Systems, hardware, software, services, and data are managed throughout their life cycles
+    url: https://www.nist.gov/cyberframework
+    en: Software must be managed through its whole life cycle, including its end.
+    ar: يجب إدارة البرامج طوال دورة حياتها حتى نهايتها.
+  CSF:PR.AA-01:
+    title: Identities and credentials for authorized users, services, and hardware are managed by the organization
+    url: https://www.nist.gov/cyberframework
+    en: Identities and credentials of administrators must be managed.
+    ar: يجب إدارة هويات المسؤولين وبيانات دخولهم.
+  CSF:PR.AA-03:
+    title: Users, services, and hardware are authenticated
+    url: https://www.nist.gov/cyberframework
+    en: Users and peers must be authenticated reliably.
+    ar: يجب التحقق من المستخدمين والأطراف بشكل موثوق.
+  CSF:PR.AA-05:
+    title: Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties
+    url: https://www.nist.gov/cyberframework
+    en: Access permissions must follow least privilege.
+    ar: يجب أن تتبع صلاحيات الوصول مبدأ أقل الامتيازات.
+  CSF:PR.DS-02:
+    title: The confidentiality, integrity, and availability of data-in-transit are protected
+    url: https://www.nist.gov/cyberframework
+    en: Data in transit must be protected.
+    ar: يجب حماية البيانات أثناء النقل.
+  CSF:PR.IR-01:
+    title: Networks and environments are protected from unauthorized logical access and usage
+    url: https://www.nist.gov/cyberframework
+    en: Networks must be protected from unauthorised logical access.
+    ar: يجب حماية الشبكات من الوصول المنطقي غير المصرح به.
+  CSF:PR.IR-03:
+    title: Mechanisms are implemented to achieve resilience requirements in normal and adverse situations
+    url: https://www.nist.gov/cyberframework
+    en: Mechanisms must provide resilience during failures.
+    ar: يجب أن توفر الآليات المرونة أثناء الأعطال.
+  CSF:PR.PS-01:
+    title: Configuration management practices are established and applied
+    url: https://www.nist.gov/cyberframework
+    en: The configuration must be managed and kept in its intended state.
+    ar: يجب إدارة الإعدادات وإبقاؤها في حالتها المقصودة.
+  CSF:PR.PS-02:
+    title: Software is maintained, replaced, and removed commensurate with risk
+    url: https://www.nist.gov/cyberframework
+    en: Software must be maintained or replaced according to risk.
+    ar: يجب صيانة البرامج أو استبدالها وفق المخاطر.
+  CSF:PR.PS-04:
+    title: Log records are generated and made available for continuous monitoring
+    url: https://www.nist.gov/cyberframework
+    en: Log records must be available for continuous monitoring.
+    ar: يجب توفر السجلات للمراقبة المستمرة.

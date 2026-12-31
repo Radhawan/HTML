@@ -1,0 +1,218 @@
+REL_DENY_SHADOWED:
+  rel: true
+  map: ["800-53:AC-4", "800-53:SC-7(5)", "800-53:CM-6", "CSF:PR.IR-01", "CIS:13.4", "800-41:4.1", "ATT:M1037"]
+  en:
+    t: Deny rule {rule} never takes effect because allow rule {other} matches first
+    w: "Every connection that rule {rule} (position {position}) should block is already accepted by rule {other} ({other_name}) at position {other_position}. Rule {other} covers source {other_src}, destination {other_dst} and service {other_service}, which contains all match conditions of rule {rule}."
+    y: The firewall uses the first matching rule. The block exists on paper only, and the traffic it was written to stop is allowed.
+    a: Traffic that administrators believe is blocked passes through rule {other}. An attacker does not need to bypass anything.
+    b: A documented security control is not working, and an audit that reads only the rule list would report it as effective.
+    f: Move deny rule {rule} above rule {other}, or narrow rule {other} so that it no longer includes this traffic.
+    s: ["Confirm that blocking is still the intention of rule {rule}.", "Check the logs of rule {other} for traffic that rule {rule} should have blocked.", "Move rule {rule} above rule {other}.", "Test one blocked and one permitted connection."]
+    e: Specific deny rules stand above the broader allow rules that they restrict.
+    o: Medium. Traffic that currently passes will be blocked. Check the logs of rule {other} first.
+  ar:
+    t: قاعدة المنع {rule} لا تعمل إطلاقاً لأن قاعدة السماح {other} تطابق قبلها
+    w: "كل اتصال يفترض أن تحجبه القاعدة {rule} (الترتيب {position}) تقبله مسبقاً القاعدة {other} ({other_name}) في الترتيب {other_position}. تغطي القاعدة {other} المصدر {other_src} والوجهة {other_dst} والخدمة {other_service}، وهي تشمل جميع شروط القاعدة {rule}."
+    y: يستخدم الجدار الناري أول قاعدة مطابقة. فالحجب موجود على الورق فقط، والمرور الذي كُتب لإيقافه مسموح به.
+    a: المرور الذي يظن المسؤولون أنه محجوب يمر عبر القاعدة {other}، ولا يحتاج المهاجم إلى تجاوز أي شيء.
+    b: ضابط أمني موثق لا يعمل، والتدقيق الذي يكتفي بقراءة القواعد سيعدّه فعالاً.
+    f: انقل قاعدة المنع {rule} أعلى القاعدة {other}، أو ضيّق القاعدة {other} بحيث لا تشمل هذا المرور.
+    s: ["تأكد أن الحجب ما زال هو المقصود من القاعدة {rule}.", "ابحث في سجلات القاعدة {other} عن مرور كان يجب أن تحجبه القاعدة {rule}.", "انقل القاعدة {rule} أعلى القاعدة {other}.", "اختبر اتصالاً محجوباً وآخر مسموحاً."]
+    e: قواعد المنع المحددة تقع أعلى قواعد السماح الأوسع التي تقيدها.
+    o: متوسط. سيُحجب مرور يمر حالياً، لذا راجع سجلات القاعدة {other} أولاً.
+REL_ALLOW_SHADOWED:
+  rel: true
+  max: medium
+  map: ["800-53:CM-6", "800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:4.1"]
+  en:
+    t: Allow rule {rule} never takes effect because deny rule {other} matches first
+    w: "All traffic of rule {rule} (position {position}) is blocked earlier by rule {other} ({other_name}) at position {other_position}."
+    y: Either the access is not needed and the rule is waste, or a required service is broken and people may ask for a broader rule instead.
+    b: Possible service problem, and a misleading policy.
+    f: Remove rule {rule} if the access is not needed. Otherwise place a narrow version of it above rule {other}.
+    s: ["Ask the owner whether the access is needed.", "If not, delete rule {rule}.", "If it is, move it above rule {other} after a security review."]
+    o: Low when deleting. When moving, new access becomes active and needs approval.
+  ar:
+    t: قاعدة السماح {rule} لا تعمل إطلاقاً لأن قاعدة المنع {other} تطابق قبلها
+    w: "كل مرور القاعدة {rule} (الترتيب {position}) تحجبه مسبقاً القاعدة {other} ({other_name}) في الترتيب {other_position}."
+    y: إما أن الوصول غير مطلوب والقاعدة زائدة، أو أن خدمة مطلوبة متعطلة وقد يطلب المستخدمون قاعدة أوسع بدلاً منها.
+    b: مشكلة محتملة في الخدمة وسياسة مضللة.
+    f: احذف القاعدة {rule} إذا لم يكن الوصول مطلوباً، وإلا فضع نسخة ضيقة منها أعلى القاعدة {other}.
+    s: ["اسأل المالك إن كان الوصول مطلوباً.", "إن لم يكن كذلك فاحذف القاعدة {rule}.", "وإن كان مطلوباً فانقلها أعلى القاعدة {other} بعد مراجعة أمنية."]
+    o: منخفض عند الحذف. أما عند النقل فيصبح وصول جديد فعالاً ويحتاج موافقة.
+REL_DUPLICATE:
+  rel: true
+  max: low
+  map: ["800-53:CM-6", "800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: Rule {rule} is an exact duplicate of rule {other}
+    w: "Rules {other} (position {other_position}) and {rule} (position {position}) match exactly the same traffic with the same action, profiles, logging and NAT. Rule {rule} is never used."
+    y: Someone who closes one copy will believe the access is removed, while the other copy stays.
+    b: Wrong assumptions during changes and longer reviews.
+    f: Delete rule {rule}.
+    s: ["Compare the comments of both rules and keep the useful one.", "Delete rule {rule}."]
+    o: None expected. Rule {other} already handles all of this traffic.
+  ar:
+    t: القاعدة {rule} نسخة مطابقة تماماً للقاعدة {other}
+    w: "القاعدتان {other} (الترتيب {other_position}) و{rule} (الترتيب {position}) تطابقان المرور نفسه بالإجراء والملفات والتسجيل وNAT نفسها. ولا تُستخدم القاعدة {rule} أبداً."
+    y: من يغلق إحدى النسختين سيظن أن الوصول أُزيل بينما تبقى النسخة الأخرى.
+    b: افتراضات خاطئة أثناء التغييرات ومراجعات أطول.
+    f: احذف القاعدة {rule}.
+    s: ["قارن تعليقي القاعدتين واحتفظ بالمفيد.", "احذف القاعدة {rule}."]
+    o: لا يُتوقع أثر، فالقاعدة {other} تعالج كل هذا المرور بالفعل.
+REL_REDUNDANT:
+  rel: true
+  max: low
+  map: ["800-53:CM-6", "800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: Rule {rule} is redundant because rule {other} already covers it
+    w: "All traffic of rule {rule} (position {position}) is already handled with the same action by rule {other} ({other_name}) at position {other_position}. Settings that differ and are therefore never applied: {diff:t}."
+    y: The rule is unreachable. If its settings differ, for example logging or profiles, those settings are never used.
+    b: Policy complexity, and possibly a lost control if the difference was intended.
+    f: Delete rule {rule}. If its settings were intended, move it above rule {other}.
+    s: ["Check whether the differing settings were intended.", "Move the rule up if they were, or delete it if not."]
+    o: None when deleting. Rule {other} already handles this traffic.
+  ar:
+    t: القاعدة {rule} زائدة لأن القاعدة {other} تغطيها بالفعل
+    w: "كل مرور القاعدة {rule} (الترتيب {position}) تعالجه بالإجراء نفسه القاعدة {other} ({other_name}) في الترتيب {other_position}. الإعدادات المختلفة التي لا تُطبق أبداً: {diff:t}."
+    y: لا يمكن الوصول إلى هذه القاعدة. وإذا اختلفت إعداداتها، مثل التسجيل أو الملفات، فلن تُستخدم تلك الإعدادات أبداً.
+    b: تعقيد في السياسة، وربما فقدان ضابط إذا كان الاختلاف مقصوداً.
+    f: احذف القاعدة {rule}. وإذا كانت إعداداتها مقصودة فانقلها أعلى القاعدة {other}.
+    s: ["تحقق إن كانت الإعدادات المختلفة مقصودة.", "انقل القاعدة إلى الأعلى إن كانت كذلك، أو احذفها إن لم تكن."]
+    o: لا أثر عند الحذف، فالقاعدة {other} تعالج هذا المرور بالفعل.
+REL_REDUNDANT_LATER:
+  rel: true
+  max: info
+  map: ["800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: Rule {rule} adds nothing to the broader rule {other} below it
+    w: "Rule {rule} (position {position}) is contained in rule {other} ({other_name}) at position {other_position}. Both have the same action and settings, and no rule between them treats the traffic differently."
+    y: The specific rule hides that the broader rule grants the same and more.
+    b: Closing rule {rule} would not close the access.
+    f: Remove the broad rule {other} if the specific one is enough. Otherwise remove rule {rule}.
+    s: ["Check whether rule {other} can be narrowed or removed.", "If not, delete rule {rule}."]
+    o: None when rule {rule} is deleted.
+  ar:
+    t: القاعدة {rule} لا تضيف شيئاً إلى القاعدة الأوسع {other} أسفلها
+    w: "القاعدة {rule} (الترتيب {position}) محتواة في القاعدة {other} ({other_name}) في الترتيب {other_position}. لهما الإجراء والإعدادات نفسها، ولا توجد بينهما قاعدة تعامل المرور بشكل مختلف."
+    y: تخفي القاعدة المحددة أن القاعدة الأوسع تمنح الوصول نفسه وأكثر.
+    b: إغلاق القاعدة {rule} لن يغلق الوصول.
+    f: أزل القاعدة الواسعة {other} إذا كانت المحددة كافية، وإلا فاحذف القاعدة {rule}.
+    s: ["تحقق إن كان يمكن تضييق القاعدة {other} أو إزالتها.", "إن لم يمكن فاحذف القاعدة {rule}."]
+    o: لا أثر عند حذف القاعدة {rule}.
+REL_INSPECTION_BYPASS:
+  rel: true
+  map: ["800-53:SI-3", "800-53:SI-4(4)", "800-53:CM-6", "CSF:DE.CM-01", "CIS:13.8", "ATT:M1031"]
+  en:
+    t: Security profiles of rule {rule} are bypassed by rule {other}
+    w: "Rule {rule} (position {position}) would inspect this traffic with {lost}, but rule {other} ({other_name}) at position {other_position} accepts all of it first and does not apply those profiles."
+    y: The inspection was configured, but it never sees a packet.
+    a: Malicious traffic passes through rule {other} without the inspection that the security team believes is active.
+    b: A paid and documented control does not protect this path.
+    f: Move rule {rule} above rule {other}, or attach the same profiles to rule {other}.
+    s: ["Compare the profiles of both rules.", "Move rule {rule} above rule {other} or add the profiles to rule {other}.", "Confirm that profile events appear for this traffic."]
+    o: Medium. Inspection becomes active and can block traffic. Start in monitoring mode.
+  ar:
+    t: ملفات الحماية في القاعدة {rule} يتم تجاوزها بسبب القاعدة {other}
+    w: "يفترض أن تفحص القاعدة {rule} (الترتيب {position}) هذا المرور باستخدام {lost}، لكن القاعدة {other} ({other_name}) في الترتيب {other_position} تقبله كله أولاً دون تطبيق هذه الملفات."
+    y: تم إعداد الفحص لكنه لا يرى أي حزمة.
+    a: يمر المرور الخبيث عبر القاعدة {other} دون الفحص الذي يظن فريق الأمن أنه مفعّل.
+    b: ضابط مدفوع وموثق لا يحمي هذا المسار.
+    f: انقل القاعدة {rule} أعلى القاعدة {other}، أو اربط الملفات نفسها بالقاعدة {other}.
+    s: ["قارن ملفات القاعدتين.", "انقل القاعدة {rule} أعلى القاعدة {other} أو أضف الملفات إلى القاعدة {other}.", "تأكد من ظهور أحداث الملفات لهذا المرور."]
+    o: متوسط. يصبح الفحص فعالاً وقد يحجب مروراً، لذا ابدأ بوضع المراقبة.
+REL_SHADOWED_UNION:
+  rel: true
+  map: ["800-53:AC-4", "800-53:CM-6", "CSF:PR.IR-01", "800-41:4.1"]
+  en:
+    t: Rule {rule} can never match because several earlier rules together cover it
+    w: "No single rule covers rule {rule} (position {position}, action {action}), but rules {other} together match all of its traffic first. {mixed?Some of them have the opposite action and decide part of this traffic differently.|All of them have the same action.}"
+    y: This kind of shadowing is not visible when rules are compared one by one.
+    a: If rule {rule} is a deny rule, some of the traffic it should block is accepted by the earlier rules.
+    b: The policy does not behave as written.
+    f: Decide what the correct result is for this traffic, then move rule {rule} up or delete it.
+    s: ["Compare rule {rule} with rules {other}.", "Move rule {rule} above the first conflicting rule if it is needed.", "Delete it if the earlier rules are correct."]
+    o: Low when deleting. Medium when moving, because part of the traffic changes its action.
+  ar:
+    t: القاعدة {rule} لا يمكن أن تطابق أبداً لأن عدة قواعد سابقة تغطيها مجتمعة
+    w: "لا توجد قاعدة واحدة تغطي القاعدة {rule} (الترتيب {position}، الإجراء {action})، لكن القواعد {other} مجتمعة تطابق كل مرورها أولاً. {mixed?ومن بينها قواعد بإجراء معاكس تقرر جزءاً من هذا المرور بشكل مختلف.|وجميعها بالإجراء نفسه.}"
+    y: لا يظهر هذا النوع من الحجب عند مقارنة القواعد واحدة بواحدة.
+    a: إذا كانت القاعدة {rule} قاعدة منع فإن جزءاً من المرور الذي يجب أن تحجبه تقبله القواعد السابقة.
+    b: لا تعمل السياسة كما كُتبت.
+    f: حدد النتيجة الصحيحة لهذا المرور، ثم انقل القاعدة {rule} إلى الأعلى أو احذفها.
+    s: ["قارن القاعدة {rule} بالقواعد {other}.", "انقل القاعدة {rule} أعلى أول قاعدة متعارضة إذا كانت مطلوبة.", "احذفها إذا كانت القواعد السابقة صحيحة."]
+    o: منخفض عند الحذف، ومتوسط عند النقل لأن إجراء جزء من المرور يتغير.
+REL_PARTIAL_BYPASS:
+  map: ["800-53:AC-4", "800-53:SC-7(5)", "CSF:PR.IR-01", "CIS:13.4", "800-41:4.1", "ATT:M1037"]
+  en:
+    t: Deny rule {rule} is partly bypassed by earlier allow rules
+    w: "Part of the traffic that rule {rule} (position {position}) should block is accepted earlier by {other}. The rules overlap, but neither contains the other."
+    y: The block works for some connections and not for others, which is easy to miss in tests.
+    a: An attacker uses a source, destination or port in the overlap and is accepted by the earlier rule.
+    b: The restriction is weaker than documented.
+    f: Check whether the overlap is an intended exception. If not, move rule {rule} above the allow rules.
+    s: ["Compare rule {rule} with {other} and describe the overlapping traffic.", "If the exception is intended, document it in both rules.", "If not, move the deny rule up."]
+    o: Medium. The overlapping traffic will be blocked after the change.
+  ar:
+    t: قاعدة المنع {rule} يتم تجاوزها جزئياً بقواعد سماح سابقة
+    w: "جزء من المرور الذي يفترض أن تحجبه القاعدة {rule} (الترتيب {position}) تقبله مسبقاً {other}. تتقاطع القواعد دون أن تحتوي إحداها الأخرى."
+    y: يعمل الحجب لبعض الاتصالات دون غيرها، ويسهل إغفال ذلك أثناء الاختبار.
+    a: يستخدم المهاجم مصدراً أو وجهة أو منفذاً ضمن التقاطع فتقبله القاعدة السابقة.
+    b: القيد أضعف مما هو موثق.
+    f: تحقق إن كان التقاطع استثناءً مقصوداً، وإن لم يكن فانقل القاعدة {rule} أعلى قواعد السماح.
+    s: ["قارن القاعدة {rule} مع {other} وحدد المرور المتقاطع.", "إذا كان الاستثناء مقصوداً فوثّقه في القاعدتين.", "وإلا فانقل قاعدة المنع إلى الأعلى."]
+    o: متوسط. سيُحجب المرور المتقاطع بعد التغيير.
+REL_PARTIAL_ALLOW:
+  max: info
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:4.1"]
+  en:
+    t: Allow rule {rule} is partly blocked by earlier deny rules
+    w: "Part of the traffic of rule {rule} (position {position}) is blocked earlier by {other}. This may be intended."
+    y: Users can see intermittent failures that are hard to explain.
+    b: Possible support effort. No security weakness by itself.
+    f: Confirm that the block is intended and note it in the rule comment.
+    s: ["Compare the overlapping conditions.", "Document the intention in both rules."]
+  ar:
+    t: قاعدة السماح {rule} محجوبة جزئياً بقواعد منع سابقة
+    w: "جزء من مرور القاعدة {rule} (الترتيب {position}) تحجبه مسبقاً {other}. وقد يكون ذلك مقصوداً."
+    y: قد يلاحظ المستخدمون أعطالاً متقطعة يصعب تفسيرها.
+    b: جهد دعم محتمل، ولا يمثل ضعفاً أمنياً بحد ذاته.
+    f: تأكد أن الحجب مقصود وسجّل ذلك في تعليق القاعدة.
+    s: ["قارن الشروط المتقاطعة.", "وثّق القصد في القاعدتين."]
+REL_OVERLAP_TREATMENT:
+  max: medium
+  map: ["800-53:SI-4(4)", "800-53:CM-6", "CSF:DE.CM-01", "CIS:13.8", "ATT:M1031"]
+  en:
+    t: Part of the traffic of rule {rule} avoids inspection through earlier rules
+    w: "Rule {rule} (position {position}) applies {lost}, but overlapping allow rules {other} come first and do not apply all of these profiles."
+    y: Whether traffic is inspected depends on which rule happens to match, not on its risk.
+    a: Malicious traffic inside the overlap matches the uninspected rule.
+    b: Inconsistent protection for similar traffic.
+    f: Apply the same profiles to the overlapping rules, or place the inspected rule first.
+    s: ["Identify the overlapping traffic.", "Attach the missing profiles to {other} or reorder the rules."]
+  ar:
+    t: جزء من مرور القاعدة {rule} يتفادى الفحص عبر قواعد سابقة
+    w: "تطبق القاعدة {rule} (الترتيب {position}) الملفات {lost}، لكن قواعد السماح المتقاطعة {other} تسبقها ولا تطبق كل هذه الملفات."
+    y: يصبح فحص المرور مرتبطاً بالقاعدة التي تصادف مطابقتها لا بمستوى خطورته.
+    a: يطابق المرور الخبيث ضمن التقاطع القاعدة غير الخاضعة للفحص.
+    b: حماية غير متسقة لمرور متشابه.
+    f: طبّق الملفات نفسها على القواعد المتقاطعة، أو ضع القاعدة الخاضعة للفحص أولاً.
+    s: ["حدد المرور المتقاطع.", "اربط الملفات الناقصة بـ {other} أو أعد ترتيب القواعد."]
+REL_NEVER_MATCH:
+  max: low
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: Rule {rule} can never match any traffic
+    w: "Rule {rule} ({rule_name}) is enabled, but at least one condition is empty: {dims:t}."
+    y: The rule has no effect. If it is a deny rule, a block that people rely on does not exist.
+    b: A control or a service that is documented but does not work.
+    f: Correct the empty condition or delete the rule.
+    s: ["Check the empty objects or groups used by rule {rule}.", "Fill them with the intended values or delete the rule."]
+  ar:
+    t: القاعدة {rule} لا يمكن أن تطابق أي مرور
+    w: "القاعدة {rule} ({rule_name}) مفعّلة لكن أحد شروطها على الأقل فارغ: {dims:t}."
+    y: لا أثر للقاعدة. وإذا كانت قاعدة منع فإن الحجب الذي يُعتمد عليه غير موجود.
+    b: ضابط أو خدمة موثقة لكنها لا تعمل.
+    f: صحّح الشرط الفارغ أو احذف القاعدة.
+    s: ["افحص الكائنات أو المجموعات الفارغة المستخدمة في القاعدة {rule}.", "املأها بالقيم المقصودة أو احذف القاعدة."]

@@ -1,0 +1,515 @@
+# Keys: t title | w what is wrong | y why it matters | a attack scenario | b business impact | f solution | s steps
+#       e expected secure configuration | v verification | o operational impact. Missing keys fall back to _defaults.yaml
+RULE_ANY_ANY:
+  map: ["800-53:AC-4", "800-53:SC-7(5)", "CSF:PR.IR-01", "CSF:PR.AA-05", "CIS:13.4", "800-41:4.1", "ATT:T1190", "ATT:T1021", "ATT:M1037"]
+  en:
+    t: Rule {rule} allows any source to reach any destination on any service
+    w: "Rule {rule} ({rule_name}), position {position}, accepts traffic from {src_zone} to {dst_zone} with source, destination and service all unrestricted."
+    y: The rule removes the access control function between these zones. Every host behind the destination side is reachable on all 65,535 TCP and UDP ports, and new systems become exposed the moment they are connected.
+    a: An attacker who can send traffic from {src_kind:t} scans the whole destination side, finds one vulnerable or weakly protected service and uses the same rule to move on to further systems.
+    b: Compromise is limited only by the security of each individual host. Containment during an incident is not possible at this enforcement point, and the rule fails most audit frameworks outright.
+    f: Replace the rule with specific rules that name the required sources, destinations and services, then remove it.
+    s: ["Enable full traffic logging on rule {rule} and collect at least two business weeks of traffic.", "Group the observed flows by application owner and confirm which are required.", "Create specific allow rules above rule {rule} for the confirmed flows.", "Watch the hit count of rule {rule}; when legitimate hits stop, disable it for one change window, then delete it."]
+    e: Named source and destination objects, a defined service list, logging of all sessions, and security profiles on every allow rule between these zones.
+    o: High. Undocumented traffic that depends on this rule will stop. Do the migration in stages and keep the rule disabled, not deleted, during the observation period.
+  ar:
+    t: القاعدة {rule} تسمح لأي مصدر بالوصول إلى أي وجهة عبر أي خدمة
+    w: "القاعدة {rule} ({rule_name}) في الترتيب {position} تقبل المرور من {src_zone} إلى {dst_zone} دون أي قيد على المصدر أو الوجهة أو الخدمة."
+    y: تلغي هذه القاعدة وظيفة التحكم في الوصول بين هاتين المنطقتين. كل جهاز في جهة الوجهة يصبح قابلاً للوصول على جميع منافذ TCP وUDP، وأي نظام جديد ينكشف فور توصيله بالشبكة.
+    a: مهاجم قادر على الإرسال من {src_kind:t} يفحص جهة الوجهة بالكامل، ويجد خدمة واحدة ضعيفة، ثم يستخدم القاعدة نفسها للانتقال إلى أنظمة أخرى.
+    b: لا يحد من الاختراق سوى حماية كل جهاز على حدة. لا يمكن احتواء الحوادث عند نقطة التحكم هذه، كما تخالف القاعدة معظم أطر التدقيق بشكل صريح.
+    f: استبدل القاعدة بقواعد محددة تسمي المصادر والوجهات والخدمات المطلوبة، ثم احذفها.
+    s: ["فعّل التسجيل الكامل للمرور على القاعدة {rule} واجمع البيانات لأسبوعي عمل على الأقل.", "صنّف التدفقات المرصودة حسب مالك التطبيق وأكّد المطلوب منها.", "أنشئ قواعد سماح محددة أعلى القاعدة {rule} للتدفقات المؤكدة.", "راقب عداد القاعدة {rule}، وعند توقف الاستخدام المشروع عطّلها لنافذة تغيير واحدة ثم احذفها."]
+    e: كائنات مصدر ووجهة مسماة، وقائمة خدمات محددة، وتسجيل لجميع الجلسات، وملفات حماية على كل قاعدة سماح بين هاتين المنطقتين.
+    o: مرتفع. سيتوقف أي مرور غير موثّق يعتمد على هذه القاعدة. نفّذ الانتقال على مراحل وأبقِ القاعدة معطلة لا محذوفة أثناء فترة المراقبة.
+RULE_SVC_ANY:
+  map: ["800-53:AC-4", "800-53:CM-7", "800-53:SC-7(5)", "CSF:PR.IR-01", "CIS:13.4", "800-41:4.1", "ATT:T1190", "ATT:M1037"]
+  en:
+    t: Inbound rule {rule} allows every service from {src_zone}
+    w: "Rule {rule} ({rule_name}) accepts traffic from {src_zone} to {dst} in {dst_zone} with the service set to any."
+    y: Publishing all ports exposes administration interfaces, databases and file shares that were never meant to be reachable from {src_kind:t}.
+    a: A port scan reveals the management or data services of {dst}. The attacker then uses stolen passwords or a known vulnerability on one of them.
+    b: Direct compromise of the published systems, followed by data loss or ransomware spreading from them.
+    f: Limit the service field to the ports that the application needs.
+    s: ["Identify the business application behind {dst} and its documented ports.", "Confirm the ports in use from the traffic logs of rule {rule}.", "Replace the any service with a service group that contains only those ports.", "Test the application from an external network."]
+    o: Medium. Functions that use undocumented ports will stop until they are added.
+  ar:
+    t: القاعدة الواردة {rule} تسمح بجميع الخدمات من {src_zone}
+    w: "القاعدة {rule} ({rule_name}) تقبل المرور من {src_zone} إلى {dst} في {dst_zone} والخدمة محددة بأي خدمة."
+    y: نشر جميع المنافذ يكشف واجهات الإدارة وقواعد البيانات ومشاركات الملفات التي لم يكن مقصوداً أن تكون متاحة من {src_kind:t}.
+    a: يكشف فحص المنافذ خدمات الإدارة أو البيانات على {dst}، ثم يستخدم المهاجم كلمات مرور مسروقة أو ثغرة معروفة في إحداها.
+    b: اختراق مباشر للأنظمة المنشورة، يتبعه فقدان بيانات أو انتشار برامج فدية انطلاقاً منها.
+    f: اقصر حقل الخدمة على المنافذ التي يحتاجها التطبيق.
+    s: ["حدد التطبيق الذي يعمل خلف {dst} ومنافذه الموثقة.", "تأكد من المنافذ المستخدمة فعلياً من سجلات القاعدة {rule}.", "استبدل الخدمة العامة بمجموعة خدمات تضم هذه المنافذ فقط.", "اختبر التطبيق من شبكة خارجية."]
+    o: متوسط. ستتوقف الوظائف التي تستخدم منافذ غير موثقة حتى تتم إضافتها.
+RULE_SRC_ANY:
+  max: low
+  map: ["800-53:AC-4", "800-53:AC-6", "CSF:PR.AA-05", "CIS:13.4", "800-41:4.1"]
+  en:
+    t: Rule {rule} does not restrict the source address
+    w: "Rule {rule} ({rule_name}) from {src_zone} to {dst_zone} uses any as the source."
+    y: Every address that appears on {src_zone} is accepted, including guest devices, newly added subnets and spoofed addresses. The rule does not document who needs the access.
+    a: A compromised or unauthorised device connected behind {src_zone} gets the same access as the intended users.
+    b: Wider reach for an internal compromise and weaker evidence of least privilege in an audit.
+    f: Set the source to the subnets or hosts that need the access.
+    s: ["List the subnets routed behind {src_zone}.", "Confirm from the logs which of them use rule {rule}.", "Replace any with an address group of those subnets."]
+  ar:
+    t: القاعدة {rule} لا تقيد عنوان المصدر
+    w: "القاعدة {rule} ({rule_name}) من {src_zone} إلى {dst_zone} تستخدم أي مصدر."
+    y: يُقبل كل عنوان يظهر على {src_zone}، بما في ذلك أجهزة الضيوف والشبكات الفرعية الجديدة والعناوين المنتحلة. كما أن القاعدة لا توثّق من يحتاج هذا الوصول.
+    a: جهاز مخترق أو غير مصرح به موصول خلف {src_zone} يحصل على الوصول نفسه الممنوح للمستخدمين المقصودين.
+    b: اتساع نطاق أي اختراق داخلي وضعف إثبات مبدأ أقل الصلاحيات عند التدقيق.
+    f: حدد المصدر بالشبكات الفرعية أو الأجهزة التي تحتاج الوصول.
+    s: ["احصر الشبكات الفرعية الموجودة خلف {src_zone}.", "تأكد من السجلات أيها يستخدم القاعدة {rule}.", "استبدل القيمة العامة بمجموعة عناوين تضم هذه الشبكات."]
+RULE_DST_ANY:
+  map: ["800-53:AC-4", "800-53:SC-7(5)", "CSF:PR.IR-01", "CIS:13.4", "800-41:4.1", "ATT:T1021", "ATT:M1030"]
+  en:
+    t: Rule {rule} allows access to any destination in {dst_zone}
+    w: "Rule {rule} ({rule_name}) accepts {service} from {src_zone} to every destination in {dst_zone}."
+    y: The permitted service is reachable on every host in the destination zone, including systems that should not offer it and systems added later.
+    a: An attacker in {src_kind:t} tries the permitted service against the whole zone until one host responds with a weakness.
+    b: A single weak host in the zone is enough for a breach.
+    f: Name the destination hosts or subnets that provide the service.
+    s: ["Find the hosts that provide {service} from the traffic logs.", "Create address objects or a group for them.", "Replace the any destination in rule {rule} with that group."]
+  ar:
+    t: القاعدة {rule} تسمح بالوصول إلى أي وجهة في {dst_zone}
+    w: "القاعدة {rule} ({rule_name}) تقبل {service} من {src_zone} إلى كل وجهة في {dst_zone}."
+    y: الخدمة المسموحة متاحة على كل جهاز في منطقة الوجهة، بما في ذلك أنظمة لا ينبغي أن تقدمها وأنظمة تضاف لاحقاً.
+    a: مهاجم في {src_kind:t} يجرب الخدمة المسموحة على المنطقة بأكملها حتى يستجيب جهاز ضعيف.
+    b: يكفي جهاز ضعيف واحد في المنطقة لحدوث اختراق.
+    f: سمِّ الأجهزة أو الشبكات الفرعية التي تقدم الخدمة.
+    s: ["حدد من السجلات الأجهزة التي تقدم {service}.", "أنشئ لها كائنات عناوين أو مجموعة.", "استبدل الوجهة العامة في القاعدة {rule} بهذه المجموعة."]
+RULE_BROAD_ADDR:
+  map: ["800-53:AC-4", "800-53:AC-6", "CSF:PR.AA-05", "CIS:13.4", "800-41:4.1", "ATT:M1030"]
+  en:
+    t: Rule {rule} covers a very large address range
+    w: "Rule {rule} ({rule_name}) uses a {sides:t} that covers {count} IPv4 addresses. The configured limit for a specific rule is {limit}."
+    y: A range of this size normally includes networks with different trust levels, so the rule grants more access than any single business need.
+    a: A compromised host anywhere inside the range can use the rule, although only a few hosts need it.
+    b: Larger blast radius for an internal compromise.
+    f: Reduce the range to the subnets that take part in the traffic.
+    s: ["Check from the logs which subnets appear in rule {rule}.", "Create objects for those subnets.", "Replace the broad object in the rule."]
+  ar:
+    t: القاعدة {rule} تغطي نطاق عناوين كبيراً جداً
+    w: "القاعدة {rule} ({rule_name}) تستخدم {sides:t} يغطي {count} عنوان IPv4، بينما الحد المضبوط للقاعدة المحددة هو {limit}."
+    y: نطاق بهذا الحجم يضم عادة شبكات بمستويات ثقة مختلفة، فتمنح القاعدة وصولاً يتجاوز أي حاجة عمل واحدة.
+    a: أي جهاز مخترق داخل النطاق يستطيع استخدام القاعدة، رغم أن من يحتاجها عدد قليل من الأجهزة.
+    b: اتساع نطاق الضرر عند حدوث اختراق داخلي.
+    f: قلّص النطاق إلى الشبكات الفرعية المشاركة فعلياً في المرور.
+    s: ["تحقق من السجلات من الشبكات التي تظهر في القاعدة {rule}.", "أنشئ كائنات لهذه الشبكات.", "استبدل الكائن الواسع في القاعدة."]
+RULE_BROAD_PORTS:
+  map: ["800-53:CM-7", "800-53:AC-4", "CSF:PR.IR-01", "CIS:4.8", "800-41:4.1", "ATT:T1571"]
+  en:
+    t: Rule {rule} opens a very wide port range
+    w: "Rule {rule} ({rule_name}) permits {ports} from {src_zone} to {dst_zone}. That is {tcp_count} TCP and {udp_count} UDP ports, above the configured limit of {limit}."
+    y: A wide range contains many services that nobody intended to publish, and it hides them from a reader of the policy.
+    a: An attacker finds an unintended service, or a backdoor listener, inside the permitted range.
+    b: The attack surface is larger than the documented application needs.
+    f: Replace the range with the specific ports of the application.
+    s: ["Collect the ports used through rule {rule} from the logs.", "Check the vendor documentation if the application needs dynamic ports.", "Create a precise service object and replace the range."]
+  ar:
+    t: القاعدة {rule} تفتح نطاق منافذ واسعاً جداً
+    w: "القاعدة {rule} ({rule_name}) تسمح بالمنافذ {ports} من {src_zone} إلى {dst_zone}، أي {tcp_count} منفذ TCP و{udp_count} منفذ UDP، وهو أعلى من الحد المضبوط {limit}."
+    y: النطاق الواسع يضم خدمات كثيرة لم يقصد أحد نشرها، ويخفيها عن قارئ السياسة.
+    a: يعثر المهاجم على خدمة غير مقصودة أو منفذ خلفي يعمل ضمن النطاق المسموح.
+    b: سطح الهجوم أكبر مما يحتاجه التطبيق الموثق.
+    f: استبدل النطاق بالمنافذ المحددة للتطبيق.
+    s: ["اجمع من السجلات المنافذ المستخدمة عبر القاعدة {rule}.", "راجع وثائق المورّد إذا كان التطبيق يحتاج منافذ ديناميكية.", "أنشئ كائن خدمة دقيقاً واستبدل النطاق."]
+RULE_OUTBOUND_ANY:
+  map: ["800-53:SC-7(5)", "800-53:AC-4", "CSF:PR.IR-01", "CIS:13.4", "800-41:4.1", "ATT:T1048", "ATT:T1071", "ATT:T1571", "ATT:M1037"]
+  en:
+    t: Outbound rule {rule} allows every service to the Internet
+    w: "Rule {rule} ({rule_name}) lets {src} in {src_zone} reach {dst} through {dst_zone} on any service."
+    y: Without egress filtering, malware can contact its operators and move data out on any port, and users can bypass proxy and DNS controls.
+    a: Malware on a workstation opens a command channel on an unusual port or sends data out over SSH or DNS. The rule permits it and no control stops it.
+    b: Data theft is harder to prevent and to notice. Public address reputation can suffer if internal hosts send spam or attacks.
+    f: Allow only the outbound services that the organisation uses, and send web and DNS traffic through inspected paths.
+    s: ["Review the destination ports used through rule {rule}.", "Create outbound rules for approved services such as HTTPS, HTTP and approved DNS servers.", "Give servers their own, stricter outbound rules.", "Deny and log the remaining outbound traffic."]
+    o: Medium. Applications on non-standard ports need explicit rules first.
+  ar:
+    t: القاعدة الصادرة {rule} تسمح بجميع الخدمات نحو الإنترنت
+    w: "القاعدة {rule} ({rule_name}) تتيح لـ {src} في {src_zone} الوصول إلى {dst} عبر {dst_zone} على أي خدمة."
+    y: دون ترشيح للمرور الصادر تستطيع البرامج الخبيثة الاتصال بمشغليها وإخراج البيانات على أي منفذ، ويستطيع المستخدمون تجاوز ضوابط الوكيل وDNS.
+    a: برنامج خبيث على محطة عمل يفتح قناة تحكم على منفذ غير معتاد أو يرسل البيانات عبر SSH أو DNS، فتسمح به القاعدة ولا يوقفه أي ضابط.
+    b: يصعب منع سرقة البيانات وملاحظتها، وقد تتضرر سمعة العناوين العامة إذا أرسلت الأجهزة الداخلية رسائل مزعجة أو هجمات.
+    f: اسمح فقط بالخدمات الصادرة التي تستخدمها المؤسسة، ومرّر مرور الويب وDNS عبر مسارات خاضعة للفحص.
+    s: ["راجع منافذ الوجهة المستخدمة عبر القاعدة {rule}.", "أنشئ قواعد صادرة للخدمات المعتمدة مثل HTTPS وHTTP وخوادم DNS المعتمدة.", "خصص للخوادم قواعد صادرة أكثر صرامة.", "امنع بقية المرور الصادر وسجّله."]
+    o: متوسط. التطبيقات التي تستخدم منافذ غير قياسية تحتاج قواعد صريحة أولاً.
+RULE_EXT_ADMIN:
+  map: ["800-53:AC-17", "800-53:SC-7(5)", "800-53:CM-7", "CSF:PR.AA-05", "CSF:PR.IR-01", "CIS:13.4", "CIS:12.3", "ATT:T1133", "ATT:T1110", "ATT:T1021", "ATT:M1035"]
+  en:
+    t: Rule {rule} exposes remote administration services to {src_zone}
+    w: "Rule {rule} ({rule_name}) accepts {risky} from {src} in {src_zone} to {dst}."
+    y: Administration protocols give full control of a system. When they are reachable from {src_kind:t}, they are found by automated scans and attacked continuously with password guessing and new exploits.
+    a: An attacker guesses or reuses a password, or exploits a flaw in the service, and gets an interactive session on {dst}.
+    b: Remote control of an internal system is one of the most common entry points for ransomware.
+    f: Remove the direct access. Provide administration through a VPN with multi-factor authentication or a hardened jump host.
+    s: ["Confirm who uses the access and from where.", "Provide those users with VPN access that requires multi-factor authentication.", "Until then, limit the source of rule {rule} to known addresses.", "Remove the administration service from the rule."]
+    o: Medium. Remote administrators must have the VPN path before the change.
+  ar:
+    t: القاعدة {rule} تكشف خدمات الإدارة عن بعد أمام {src_zone}
+    w: "القاعدة {rule} ({rule_name}) تقبل {risky} من {src} في {src_zone} إلى {dst}."
+    y: تمنح بروتوكولات الإدارة تحكماً كاملاً في النظام. وعندما تكون متاحة من {src_kind:t} تكتشفها عمليات الفحص الآلي وتهاجمها باستمرار بتخمين كلمات المرور والثغرات الجديدة.
+    a: يخمن المهاجم كلمة مرور أو يعيد استخدامها، أو يستغل ثغرة في الخدمة، فيحصل على جلسة تفاعلية على {dst}.
+    b: التحكم عن بعد في نظام داخلي من أكثر نقاط الدخول شيوعاً لهجمات الفدية.
+    f: أزل الوصول المباشر، ووفّر الإدارة عبر VPN بمصادقة متعددة العوامل أو عبر خادم وسيط محصّن.
+    s: ["حدد من يستخدم هذا الوصول ومن أين.", "وفّر لهؤلاء وصول VPN يتطلب مصادقة متعددة العوامل.", "إلى حين ذلك، قيّد مصدر القاعدة {rule} بعناوين معروفة.", "أزل خدمة الإدارة من القاعدة."]
+    o: متوسط. يجب توفير مسار VPN للمسؤولين عن بعد قبل التغيير.
+RULE_EXT_SENSITIVE:
+  map: ["800-53:SC-7(5)", "800-53:CM-7", "800-53:AC-4", "CSF:PR.IR-01", "CIS:13.4", "CIS:3.3", "ATT:T1190", "ATT:M1035"]
+  en:
+    t: Rule {rule} exposes data or directory services to {src_zone}
+    w: "Rule {rule} ({rule_name}) accepts {risky} from {src} in {src_zone} to {dst}."
+    y: Database, file sharing and directory protocols are designed for trusted networks. Exposed directly, they reveal data and accounts and are frequent ransom targets.
+    a: An attacker connects to the exposed service, tries default or leaked credentials or a known vulnerability, and copies or encrypts the data.
+    b: Loss or disclosure of business data, with possible legal notification duties.
+    f: Remove the exposure. Publish an application or API in the DMZ, or use a VPN for partners.
+    s: ["Find out which partner or application uses the access.", "Move it to a VPN or to a published application tier.", "Remove the service from rule {rule}.", "Check the exposed system for signs of earlier access."]
+  ar:
+    t: القاعدة {rule} تكشف خدمات بيانات أو دليل أمام {src_zone}
+    w: "القاعدة {rule} ({rule_name}) تقبل {risky} من {src} في {src_zone} إلى {dst}."
+    y: صُممت بروتوكولات قواعد البيانات ومشاركة الملفات والدليل للشبكات الموثوقة. وكشفها مباشرة يظهر البيانات والحسابات ويجعلها هدفاً متكرراً للابتزاز.
+    a: يتصل المهاجم بالخدمة المكشوفة ويجرب بيانات دخول افتراضية أو مسربة أو ثغرة معروفة، ثم ينسخ البيانات أو يشفرها.
+    b: فقدان بيانات العمل أو إفشاؤها، مع احتمال وجود التزامات قانونية بالإبلاغ.
+    f: أزل الكشف. انشر تطبيقاً أو واجهة برمجية في المنطقة المعزولة، أو استخدم VPN للشركاء.
+    s: ["حدد الشريك أو التطبيق الذي يستخدم هذا الوصول.", "انقله إلى VPN أو إلى طبقة تطبيق منشورة.", "أزل الخدمة من القاعدة {rule}.", "افحص النظام المكشوف بحثاً عن آثار وصول سابق."]
+RULE_EXT_TO_INTERNAL:
+  map: ["800-53:SC-7", "800-53:SC-7(22)", "800-53:SC-7(11)", "CSF:PR.IR-01", "CIS:12.2", "800-41:3.1", "ATT:T1190", "ATT:M1030"]
+  en:
+    t: Rule {rule} sends traffic from {src_zone} directly into the internal network
+    w: "Rule {rule} ({rule_name}) permits {service} from {src_zone} to internal zone {internal_zones} without a DMZ in between."
+    y: A published server inside the internal network has no containment. If it is compromised, the attacker is already on the inside.
+    a: An attacker exploits the published service, then attacks neighbouring internal systems that trust the same network.
+    b: One vulnerable application can become a compromise of the internal network.
+    f: Move published systems to a DMZ and allow only the required connections from the DMZ to the internal network.
+    s: ["Create or select a DMZ zone.", "Move the published service, or a reverse proxy for it, into the DMZ.", "Point rule {rule} to the DMZ.", "Add narrow rules from the DMZ to the required internal back ends."]
+    o: Medium to high. The server may need a new address, so plan DNS, NAT and application changes together.
+  ar:
+    t: القاعدة {rule} تمرر المرور من {src_zone} مباشرة إلى الشبكة الداخلية
+    w: "القاعدة {rule} ({rule_name}) تسمح بـ {service} من {src_zone} إلى المنطقة الداخلية {internal_zones} دون وجود منطقة معزولة بينهما."
+    y: الخادم المنشور داخل الشبكة الداخلية لا يوجد ما يحتويه. إذا اختُرق يصبح المهاجم في الداخل مباشرة.
+    a: يستغل المهاجم الخدمة المنشورة ثم يهاجم الأنظمة الداخلية المجاورة التي تثق بالشبكة نفسها.
+    b: قد يتحول تطبيق واحد ضعيف إلى اختراق للشبكة الداخلية.
+    f: انقل الأنظمة المنشورة إلى منطقة معزولة (DMZ) واسمح فقط بالاتصالات المطلوبة منها إلى الداخل.
+    s: ["أنشئ منطقة DMZ أو اختر منطقة قائمة.", "انقل الخدمة المنشورة، أو وكيلاً عكسياً لها، إلى DMZ.", "وجّه القاعدة {rule} إلى DMZ.", "أضف قواعد ضيقة من DMZ إلى الأنظمة الداخلية المطلوبة."]
+    o: متوسط إلى مرتفع. قد يحتاج الخادم عنواناً جديداً، فخطط لتغييرات DNS وNAT والتطبيق معاً.
+RULE_CLEARTEXT:
+  map: ["800-53:SC-8", "800-53:CM-7", "CSF:PR.DS-02", "CIS:3.10", "CIS:4.6", "ATT:T1040", "ATT:T1557", "ATT:M1041"]
+  en:
+    t: Rule {rule} permits unencrypted or legacy protocols
+    w: "Rule {rule} ({rule_name}) from {src_zone} to {dst_zone} explicitly permits {risky}."
+    y: These protocols send content, and often passwords, without encryption. Anyone on the path can read or change them.
+    a: An attacker on a compromised device along the path captures credentials from the session and reuses them on other systems.
+    b: Disclosure of credentials and data, and failure of encryption-in-transit requirements.
+    f: Move to the encrypted equivalent, for example SSH, SFTP, HTTPS, LDAPS, IMAPS or SNMPv3, then remove the old service.
+    s: ["Identify the clients and servers that still use {risky}.", "Enable the encrypted equivalent on the servers.", "Allow the encrypted port in rule {rule} and test.", "Remove the unencrypted service from the rule."]
+  ar:
+    t: القاعدة {rule} تسمح ببروتوكولات غير مشفرة أو قديمة
+    w: "القاعدة {rule} ({rule_name}) من {src_zone} إلى {dst_zone} تسمح صراحة بـ {risky}."
+    y: ترسل هذه البروتوكولات المحتوى، وكلمات المرور غالباً، دون تشفير. يستطيع أي طرف على المسار قراءتها أو تعديلها.
+    a: مهاجم على جهاز مخترق في المسار يلتقط بيانات الدخول من الجلسة ويعيد استخدامها على أنظمة أخرى.
+    b: كشف بيانات الدخول والمعلومات، ومخالفة متطلبات تشفير البيانات أثناء النقل.
+    f: انتقل إلى البديل المشفر مثل SSH أو SFTP أو HTTPS أو LDAPS أو IMAPS أو SNMPv3 ثم أزل الخدمة القديمة.
+    s: ["حدد الأجهزة والخوادم التي ما زالت تستخدم {risky}.", "فعّل البديل المشفر على الخوادم.", "اسمح بالمنفذ المشفر في القاعدة {rule} واختبره.", "أزل الخدمة غير المشفرة من القاعدة."]
+RULE_ICMP_INBOUND:
+  max: low
+  map: ["800-53:SC-7(5)", "800-53:CM-7", "CIS:13.4", "800-41:4.1", "ATT:T1595"]
+  en:
+    t: Rule {rule} allows all ICMP types from {src_zone}
+    w: "Rule {rule} ({rule_name}) permits every ICMP type from {src_zone} to {dst}."
+    y: Only a few ICMP types are needed. Others help an attacker map the network or can carry hidden data.
+    a: An attacker uses echo and timestamp messages to list live hosts before a targeted attack.
+    b: Easier reconnaissance. No direct compromise.
+    f: Permit only the needed types, normally echo request to selected hosts plus destination-unreachable and time-exceeded.
+    s: ["Decide which hosts must answer ping from outside.", "Replace the all-ICMP service with specific ICMP types."]
+  ar:
+    t: القاعدة {rule} تسمح بجميع أنواع ICMP من {src_zone}
+    w: "القاعدة {rule} ({rule_name}) تسمح بكل أنواع ICMP من {src_zone} إلى {dst}."
+    y: المطلوب عدد قليل من أنواع ICMP فقط. أما البقية فتساعد المهاجم على رسم خريطة الشبكة أو قد تحمل بيانات مخفية.
+    a: يستخدم المهاجم رسائل الصدى والطابع الزمني لحصر الأجهزة العاملة قبل هجوم موجّه.
+    b: استطلاع أسهل، دون اختراق مباشر.
+    f: اسمح بالأنواع المطلوبة فقط، وهي عادة طلب الصدى إلى أجهزة محددة ورسائل تعذر الوصول وانتهاء المهلة.
+    s: ["حدد الأجهزة التي يجب أن تستجيب للـ ping من الخارج.", "استبدل خدمة ICMP العامة بأنواع محددة."]
+RULE_DENY_VIP_BYPASS:
+  map: ["800-53:AC-4", "800-53:SC-7(5)", "800-53:CM-6", "CSF:PR.IR-01", "CIS:13.4", "ATT:T1190"]
+  en:
+    t: Deny rule {rule} does not block traffic to virtual IPs
+    w: "Rule {rule} ({rule_name}) denies {src} from {src_zone} to destination {dst}, but match-vip is off ({origin:t}). Published addresses {vips} in later rules {others} are therefore not covered by the deny."
+    y: On FortiOS, destination NAT happens before policy lookup. A deny rule with destination all does not match traffic that was translated by a virtual IP unless match-vip is enabled.
+    a: A source that administrators believe is blocked still reaches the published servers through rules {others}.
+    b: A blocklist or geographic restriction gives false assurance exactly where exposure is highest.
+    f: Enable match-vip on the deny rule, or add the virtual IPs to its destination.
+    s: ["Enable match-vip on rule {rule}.", "Send a test connection from a blocked source to one of {vips}.", "Confirm in the forward traffic log that rule {rule} denied it."]
+    e: Every deny rule that must cover published services has match-vip enabled or names the virtual IPs.
+    o: Low. Blocked sources lose access to published services, which is the intended result.
+  ar:
+    t: قاعدة المنع {rule} لا تحجب المرور إلى العناوين الافتراضية المنشورة
+    w: "القاعدة {rule} ({rule_name}) تمنع {src} من {src_zone} إلى الوجهة {dst}، لكن خيار match-vip غير مفعّل ({origin:t}). لذلك لا يشمل المنع العناوين المنشورة {vips} في القواعد اللاحقة {others}."
+    y: في FortiOS تتم ترجمة عنوان الوجهة قبل البحث في السياسات. قاعدة المنع ذات الوجهة all لا تطابق المرور المترجم عبر عنوان افتراضي إلا عند تفعيل match-vip.
+    a: مصدر يظن المسؤولون أنه محجوب يصل فعلياً إلى الخوادم المنشورة عبر القواعد {others}.
+    b: قائمة الحظر أو التقييد الجغرافي تعطي اطمئناناً زائفاً في أكثر المواضع انكشافاً.
+    f: فعّل match-vip على قاعدة المنع، أو أضف العناوين الافتراضية إلى وجهتها.
+    s: ["فعّل match-vip على القاعدة {rule}.", "أرسل اتصالاً تجريبياً من مصدر محظور إلى أحد {vips}.", "تأكد من سجل المرور أن القاعدة {rule} منعته."]
+    e: كل قاعدة منع يجب أن تشمل الخدمات المنشورة يكون فيها match-vip مفعّلاً أو تسمي العناوين الافتراضية.
+    o: منخفض. تفقد المصادر المحظورة الوصول إلى الخدمات المنشورة، وهي النتيجة المطلوبة.
+RULE_NO_LOG:
+  map: ["800-53:AU-2", "800-53:AU-12", "CSF:PR.PS-04", "CSF:DE.CM-01", "CIS:8.2", "CIS:13.6", "800-41:5.2.3", "ATT:M1047"]
+  en:
+    t: Allow rule {rule} has traffic logging disabled
+    w: "Rule {rule} ({rule_name}) permits {service} from {src_zone} to {dst_zone} and writes no traffic log ({origin:t})."
+    y: Sessions through this rule leave no record on the firewall. They cannot be investigated, and the rule cannot be reviewed by actual use.
+    a: An intruder who uses this path leaves no trace at the firewall, so detection depends on other systems.
+    b: Longer investigations and missing evidence for incident response and audits.
+    f: Enable logging for all sessions on the rule.
+    s: ["Check that the log server has capacity for the extra events.", "Enable session logging on rule {rule}.", "Confirm that new sessions appear in the log."]
+    o: Low. Log volume increases. High-traffic rules may need more log storage.
+  ar:
+    t: تسجيل المرور معطل في قاعدة السماح {rule}
+    w: "القاعدة {rule} ({rule_name}) تسمح بـ {service} من {src_zone} إلى {dst_zone} ولا تكتب أي سجل للمرور ({origin:t})."
+    y: الجلسات التي تمر عبر هذه القاعدة لا تترك أثراً على الجدار الناري، فلا يمكن التحقيق فيها ولا مراجعة القاعدة وفق الاستخدام الفعلي.
+    a: المتسلل الذي يستخدم هذا المسار لا يترك أثراً على الجدار الناري، فيعتمد الاكتشاف على أنظمة أخرى.
+    b: تحقيقات أطول ونقص في الأدلة للاستجابة للحوادث والتدقيق.
+    f: فعّل تسجيل جميع الجلسات على القاعدة.
+    s: ["تأكد من قدرة خادم السجلات على استيعاب الأحداث الإضافية.", "فعّل تسجيل الجلسات على القاعدة {rule}.", "تأكد من ظهور الجلسات الجديدة في السجل."]
+    o: منخفض. يزداد حجم السجلات، وقد تحتاج القواعد كثيفة المرور مساحة تخزين أكبر.
+RULE_LOG_PARTIAL:
+  max: low
+  map: ["800-53:AU-2", "800-53:AU-12", "CSF:PR.PS-04", "CIS:8.2", "CIS:13.6", "800-41:5.2.3"]
+  en:
+    t: "{count} allow rules log only security events"
+    w: "These rules record a session only when a security profile raises an event: {rules}. Ordinary permitted sessions are not logged. On FortiOS this is also the default when logtraffic is not set."
+    y: Normal-looking sessions are missing from the record, so a successful intrusion that triggers no profile cannot be reconstructed.
+    a: An attacker who uses valid credentials triggers no security event, and the connection does not appear in the traffic log.
+    b: Gaps in investigations and in rule usage reviews.
+    f: Log all sessions on rules that cross a trust boundary or reach sensitive systems.
+    s: ["Select the rules that involve external, DMZ, VPN or sensitive zones.", "Set session logging to all on them.", "Document the rules where security-event logging is accepted."]
+  ar:
+    t: "{count} من قواعد السماح تسجل الأحداث الأمنية فقط"
+    w: "تسجل هذه القواعد الجلسة فقط عندما يولّد ملف حماية حدثاً: {rules}. ولا تُسجل الجلسات العادية المسموحة. وهذا هو السلوك الافتراضي في FortiOS عند عدم ضبط logtraffic."
+    y: تغيب الجلسات التي تبدو طبيعية عن السجل، فلا يمكن إعادة بناء اختراق ناجح لم يثر أي ملف حماية.
+    a: المهاجم الذي يستخدم بيانات دخول صحيحة لا يثير حدثاً أمنياً، ولا يظهر اتصاله في سجل المرور.
+    b: فجوات في التحقيقات وفي مراجعة استخدام القواعد.
+    f: سجّل جميع الجلسات في القواعد التي تعبر حدود الثقة أو تصل إلى أنظمة حساسة.
+    s: ["اختر القواعد التي تخص المناطق الخارجية أو المعزولة أو VPN أو الحساسة.", "اضبط تسجيل الجلسات على الكل فيها.", "وثّق القواعد التي يُقبل فيها تسجيل الأحداث الأمنية فقط."]
+RULE_DENY_NO_LOG:
+  max: low
+  map: ["800-53:AU-12", "800-53:SI-4(4)", "CSF:DE.CM-01", "CIS:8.2", "CIS:13.6", "800-41:5.2.3"]
+  en:
+    t: "{count} deny rules do not log blocked traffic"
+    w: "Blocked connections are not recorded by these rules: {rules}."
+    y: Denied attempts are an early sign of scanning, infection or misconfiguration. Without them the monitoring team loses that signal.
+    a: An infected host tries many blocked destinations for days and nobody notices.
+    b: Later detection of compromised hosts and slower troubleshooting.
+    f: Enable violation logging on the deny rules.
+    s: ["Enable logging on the listed rules.", "Send the logs to the central platform and alert on repeated denies from one source."]
+  ar:
+    t: "{count} من قواعد المنع لا تسجل المرور المحجوب"
+    w: "لا تسجل هذه القواعد الاتصالات المحجوبة: {rules}."
+    y: المحاولات الممنوعة إشارة مبكرة على الفحص أو الإصابة أو خطأ الإعداد. وبدونها يفقد فريق المراقبة هذه الإشارة.
+    a: جهاز مصاب يحاول الاتصال بوجهات محجوبة كثيرة لأيام دون أن يلاحظه أحد.
+    b: تأخر اكتشاف الأجهزة المخترقة وبطء حل المشكلات.
+    f: فعّل تسجيل المخالفات على قواعد المنع.
+    s: ["فعّل التسجيل على القواعد المذكورة.", "أرسل السجلات إلى المنصة المركزية وأنشئ تنبيهاً لتكرار المنع من مصدر واحد."]
+RULE_NO_INSPECTION:
+  map: ["800-53:SI-3", "800-53:SI-4(4)", "800-53:SC-7", "CSF:DE.CM-01", "CIS:13.3", "CIS:13.8", "ATT:T1190", "ATT:T1071", "ATT:M1031"]
+  en:
+    t: Rule {rule} passes external traffic without any security inspection
+    w: "Rule {rule} ({rule_name}) permits {service} from {src_zone} to {dst_zone} and has no security profile attached."
+    y: The firewall checks only addresses and ports on this rule. Exploits, malware and command traffic inside the permitted sessions pass unseen.
+    a: An attacker sends a known exploit to the permitted service. An intrusion prevention signature exists, but it is not applied to this rule.
+    b: Paid security functions give no protection on this path.
+    f: Attach intrusion prevention, plus antivirus, application and web controls that fit the traffic.
+    s: ["Choose profiles for the traffic type. Use intrusion prevention for published servers.", "Attach them to rule {rule} in monitoring mode first.", "Review the events for false positives.", "Switch to blocking for critical and high severity signatures."]
+    o: Medium. Inspection uses firewall capacity and can block unusual but legitimate traffic. Test in monitoring mode first.
+  ar:
+    t: القاعدة {rule} تمرر مروراً خارجياً دون أي فحص أمني
+    w: "القاعدة {rule} ({rule_name}) تسمح بـ {service} من {src_zone} إلى {dst_zone} ولا يرتبط بها أي ملف حماية."
+    y: يفحص الجدار الناري في هذه القاعدة العناوين والمنافذ فقط، فتمر محاولات الاستغلال والبرامج الخبيثة وقنوات التحكم داخل الجلسات المسموحة دون رصد.
+    a: يرسل المهاجم استغلالاً معروفاً إلى الخدمة المسموحة. يوجد توقيع لمنع التسلل لكنه غير مطبق على هذه القاعدة.
+    b: وظائف الحماية المدفوعة لا تقدم أي حماية على هذا المسار.
+    f: أضف منع التسلل إلى جانب مكافحة الفيروسات وضوابط التطبيقات والويب المناسبة للمرور.
+    s: ["اختر الملفات المناسبة لنوع المرور، واستخدم منع التسلل للخوادم المنشورة.", "اربطها بالقاعدة {rule} بوضع المراقبة أولاً.", "راجع الأحداث بحثاً عن الإنذارات الخاطئة.", "انتقل إلى الحجب للتواقيع الحرجة والعالية."]
+    o: متوسط. يستهلك الفحص من قدرة الجهاز وقد يحجب مروراً مشروعاً غير معتاد، لذا ابدأ بوضع المراقبة.
+RULE_PARTIAL_INSPECTION:
+  max: medium
+  map: ["800-53:SI-3", "800-53:SI-4(4)", "CSF:DE.CM-01", "CIS:13.3", "CIS:13.8", "ATT:M1031"]
+  en:
+    t: Rule {rule} is missing some security profiles
+    w: "Rule {rule} ({rule_name}) crosses the external boundary with these profiles: {present}. Missing for this direction: {missing:t}."
+    y: Each profile covers a different type of threat. The missing ones leave a gap that the others do not close.
+    a: An attack of the uncovered type passes, although the rule looks protected in the policy list.
+    b: Protection is lower than the policy suggests.
+    f: Add the missing profiles, or document why they do not apply to this traffic.
+    s: ["Check that the required licences are active.", "Attach the missing profiles in monitoring mode.", "Review events, then enable blocking."]
+  ar:
+    t: القاعدة {rule} تنقصها بعض ملفات الحماية
+    w: "القاعدة {rule} ({rule_name}) تعبر الحدود الخارجية بالملفات التالية: {present}. والناقص لهذا الاتجاه: {missing:t}."
+    y: يغطي كل ملف نوعاً مختلفاً من التهديدات، والملفات الناقصة تترك فجوة لا تسدها البقية.
+    a: يمر هجوم من النوع غير المغطى رغم أن القاعدة تبدو محمية في قائمة السياسات.
+    b: مستوى الحماية الفعلي أقل مما توحي به السياسة.
+    f: أضف الملفات الناقصة أو وثّق سبب عدم انطباقها على هذا المرور.
+    s: ["تأكد من فعالية التراخيص المطلوبة.", "اربط الملفات الناقصة بوضع المراقبة.", "راجع الأحداث ثم فعّل الحجب."]
+RULE_WEAK_PROFILE:
+  map: ["800-53:SI-3", "800-53:SI-4", "800-53:CM-6", "CSF:DE.CM-01", "CIS:13.8", "ATT:M1031"]
+  en:
+    t: Rule {rule} uses security profiles that do not block anything
+    w: "Rule {rule} ({rule_name}) refers to {profiles}. In the uploaded configuration these profiles are empty or only monitor."
+    y: The rule looks protected, but detected attacks are let through.
+    a: The profile detects the exploit, writes an event at most, and the attack still reaches its target.
+    b: False assurance. The control is reported as present but does not reduce risk.
+    f: Configure the profiles to block at least critical and high severity threats.
+    s: ["Review the profile entries and their action.", "Set critical and high severity to block, or to the vendor default action.", "Watch for false positives for one week."]
+  ar:
+    t: القاعدة {rule} تستخدم ملفات حماية لا تحجب شيئاً
+    w: "القاعدة {rule} ({rule_name}) تشير إلى {profiles}. وهذه الملفات في الإعدادات المرفوعة فارغة أو للمراقبة فقط."
+    y: تبدو القاعدة محمية، لكن الهجمات المكتشفة يُسمح لها بالمرور.
+    a: يكتشف الملف محاولة الاستغلال ويكتب حدثاً على الأكثر، ويصل الهجوم إلى هدفه.
+    b: اطمئنان زائف. يُسجل الضابط على أنه موجود لكنه لا يقلل الخطر.
+    f: اضبط الملفات لتحجب التهديدات الحرجة والعالية على الأقل.
+    s: ["راجع بنود الملف والإجراء المحدد لكل منها.", "اضبط الخطورة الحرجة والعالية على الحجب أو على إجراء المورّد الافتراضي.", "راقب الإنذارات الخاطئة لمدة أسبوع."]
+RULE_NO_TLS_INSPECTION:
+  max: low
+  map: ["800-53:SI-4(4)", "CSF:DE.CM-01", "CIS:13.8", "ATT:T1071", "ATT:M1020"]
+  en:
+    t: Profiles on rule {rule} cannot see inside encrypted traffic
+    w: "Rule {rule} ({rule_name}) has security profiles, but its SSL/SSH inspection profile is {ssl_profile}, which does not decrypt content."
+    y: Most traffic is encrypted. Without decryption, antivirus and intrusion prevention see only the outside of the connection.
+    a: Malware is downloaded over HTTPS and passes the antivirus profile without being scanned.
+    b: Lower real detection rate than expected from the profiles.
+    f: Decide where decryption is appropriate. Use full inspection for selected user traffic and server-certificate inspection for published servers.
+    s: ["Agree on scope and privacy exclusions with legal and HR.", "Deploy the inspection certificate to managed clients.", "Enable deep inspection on a pilot group, then extend it."]
+    o: Medium to high. Applications with certificate pinning need exclusions, and decryption uses significant capacity.
+  ar:
+    t: ملفات الحماية في القاعدة {rule} لا ترى محتوى المرور المشفر
+    w: "ترتبط بالقاعدة {rule} ({rule_name}) ملفات حماية، لكن ملف فحص SSL/SSH المستخدم هو {ssl_profile} وهو لا يفك تشفير المحتوى."
+    y: معظم المرور مشفر. ودون فك التشفير لا يرى مضاد الفيروسات ومنع التسلل سوى الغلاف الخارجي للاتصال.
+    a: يُحمّل برنامج خبيث عبر HTTPS ويتجاوز ملف مكافحة الفيروسات دون أن يُفحص.
+    b: معدل اكتشاف فعلي أقل من المتوقع من الملفات.
+    f: حدد أين يكون فك التشفير مناسباً، واستخدم الفحص الكامل لمرور مستخدمين محددين وفحص شهادة الخادم للخوادم المنشورة.
+    s: ["اتفق على النطاق واستثناءات الخصوصية مع الشؤون القانونية والموارد البشرية.", "وزّع شهادة الفحص على الأجهزة المُدارة.", "فعّل الفحص العميق على مجموعة تجريبية ثم وسّعه."]
+    o: متوسط إلى مرتفع. التطبيقات التي تثبّت الشهادات تحتاج استثناءات، ويستهلك فك التشفير قدرة كبيرة.
+RULE_SCHEDULE_EXPIRED:
+  max: low
+  map: ["800-53:CM-3", "800-53:CM-7(1)", "CSF:PR.PS-01", "CIS:13.4", "800-41:5.5"]
+  en:
+    t: Rule {rule} uses a schedule that has expired
+    w: "Rule {rule} ({rule_name}) is enabled, but its one-time schedule {schedule} ended at {end}. The rule no longer matches traffic."
+    y: The rule has no effect now, but extending the schedule or reusing its name would silently bring old access back.
+    b: Clutter in the policy and a risk of unintended reactivation.
+    f: Remove the rule and the expired schedule if the exception is closed.
+    s: ["Confirm with the owner that the exception is over.", "Delete rule {rule}, then the schedule if nothing else uses it."]
+  ar:
+    t: القاعدة {rule} تستخدم جدولاً زمنياً منتهياً
+    w: "القاعدة {rule} ({rule_name}) مفعّلة لكن جدولها لمرة واحدة {schedule} انتهى في {end}، فلم تعد تطابق أي مرور."
+    y: لا أثر للقاعدة الآن، لكن تمديد الجدول أو إعادة استخدام اسمه سيعيد وصولاً قديماً دون انتباه.
+    b: ازدحام في السياسة واحتمال إعادة تفعيل غير مقصودة.
+    f: احذف القاعدة والجدول المنتهي إذا أُغلق الاستثناء.
+    s: ["تأكد من مالك القاعدة أن الاستثناء انتهى.", "احذف القاعدة {rule} ثم الجدول إذا لم يستخدمه شيء آخر."]
+RULE_TEMPORARY:
+  max: medium
+  map: ["800-53:CM-3", "800-53:CM-7(1)", "CSF:PR.PS-01", "CIS:13.4", "800-41:5.5"]
+  en:
+    t: Rule {rule} looks like a temporary or test rule
+    w: "The name or comment of rule {rule} contains the text \"{text}\". {has_expiry?It has a one-time schedule.|It has no expiry date.}"
+    y: Temporary access that is never removed is a common source of forgotten exposure, because nobody owns it.
+    a: An attacker finds access that was opened for a test and never closed.
+    b: Unowned access stays open beyond its purpose.
+    f: Confirm the purpose and owner. Remove the rule, or turn it into a documented permanent rule.
+    s: ["Ask the change owner whether the access is still needed.", "If yes, rename and document the rule.", "If a real temporary need remains, set a one-time schedule."]
+  ar:
+    t: القاعدة {rule} تبدو مؤقتة أو تجريبية
+    w: "يحتوي اسم القاعدة {rule} أو تعليقها على النص \"{text}\". {has_expiry?لها جدول زمني لمرة واحدة.|ليس لها تاريخ انتهاء.}"
+    y: الوصول المؤقت الذي لا يُزال مصدر شائع للانكشاف المنسي لأنه بلا مالك.
+    a: يعثر المهاجم على وصول فُتح لاختبار ولم يُغلق.
+    b: وصول بلا مالك يبقى مفتوحاً بعد انتهاء غرضه.
+    f: تأكد من الغرض والمالك، ثم احذف القاعدة أو حوّلها إلى قاعدة دائمة موثقة.
+    s: ["اسأل صاحب التغيير إن كان الوصول ما زال مطلوباً.", "إذا كان كذلك فأعد تسمية القاعدة ووثّقها.", "إذا بقيت حاجة مؤقتة فعلية فاضبط جدولاً لمرة واحدة."]
+RULE_NAME_MISMATCH:
+  max: medium
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "CIS:13.4", "800-41:5.5"]
+  en:
+    t: Name of rule {rule} contradicts its action
+    w: "Rule {rule} is named {rule_name}, but its action is {action}."
+    y: Reviewers trust names. A rule that says one thing and does another hides an error or an unauthorised change.
+    a: A rule that should block traffic permits it, and reviews miss it because the name looks correct.
+    b: Policy decisions are made on wrong information.
+    f: Find out which is correct, the name or the action, and fix the other.
+    s: ["Check the change history and ticket of rule {rule}.", "Correct the action or the name.", "Look for traffic that already passed if the action was wrong."]
+  ar:
+    t: اسم القاعدة {rule} يناقض إجراءها
+    w: "اسم القاعدة {rule} هو {rule_name} لكن إجراءها هو {action}."
+    y: يعتمد المراجعون على الأسماء. والقاعدة التي تقول شيئاً وتفعل غيره تخفي خطأً أو تغييراً غير مصرح به.
+    a: قاعدة يفترض أن تحجب المرور تسمح به، وتغفل المراجعات عنها لأن الاسم يبدو صحيحاً.
+    b: تُتخذ قرارات السياسة بناءً على معلومات خاطئة.
+    f: حدد الصحيح منهما، الاسم أم الإجراء، وصحّح الآخر.
+    s: ["راجع سجل التغييرات والتذكرة الخاصة بالقاعدة {rule}.", "صحّح الإجراء أو الاسم.", "ابحث عن مرور سبق أن مرّ إذا كان الإجراء خاطئاً."]
+RULE_NO_NAME:
+  max: info
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: "{count} rules have neither a name nor a comment"
+    w: "Rules without any description: {rules}."
+    y: Nobody can tell the purpose or owner of these rules, so they are rarely removed.
+    b: Slower reviews and risky changes.
+    f: Add a name, the owner and the change reference to each rule.
+    s: ["Agree on a naming convention.", "Document each listed rule, starting with those that cross the external boundary."]
+  ar:
+    t: "{count} من القواعد بلا اسم ولا تعليق"
+    w: "القواعد التي لا تحمل أي وصف: {rules}."
+    y: لا يستطيع أحد معرفة غرض هذه القواعد أو مالكها، فنادراً ما تُحذف.
+    b: مراجعات أبطأ وتغييرات محفوفة بالمخاطر.
+    f: أضف لكل قاعدة اسماً والمالك ومرجع التغيير.
+    s: ["اتفق على نمط تسمية.", "وثّق كل قاعدة مذكورة بدءاً بما يعبر الحدود الخارجية."]
+RULE_DISABLED:
+  max: info
+  map: ["800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: "{count} rules are disabled"
+    w: "Disabled rules that remain in the policy: {rules}. They were not included in the access analysis."
+    y: A disabled rule can be enabled again with one click, without review.
+    b: Policy clutter and accidental reactivation.
+    f: Delete disabled rules after a defined retention period.
+    s: ["Record why each rule was disabled.", "Delete those older than your retention period."]
+  ar:
+    t: "{count} من القواعد معطلة"
+    w: "القواعد المعطلة التي ما زالت في السياسة: {rules}. ولم تدخل في تحليل الوصول."
+    y: يمكن إعادة تفعيل القاعدة المعطلة بنقرة واحدة ودون مراجعة.
+    b: ازدحام في السياسة واحتمال إعادة تفعيل بالخطأ.
+    f: احذف القواعد المعطلة بعد مدة احتفاظ محددة.
+    s: ["سجّل سبب تعطيل كل قاعدة.", "احذف ما تجاوز مدة الاحتفاظ."]
+RULE_REDUNDANT_MEMBERS:
+  max: info
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: Rule {rule} lists members that have no effect
+    w: "In rule {rule} ({rule_name}) one entry already contains another: {items}."
+    y: The narrower entry suggests a restriction that does not exist, which misleads reviewers.
+    b: Unclear intent. The effective access is the broader entry.
+    f: Remove the narrower entries, or remove the broad one if the narrow entries were the intention.
+    s: ["Decide which entry reflects the intention.", "Remove the other from rule {rule}."]
+  ar:
+    t: القاعدة {rule} تضم عناصر لا أثر لها
+    w: "في القاعدة {rule} ({rule_name}) يوجد عنصر يحتوي عنصراً آخر بالفعل: {items}."
+    y: يوحي العنصر الأضيق بوجود قيد غير موجود فعلياً، وهو ما يضلل المراجعين.
+    b: قصد غير واضح، والوصول الفعلي هو العنصر الأوسع.
+    f: أزل العناصر الأضيق، أو أزل العنصر الواسع إذا كانت العناصر الضيقة هي المقصودة.
+    s: ["حدد العنصر الذي يعبّر عن القصد.", "أزل الآخر من القاعدة {rule}."]
+RULE_NEGATED:
+  max: medium
+  map: ["800-53:AC-4", "800-53:SC-7(5)", "CSF:PR.IR-01", "800-41:4.1"]
+  en:
+    t: Allow rule {rule} uses a negated condition
+    w: "Rule {rule} ({rule_name}) permits everything except the listed {sides:t}. Source {src}, destination {dst}, service {service}."
+    y: An exclusion list allows every value that nobody thought of. It is the opposite of permitting only what is needed.
+    a: An attacker uses an address or service that was not on the exclusion list.
+    b: Wider access than a reader expects.
+    f: Rewrite the rule with a positive list, or use a deny rule followed by a specific allow rule.
+    s: ["Determine the required sources, destinations and services.", "Create a positive rule.", "Remove the negated rule."]
+  ar:
+    t: قاعدة السماح {rule} تستخدم شرطاً معكوساً
+    w: "القاعدة {rule} ({rule_name}) تسمح بكل شيء ما عدا {sides:t} المذكور. المصدر {src} والوجهة {dst} والخدمة {service}."
+    y: قائمة الاستثناء تسمح بكل قيمة لم يفكر فيها أحد، وهو عكس مبدأ السماح بالمطلوب فقط.
+    a: يستخدم المهاجم عنواناً أو خدمة ليست في قائمة الاستثناء.
+    b: وصول أوسع مما يتوقعه القارئ.
+    f: أعد كتابة القاعدة بقائمة إيجابية، أو استخدم قاعدة منع تليها قاعدة سماح محددة.
+    s: ["حدد المصادر والوجهات والخدمات المطلوبة.", "أنشئ قاعدة إيجابية.", "احذف القاعدة المعكوسة."]

@@ -1,0 +1,462 @@
+VPN_WEAK_CRYPTO:
+  map: ["800-53:SC-13", "800-53:SC-8(1)", "800-53:AC-17(2)", "CSF:PR.DS-02", "CIS:3.10", "CIS:12.6", "800-41:4.1.5", "ATT:T1040", "ATT:M1041"]
+  en:
+    t: VPN {tunnel} accepts weak algorithms ({algorithms})
+    w: "Phase {phase} of tunnel {tunnel} (peer {peer}) offers {proposals}. Weak algorithms are {algorithms}. {strong_also?Stronger proposals are also offered, but the peer can select the weak one.|No strong proposal is offered.}"
+    y: DES and 3DES use 64-bit blocks, and DES keys can be searched completely. MD5 and SHA-1 are retired for new use.
+    a: An attacker who records the tunnel traffic attacks the weak cipher later.
+    b: Data between the sites may be disclosed. Most compliance frameworks do not accept these algorithms.
+    f: Use AES-256-GCM, or AES-256 with SHA-256 or stronger, on both sides.
+    s: ["Agree on new proposals with the peer.", "Add the strong proposal on both sides.", "Check that the tunnel uses it.", "Remove the weak proposals."]
+    o: Medium. The tunnel restarts, and a mismatch interrupts it. Change both sides together.
+  ar:
+    t: الاتصال {tunnel} يقبل خوارزميات ضعيفة ({algorithms})
+    w: "تعرض المرحلة {phase} من النفق {tunnel} (الطرف {peer}) الخيارات {proposals}. الخوارزميات الضعيفة هي {algorithms}. {strong_also?توجد خيارات أقوى أيضاً، لكن الطرف الآخر يستطيع اختيار الضعيف.|لا يوجد أي خيار قوي.}"
+    y: يستخدم DES و3DES كتلاً بطول 64 بت، ويمكن البحث في مفاتيح DES بالكامل. أما MD5 وSHA-1 فقد أُوقف استخدامهما الجديد.
+    a: يسجل المهاجم مرور النفق ثم يهاجم التشفير الضعيف لاحقاً.
+    b: قد تنكشف البيانات بين المواقع، ولا تقبل معظم أطر الامتثال هذه الخوارزميات.
+    f: استخدم AES-256-GCM، أو AES-256 مع SHA-256 أو أقوى، على الطرفين.
+    s: ["اتفق على الخيارات الجديدة مع الطرف الآخر.", "أضف الخيار القوي على الطرفين.", "تأكد أن النفق يستخدمه.", "أزل الخيارات الضعيفة."]
+    o: متوسط. يُعاد تشغيل النفق وينقطع عند عدم التطابق، لذا غيّر الطرفين معاً.
+VPN_WEAK_DH:
+  map: ["800-53:SC-12", "800-53:SC-13", "CSF:PR.DS-02", "CIS:3.10", "CIS:12.6", "800-41:4.1.5", "ATT:M1041"]
+  en:
+    t: VPN {tunnel} permits weak Diffie-Hellman groups ({groups})
+    w: "Phase {phase} of tunnel {tunnel} accepts groups {all_groups}. Weak groups are {groups}."
+    y: The group protects the key exchange. Small groups can be attacked by well-funded organisations, and recorded traffic can be decrypted later.
+    a: An attacker records the key exchange and computes the session key.
+    b: Loss of confidentiality for all data in the tunnel.
+    f: Use group 14 as a minimum, and prefer groups 19, 20 or 21.
+    s: ["Agree on a group with the peer.", "Add it on both sides.", "Remove the weak groups after a successful negotiation."]
+    o: Medium. The tunnel renegotiates.
+  ar:
+    t: الاتصال {tunnel} يسمح بمجموعات Diffie-Hellman ضعيفة ({groups})
+    w: "تقبل المرحلة {phase} من النفق {tunnel} المجموعات {all_groups}. والضعيفة منها هي {groups}."
+    y: تحمي المجموعة تبادل المفاتيح. ويمكن لجهات ذات موارد كبيرة مهاجمة المجموعات الصغيرة وفك تشفير مرور مسجل لاحقاً.
+    a: يسجل المهاجم تبادل المفاتيح ويحسب مفتاح الجلسة.
+    b: فقدان سرية كل البيانات داخل النفق.
+    f: استخدم المجموعة 14 كحد أدنى، ويفضل 19 أو 20 أو 21.
+    s: ["اتفق على مجموعة مع الطرف الآخر.", "أضفها على الطرفين.", "أزل المجموعات الضعيفة بعد نجاح التفاوض."]
+    o: متوسط. يعيد النفق التفاوض.
+VPN_IKEV1:
+  max: medium
+  map: ["800-53:SC-13", "800-53:AC-17(2)", "CSF:PR.DS-02", "CIS:12.6", "800-41:4.1.5"]
+  en:
+    t: VPN {tunnel} uses the old IKEv1 protocol
+    w: "Tunnel {tunnel} (peer {peer}) uses IKE version 1 ({origin:t})."
+    y: The IETF moved IKEv1 to historic status (RFC 9395). IKEv2 is simpler, more robust and supports current algorithms.
+    a: No direct attack follows from the version alone. Older options such as aggressive mode exist only in IKEv1.
+    b: Technical debt and growing compatibility problems.
+    f: Move the tunnel to IKEv2.
+    s: ["Check that the peer supports IKEv2.", "Create the IKEv2 settings on both sides.", "Switch in a maintenance window."]
+    o: Medium. The tunnel is interrupted during the switch.
+  ar:
+    t: الاتصال {tunnel} يستخدم بروتوكول IKEv1 القديم
+    w: "يستخدم النفق {tunnel} (الطرف {peer}) الإصدار الأول من IKE ({origin:t})."
+    y: نقلت IETF بروتوكول IKEv1 إلى الحالة التاريخية (وثيقة RFC 9395). أما IKEv2 فهو أبسط وأكثر متانة ويدعم الخوارزميات الحالية.
+    a: لا ينتج هجوم مباشر عن الإصدار وحده، لكن خيارات قديمة مثل الوضع العدواني موجودة في IKEv1 فقط.
+    b: دين تقني ومشكلات توافق متزايدة.
+    f: انقل النفق إلى IKEv2.
+    s: ["تأكد أن الطرف الآخر يدعم IKEv2.", "أنشئ إعدادات IKEv2 على الطرفين.", "نفّذ الانتقال في نافذة صيانة."]
+    o: متوسط. ينقطع النفق أثناء الانتقال.
+VPN_AGGRESSIVE:
+  map: ["800-53:IA-5", "800-53:SC-13", "800-53:AC-17(2)", "CSF:PR.AA-03", "CIS:12.6", "800-41:4.1.5", "ATT:T1110", "ATT:T1040"]
+  en:
+    t: VPN {tunnel} uses aggressive mode
+    w: "Tunnel {tunnel} (peer {peer}) negotiates in IKEv1 aggressive mode with {auth:t} authentication."
+    y: In aggressive mode the peer sends a hash that depends on the pre-shared key before it is authenticated. That hash can be attacked offline.
+    a: An attacker requests a negotiation, stores the reply and tries passwords offline without any limit.
+    b: The shared key is recovered, and the attacker joins the VPN.
+    f: Use IKEv2 or main mode. For dial-up clients use IKEv2 or certificates.
+    s: ["Move the tunnel to IKEv2.", "If that is not possible, use certificates.", "Replace the pre-shared key with a long random value."]
+    o: Medium. Clients need a new profile.
+  ar:
+    t: الاتصال {tunnel} يستخدم الوضع العدواني
+    w: "يتفاوض النفق {tunnel} (الطرف {peer}) بالوضع العدواني في IKEv1 مع مصادقة {auth:t}."
+    y: يرسل الطرف في الوضع العدواني قيمة تجزئة تعتمد على المفتاح المشترك قبل التحقق من الهوية، ويمكن مهاجمتها دون اتصال.
+    a: يطلب المهاجم بدء التفاوض ويحفظ الرد ثم يجرب كلمات المرور دون اتصال وبلا حد.
+    b: يُستعاد المفتاح المشترك وينضم المهاجم إلى VPN.
+    f: استخدم IKEv2 أو الوضع الرئيسي، وللعملاء المتصلين عن بعد استخدم IKEv2 أو الشهادات.
+    s: ["انقل النفق إلى IKEv2.", "إذا تعذر ذلك فاستخدم الشهادات.", "استبدل المفتاح المشترك بقيمة عشوائية طويلة."]
+    o: متوسط. يحتاج العملاء إلى ملف اتصال جديد.
+VPN_NO_PFS:
+  map: ["800-53:SC-12", "800-53:SC-13", "CSF:PR.DS-02", "CIS:3.10", "800-41:4.1.5"]
+  en:
+    t: Perfect forward secrecy is off for {tunnel}
+    w: "Phase 2 selector {tunnel} of {interface} has perfect forward secrecy disabled."
+    y: Session keys are derived from the phase 1 key. If that key is exposed, all recorded sessions can be read.
+    a: An attacker who obtains one key decrypts traffic recorded earlier.
+    b: One incident affects past data as well.
+    f: Enable perfect forward secrecy with group 14 or higher.
+    s: ["Agree with the peer.", "Enable it on both sides with the same group."]
+    o: Medium. The tunnel renegotiates.
+  ar:
+    t: السرية الأمامية التامة متوقفة للاتصال {tunnel}
+    w: "محدد المرحلة الثانية {tunnel} التابع لـ {interface} لا يستخدم السرية الأمامية التامة (PFS)."
+    y: تُشتق مفاتيح الجلسات من مفتاح المرحلة الأولى، وإذا انكشف ذلك المفتاح أمكنت قراءة كل الجلسات المسجلة.
+    a: مهاجم يحصل على مفتاح واحد يفك تشفير مرور سُجل سابقاً.
+    b: يؤثر حادث واحد في البيانات السابقة أيضاً.
+    f: فعّل PFS بالمجموعة 14 أو أعلى.
+    s: ["اتفق مع الطرف الآخر.", "فعّله على الطرفين بالمجموعة نفسها."]
+    o: متوسط. يعيد النفق التفاوض.
+VPN_LONG_LIFETIME:
+  max: low
+  map: ["800-53:SC-12", "CIS:12.6", "800-41:4.1.5"]
+  en:
+    t: Keys of VPN {tunnel} are used for a long time
+    w: "The phase {phase} key lifetime is {seconds} seconds. The configured limit is {limit} seconds."
+    y: More data is protected by one key, so its loss has a larger effect.
+    b: Slightly higher impact if a key is exposed.
+    f: Reduce the lifetime to {limit} seconds or less.
+    s: ["Set the same lifetime on both sides."]
+    o: Low.
+  ar:
+    t: مفاتيح الاتصال {tunnel} تُستخدم مدة طويلة
+    w: "عمر مفتاح المرحلة {phase} هو {seconds} ثانية. والحد المضبوط هو {limit} ثانية."
+    y: يحمي مفتاح واحد كمية أكبر من البيانات، فيزداد أثر فقدانه.
+    b: أثر أعلى قليلاً عند انكشاف مفتاح.
+    f: قلّص العمر إلى {limit} ثانية أو أقل.
+    s: ["اضبط العمر نفسه على الطرفين."]
+    o: منخفض.
+VPN_PSK_DIALUP:
+  max: medium
+  map: ["800-53:IA-5", "800-53:IA-2(2)", "CSF:PR.AA-03", "CIS:6.4", "ATT:T1078", "ATT:M1032"]
+  en:
+    t: Dial-up VPN {tunnel} shares one key between all clients
+    w: "Tunnel {tunnel} accepts clients from any address and authenticates them with a pre-shared key. The file does not show the quality of the key."
+    y: Everyone who had the key keeps it. The key cannot be withdrawn for one person.
+    a: A former employee or a stolen laptop still holds a working key.
+    b: Unclear who can connect.
+    f: Use certificates, or IKEv2 with user authentication and a second factor.
+    s: ["Choose certificate or user-based authentication.", "Roll it out to the clients.", "Remove the shared key."]
+    o: Medium. All clients need new settings.
+  ar:
+    t: اتصال VPN الهاتفي {tunnel} يستخدم مفتاحاً واحداً لجميع العملاء
+    w: "يقبل النفق {tunnel} عملاء من أي عنوان ويتحقق منهم بمفتاح مشترك مسبقاً. ولا يُظهر الملف جودة المفتاح."
+    y: كل من حصل على المفتاح يحتفظ به، ولا يمكن سحبه من شخص واحد.
+    a: موظف سابق أو حاسوب مسروق ما زال يحمل مفتاحاً صالحاً.
+    b: عدم وضوح من يستطيع الاتصال.
+    f: استخدم الشهادات، أو IKEv2 مع مصادقة المستخدم وعامل ثانٍ.
+    s: ["اختر المصادقة بالشهادات أو بحسابات المستخدمين.", "طبّقها على العملاء.", "أزل المفتاح المشترك."]
+    o: متوسط. يحتاج كل العملاء إلى إعدادات جديدة.
+VPN_SSL_TLS:
+  map: ["800-53:SC-8(1)", "800-53:SC-13", "800-53:AC-17(2)", "CSF:PR.DS-02", "CIS:3.10", "ATT:T1557", "ATT:T1689"]
+  en:
+    t: Remote access VPN {name} accepts {version}
+    w: "The minimum protocol version of {name} on {interfaces} is {version}."
+    y: Versions before TLS 1.2 have known weaknesses and were withdrawn (RFC 8996).
+    a: An attacker on the path forces the old version and attacks the session.
+    b: Weaker protection of remote access and audit failures.
+    f: Set the minimum version to TLS 1.2, or to TLS 1.3 if all clients support it.
+    s: ["Check client versions.", "Raise the minimum version."]
+    o: Low. Very old clients cannot connect.
+  ar:
+    t: اتصال الوصول عن بعد {name} يقبل {version}
+    w: "الحد الأدنى لإصدار البروتوكول في {name} على {interfaces} هو {version}."
+    y: للإصدارات الأقدم من TLS 1.2 نقاط ضعف معروفة وقد سُحبت (RFC 8996).
+    a: يجبر مهاجم على المسار استخدام الإصدار القديم ثم يهاجم الجلسة.
+    b: حماية أضعف للوصول عن بعد وإخفاق في التدقيق.
+    f: اضبط الحد الأدنى على TLS 1.2، أو TLS 1.3 إذا دعمه كل العملاء.
+    s: ["تحقق من إصدارات العملاء.", "ارفع الحد الأدنى."]
+    o: منخفض. لن يتمكن العملاء بإصدارات قديمة جداً من الاتصال.
+VPN_SSL_CERT:
+  map: ["800-53:SC-17", "800-53:SC-23", "CSF:PR.AA-03", "CIS:3.10", "ATT:T1557"]
+  en:
+    t: Remote access VPN {name} uses the factory certificate
+    w: "The server certificate of {name} is {certificate}. Client devices do not trust it."
+    y: Users learn to accept certificate warnings, so they do not notice a fake gateway.
+    a: An attacker presents a fake VPN page, the user accepts the warning and enters the password.
+    b: Theft of VPN credentials.
+    f: Install a certificate from a trusted authority for the VPN name.
+    s: ["Request a certificate for the VPN host name.", "Install it and select it for the VPN.", "Turn on certificate checking on the clients."]
+    o: Low.
+  ar:
+    t: اتصال الوصول عن بعد {name} يستخدم شهادة المصنع
+    w: "شهادة الخادم في {name} هي {certificate}، ولا تثق بها أجهزة العملاء."
+    y: يعتاد المستخدمون قبول تحذيرات الشهادة فلا يلاحظون بوابة مزيفة.
+    a: يعرض المهاجم صفحة VPN مزيفة فيقبل المستخدم التحذير ويدخل كلمة المرور.
+    b: سرقة بيانات دخول VPN.
+    f: ثبّت شهادة من جهة موثوقة لاسم VPN.
+    s: ["اطلب شهادة لاسم مضيف VPN.", "ثبّتها واخترها لاتصال VPN.", "فعّل التحقق من الشهادة على العملاء."]
+    o: منخفض.
+VPN_SSL_SPLIT:
+  max: medium
+  map: ["800-53:SC-7(7)", "800-53:AC-17", "CIS:12.7", "CIS:13.5"]
+  en:
+    t: Split tunnelling is enabled for {portals}
+    w: "Clients of {portals} send only company traffic through the tunnel. Internet traffic leaves directly."
+    y: The client device is connected to the Internet and to the company network at the same time, and its web traffic is not inspected by the firewall. Many organisations accept this for performance.
+    a: Malware controlled from the Internet uses the client as a bridge into the company network.
+    b: The protection of remote users depends on the device alone.
+    f: Use full tunnelling for managed devices, or accept the risk together with strong endpoint protection.
+    s: ["Decide by user group.", "Check the Internet capacity for full tunnelling.", "Disable split tunnelling, or document the acceptance."]
+    o: Medium. Internet use of remote users passes the firewall and needs capacity.
+  ar:
+    t: تقسيم النفق مفعّل في {portals}
+    w: "يرسل عملاء {portals} مرور المؤسسة فقط عبر النفق، ويخرج مرور الإنترنت مباشرة."
+    y: يتصل جهاز العميل بالإنترنت وبشبكة المؤسسة في الوقت نفسه، ولا يفحص الجدار الناري مرور الويب الخاص به. وتقبل مؤسسات كثيرة ذلك لأسباب تتعلق بالأداء.
+    a: يستخدم برنامج خبيث يُدار من الإنترنت جهاز العميل جسراً إلى شبكة المؤسسة.
+    b: تعتمد حماية المستخدمين عن بعد على الجهاز وحده.
+    f: استخدم النفق الكامل للأجهزة المُدارة، أو اقبل الخطر مع حماية قوية للأجهزة الطرفية.
+    s: ["اتخذ القرار حسب مجموعة المستخدمين.", "تحقق من سعة الإنترنت للنفق الكامل.", "عطّل تقسيم النفق أو وثّق قبول الخطر."]
+    o: متوسط. يمر استخدام الإنترنت للمستخدمين عن بعد عبر الجدار الناري ويحتاج سعة.
+VPN_SSL_SOURCE:
+  max: low
+  map: ["800-53:AC-17", "800-53:SC-7(5)", "CIS:12.7", "ATT:T1133"]
+  en:
+    t: Remote access VPN {name} accepts connections from any address
+    w: "{name} on {interfaces} port {port} has no source restriction. This is normal for mobile users."
+    y: Every scanner on the Internet reaches the login page.
+    a: Automated password attempts and tests for new vulnerabilities.
+    b: More login attempts and a larger attack surface.
+    f: If users work from few countries, limit the source by geography. Keep the software current.
+    s: ["Check from where users connect.", "Restrict the source addresses if possible.", "Alert on repeated failed logins."]
+    o: Medium. Travelling users may be blocked.
+  ar:
+    t: اتصال الوصول عن بعد {name} يقبل الاتصالات من أي عنوان
+    w: "لا يوجد تقييد للمصدر في {name} على {interfaces} المنفذ {port}. وهذا معتاد للمستخدمين المتنقلين."
+    y: تصل كل أدوات الفحص على الإنترنت إلى صفحة الدخول.
+    a: محاولات آلية لكلمات المرور واختبارات للثغرات الجديدة.
+    b: محاولات دخول أكثر وسطح هجوم أكبر.
+    f: إذا كان المستخدمون يعملون من دول قليلة فقيّد المصدر جغرافياً، وحافظ على تحديث البرنامج.
+    s: ["تحقق من أماكن اتصال المستخدمين.", "قيّد عناوين المصدر إن أمكن.", "أنشئ تنبيهاً لتكرار فشل الدخول."]
+    o: متوسط. قد يُحجب المستخدمون المسافرون.
+VPN_SSL_NO_MFA:
+  map: ["800-53:IA-2(2)", "800-53:AC-17", "CSF:PR.AA-03", "CIS:6.4", "ATT:T1133", "ATT:T1078", "ATT:M1032"]
+  en:
+    t: "{count} remote access users have no second factor"
+    w: "These local users can use {name} with a password only: {users}. Client certificates are not required."
+    y: VPN logins with only a password are a leading entry point for intrusions.
+    a: An attacker signs in with a leaked password and is inside the network.
+    b: Direct access to internal systems by an outsider.
+    f: Require a second factor for all remote access users.
+    s: ["Choose the method, such as FortiToken, SAML or RADIUS with a second factor.", "Assign it to the listed users.", "Block accounts without a second factor."]
+    o: Low to medium. Users need tokens before the change.
+  ar:
+    t: "{count} من مستخدمي الوصول عن بعد دون عامل ثانٍ"
+    w: "يستطيع هؤلاء المستخدمون المحليون استخدام {name} بكلمة مرور فقط: {users}. ولا تُشترط شهادات العميل."
+    y: الدخول إلى VPN بكلمة مرور فقط من أبرز نقاط بدء الاختراقات.
+    a: يسجل المهاجم الدخول بكلمة مرور مسربة فيصبح داخل الشبكة.
+    b: وصول مباشر لطرف خارجي إلى الأنظمة الداخلية.
+    f: اشترط عاملاً ثانياً لجميع مستخدمي الوصول عن بعد.
+    s: ["اختر الطريقة مثل FortiToken أو SAML أو RADIUS مع عامل ثانٍ.", "خصصها للمستخدمين المذكورين.", "احظر الحسابات التي لا تملك عاملاً ثانياً."]
+    o: منخفض إلى متوسط. يحتاج المستخدمون إلى الرموز قبل التغيير.
+LOG_NO_REMOTE:
+  map: ["800-53:AU-4(1)", "800-53:AU-9(2)", "800-53:AU-6", "CSF:PR.PS-04", "CSF:DE.CM-01", "CIS:8.9", "800-41:5.2.3", "ATT:T1685", "ATT:M1029"]
+  en:
+    t: Logs are not sent to a central system
+    w: "The configuration has no active syslog server, log analyser or cloud log target."
+    y: Local logs are small and are lost with the device. An intruder with administrator rights can delete them.
+    a: After taking over the device, the attacker clears the local log.
+    b: No reliable evidence after an incident and no central alerting.
+    f: Send all security and administration logs to a central log platform.
+    s: ["Select the log platform.", "Configure the target with TLS.", "Check that traffic, event and administration logs arrive.", "Create alerts for administrator logins and policy changes."]
+    e: At least one remote log target is active and uses an encrypted transport.
+    o: Low.
+  ar:
+    t: السجلات لا تُرسل إلى نظام مركزي
+    w: "لا تحتوي الإعدادات على خادم syslog أو محلل سجلات أو وجهة سجلات سحابية فعالة."
+    y: السجلات المحلية صغيرة وتضيع مع الجهاز، ويستطيع متسلل بصلاحيات مسؤول حذفها.
+    a: بعد الاستيلاء على الجهاز يمسح المهاجم السجل المحلي.
+    b: لا أدلة موثوقة بعد الحادث ولا تنبيهات مركزية.
+    f: أرسل كل سجلات الأمان والإدارة إلى منصة سجلات مركزية.
+    s: ["اختر منصة السجلات.", "اضبط الوجهة باستخدام TLS.", "تأكد من وصول سجلات المرور والأحداث والإدارة.", "أنشئ تنبيهات لدخول المسؤولين وتغييرات السياسة."]
+    e: توجد وجهة سجلات بعيدة فعالة واحدة على الأقل وتستخدم نقلاً مشفراً.
+    o: منخفض.
+LOG_PLAINTEXT:
+  max: low
+  map: ["800-53:SC-8", "800-53:AU-9(2)", "CIS:3.10", "800-41:5.2.3", "ATT:T1040"]
+  en:
+    t: Syslog messages are sent without encryption
+    w: "Log targets without TLS: {targets}."
+    y: Logs contain addresses, user names and events. They can be read or forged on the way, and UDP messages can be lost.
+    a: An attacker on the path reads the logs or injects false entries.
+    b: Weaker value of logs as evidence.
+    f: Use syslog over TLS, or send logs over a protected management network.
+    s: ["Check TLS support on the log server.", "Install the certificate of the server.", "Switch the transport to TLS."]
+    o: Low.
+  ar:
+    t: رسائل syslog تُرسل دون تشفير
+    w: "وجهات السجلات التي لا تستخدم TLS: {targets}."
+    y: تحتوي السجلات على عناوين وأسماء مستخدمين وأحداث، ويمكن قراءتها أو تزويرها في الطريق، وقد تضيع رسائل UDP.
+    a: يقرأ مهاجم على المسار السجلات أو يحقن مدخلات مزيفة.
+    b: قيمة أضعف للسجلات كدليل.
+    f: استخدم syslog عبر TLS أو أرسل السجلات عبر شبكة إدارة محمية.
+    s: ["تحقق من دعم TLS على خادم السجلات.", "ثبّت شهادة الخادم.", "حوّل النقل إلى TLS."]
+    o: منخفض.
+LOG_IMPLICIT_DENY:
+  max: medium
+  map: ["800-53:AU-12", "800-53:SI-4(4)", "CSF:DE.CM-01", "CIS:8.2", "CIS:13.6", "800-41:5.2.3"]
+  en:
+    t: Traffic blocked by the final deny rule is not logged
+    w: "Logging of the implicit deny is off ({origin:t}), and no explicit logged deny-all rule exists."
+    y: Most scans and most connections of infected devices end at this rule. Without a log they are invisible.
+    a: An infected workstation tries many internal targets, and nobody receives an alert.
+    b: Later detection and difficult troubleshooting.
+    f: Enable logging of the implicit deny, or add an explicit deny-all rule with logging at the end.
+    s: ["Check the capacity of the log server.", "Enable the logging.", "Filter known noise such as broadcasts in the log platform."]
+    o: Low to medium. Log volume increases.
+  ar:
+    t: المرور الذي تحجبه قاعدة المنع النهائية لا يُسجل
+    w: "تسجيل المنع الضمني متوقف ({origin:t})، ولا توجد قاعدة منع شاملة صريحة مع التسجيل."
+    y: تنتهي عند هذه القاعدة معظم عمليات الفحص واتصالات الأجهزة المصابة، ودون سجل تبقى غير مرئية.
+    a: تحاول محطة عمل مصابة الوصول إلى أهداف داخلية كثيرة ولا يصل تنبيه لأحد.
+    b: تأخر الاكتشاف وصعوبة حل المشكلات.
+    f: فعّل تسجيل المنع الضمني، أو أضف في النهاية قاعدة منع شاملة صريحة مع التسجيل.
+    s: ["تحقق من سعة خادم السجلات.", "فعّل التسجيل.", "رشّح الضوضاء المعروفة مثل البث في منصة السجلات."]
+    o: منخفض إلى متوسط. يزداد حجم السجلات.
+LOG_EVENTS_OFF:
+  map: ["800-53:AU-2", "800-53:AU-12", "CSF:PR.PS-04", "CIS:8.2", "CIS:8.5", "800-41:5.2.3", "ATT:T1685"]
+  en:
+    t: Event logging is switched off for some categories
+    w: "Disabled event categories: {events:t}."
+    y: These events show administrator logins, configuration changes, VPN connections and failures.
+    a: An unauthorised configuration change leaves no record.
+    b: Changes cannot be traced to a person.
+    f: Enable all event categories.
+    s: ["Enable the categories.", "Check that the events reach the central log platform."]
+    o: Low.
+  ar:
+    t: تسجيل الأحداث متوقف لبعض الفئات
+    w: "فئات الأحداث المتوقفة: {events:t}."
+    y: تُظهر هذه الأحداث دخول المسؤولين وتغييرات الإعدادات واتصالات VPN والأعطال.
+    a: تغيير غير مصرح به في الإعدادات لا يترك أثراً.
+    b: لا يمكن نسبة التغييرات إلى شخص.
+    f: فعّل جميع فئات الأحداث.
+    s: ["فعّل الفئات.", "تأكد من وصول الأحداث إلى منصة السجلات المركزية."]
+    o: منخفض.
+LOG_RETENTION:
+  max: medium
+  map: ["800-53:AU-11", "CSF:PR.PS-04", "CIS:8.10", "CIS:8.3"]
+  en:
+    t: Local logs are kept for only {days} days
+    w: "The device deletes local logs after {days} days, and no remote log target is visible. The configured minimum is {limit} days."
+    y: Many intrusions are discovered weeks later, when the evidence is already gone.
+    b: Investigations without evidence, and possible breach of retention duties.
+    f: Send logs to a central platform with the required retention, or increase the local period.
+    s: ["Set the required retention with compliance.", "Configure a central log platform.", "Until then, extend the local period if the disk allows it."]
+    o: Low.
+  ar:
+    t: تُحفظ السجلات المحلية {days} يوماً فقط
+    w: "يحذف الجهاز السجلات المحلية بعد {days} يوماً، ولا تظهر وجهة سجلات بعيدة. والحد الأدنى المضبوط هو {limit} يوماً."
+    y: تُكتشف اختراقات كثيرة بعد أسابيع، حين تكون الأدلة قد اختفت.
+    b: تحقيقات بلا أدلة واحتمال مخالفة التزامات الاحتفاظ.
+    f: أرسل السجلات إلى منصة مركزية بمدة الاحتفاظ المطلوبة، أو زد المدة المحلية.
+    s: ["حدد مدة الاحتفاظ المطلوبة مع فريق الامتثال.", "اضبط منصة سجلات مركزية.", "إلى حين ذلك زد المدة المحلية إذا سمح القرص."]
+    o: منخفض.
+LOG_LEVEL:
+  max: medium
+  map: ["800-53:AU-2", "800-53:AU-12", "CSF:PR.PS-04", "CIS:8.2", "CIS:8.5", "800-41:5.2.3"]
+  en:
+    t: The log level is too low to record connections
+    w: "Remote logging uses severity level {level}. Records of established and closed connections are written at level 6 (informational)."
+    y: The log server receives alarms but no record of permitted connections.
+    b: Investigations cannot show who connected to what.
+    f: Set the remote log level to informational.
+    s: ["Check the capacity of the log server.", "Set the level to informational.", "Disable individual message numbers that are not needed."]
+    o: Medium. Log volume increases clearly.
+  ar:
+    t: مستوى السجلات أدنى من أن يسجل الاتصالات
+    w: "يستخدم التسجيل البعيد مستوى الخطورة {level}، بينما تُكتب سجلات فتح الاتصالات وإغلاقها عند المستوى 6 (معلوماتي)."
+    y: يستقبل خادم السجلات الإنذارات دون أي سجل للاتصالات المسموحة.
+    b: لا تستطيع التحقيقات إظهار من اتصل بماذا.
+    f: اضبط مستوى التسجيل البعيد على معلوماتي.
+    s: ["تحقق من سعة خادم السجلات.", "اضبط المستوى على معلوماتي.", "عطّل أرقام الرسائل غير المطلوبة."]
+    o: متوسط. يزداد حجم السجلات بوضوح.
+HA_NONE:
+  max: low
+  map: ["800-53:CP-10", "800-53:SC-24", "CSF:PR.IR-03"]
+  en:
+    t: The firewall runs without high availability
+    w: "The configuration shows a standalone device. A cold spare or redundancy outside this device would not be visible here."
+    y: A hardware fault or an upgrade interrupts all connections through the device.
+    b: Loss of service until a replacement is running.
+    f: Assess the cost of an outage. For important sites use a redundant pair.
+    s: ["Determine the acceptable outage time.", "Plan a second device of the same model, or keep a spare with a current backup."]
+    o: Medium. Building a cluster needs a maintenance window.
+  ar:
+    t: الجدار الناري يعمل دون توافر عالٍ
+    w: "تُظهر الإعدادات جهازاً منفرداً. ولن يظهر هنا جهاز احتياطي أو تكرار خارج هذا الجهاز."
+    y: يقطع عطل في العتاد أو ترقية جميع الاتصالات التي تمر عبر الجهاز.
+    b: توقف الخدمة حتى يعمل البديل.
+    f: قيّم تكلفة الانقطاع، واستخدم زوجاً احتياطياً للمواقع المهمة.
+    s: ["حدد مدة الانقطاع المقبولة.", "خطط لجهاز ثانٍ من الطراز نفسه، أو احتفظ بجهاز احتياطي مع نسخة حديثة من الإعدادات."]
+    o: متوسط. يحتاج بناء المجموعة إلى نافذة صيانة.
+HA_NO_MONITOR:
+  max: medium
+  map: ["800-53:CP-10", "CSF:PR.IR-03"]
+  en:
+    t: The cluster does not monitor any interface
+    w: "High availability ({mode}) is active, but no interface is monitored for link failure."
+    y: If a cable or switch port of the active device fails, the cluster does not switch over.
+    b: An outage in spite of the redundant hardware.
+    f: Monitor the important traffic interfaces.
+    s: ["Select the interfaces that carry important traffic.", "Add them to the monitored interfaces.", "Test a failover in a maintenance window."]
+    o: Medium. An interface that is already down can trigger a failover.
+  ar:
+    t: المجموعة لا تراقب أي واجهة
+    w: "التوافر العالي ({mode}) مفعّل لكن لا توجد واجهة مراقبة لاكتشاف انقطاع الرابط."
+    y: إذا تعطل كابل أو منفذ مبدل للجهاز النشط فلن تنتقل المجموعة إلى الجهاز الآخر.
+    b: انقطاع رغم وجود عتاد احتياطي.
+    f: راقب واجهات المرور المهمة.
+    s: ["اختر الواجهات التي تحمل المرور المهم.", "أضفها إلى الواجهات المراقبة.", "اختبر الانتقال في نافذة صيانة."]
+    o: متوسط. قد تسبب واجهة متوقفة أصلاً انتقالاً فورياً.
+HA_SINGLE_HEARTBEAT:
+  max: medium
+  map: ["800-53:CP-10", "CSF:PR.IR-03"]
+  en:
+    t: The cluster has only one heartbeat link
+    w: "Only {heartbeat} carries the cluster heartbeat."
+    y: If this link fails, both devices can become active at the same time.
+    b: Address conflicts and a network outage.
+    f: Use at least two separate heartbeat links.
+    s: ["Connect a second interface directly between the devices.", "Add it as heartbeat interface."]
+    o: Low.
+  ar:
+    t: للمجموعة رابط نبض واحد فقط
+    w: "الواجهة {heartbeat} وحدها تحمل نبض المجموعة."
+    y: إذا تعطل هذا الرابط فقد يصبح الجهازان نشطين في الوقت نفسه.
+    b: تعارض في العناوين وانقطاع في الشبكة.
+    f: استخدم رابطي نبض منفصلين على الأقل.
+    s: ["صِل واجهة ثانية مباشرة بين الجهازين.", "أضفها كواجهة نبض."]
+    o: منخفض.
+HA_INSECURE:
+  max: medium
+  map: ["800-53:SC-8", "800-53:SC-23", "CSF:PR.DS-02", "ATT:T1557"]
+  en:
+    t: Cluster communication is not protected
+    w: "Missing protection on the heartbeat link: {missing:t} ({origin:t})."
+    y: Configuration data and session data pass over this link.
+    a: An attacker with access to the heartbeat network reads the data or joins as a false member.
+    b: Disclosure of the configuration or disruption of the cluster. The risk is low when the link is a direct cable.
+    f: Enable encryption and authentication, or use direct cables only.
+    s: ["Check whether the heartbeat passes a switch.", "Enable encryption and authentication on both members.", "Set a strong cluster password."]
+    o: Medium. The cluster can briefly renegotiate.
+  ar:
+    t: اتصال المجموعة غير محمي
+    w: "الحماية الناقصة على رابط النبض: {missing:t} ({origin:t})."
+    y: تمر عبر هذا الرابط بيانات الإعدادات والجلسات.
+    a: مهاجم لديه وصول إلى شبكة النبض يقرأ البيانات أو ينضم كعضو مزيف.
+    b: كشف الإعدادات أو تعطيل المجموعة. ويكون الخطر منخفضاً عندما يكون الرابط كابلاً مباشراً.
+    f: فعّل التشفير والمصادقة، أو استخدم كابلات مباشرة فقط.
+    s: ["تحقق إن كان النبض يمر عبر مبدل.", "فعّل التشفير والمصادقة على العضوين.", "اضبط كلمة مرور قوية للمجموعة."]
+    o: متوسط. قد تعيد المجموعة التفاوض لفترة قصيرة.
+HA_NO_SESSION_SYNC:
+  max: low
+  map: ["800-53:CP-10", "CSF:PR.IR-03"]
+  en:
+    t: Sessions are lost when the cluster switches over
+    w: "Session synchronisation is off ({origin:t})."
+    y: All connections end at a failover and users must connect again.
+    b: Short interruption of all applications.
+    f: Enable session synchronisation.
+    s: ["Check the capacity of the synchronisation link.", "Enable the option and test a failover."]
+    o: Low. Slightly higher load.
+  ar:
+    t: تضيع الجلسات عند انتقال المجموعة
+    w: "مزامنة الجلسات متوقفة ({origin:t})."
+    y: تنتهي جميع الاتصالات عند الانتقال ويضطر المستخدمون إلى إعادة الاتصال.
+    b: انقطاع قصير لجميع التطبيقات.
+    f: فعّل مزامنة الجلسات.
+    s: ["تحقق من سعة رابط المزامنة.", "فعّل الخيار واختبر الانتقال."]
+    o: منخفض. حمل أعلى قليلاً.

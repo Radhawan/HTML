@@ -1,0 +1,85 @@
+# Ground truth written by hand from the weaknesses built into branch-vulnerable.conf.
+# Every finding must be listed here, and every listed finding must be reported.
+RULE_ANY_ANY: ["1"]
+RULE_NO_LOG: ["1"]
+RULE_NO_INSPECTION: ["1", "4", "5", "6", "7"]
+REL_DENY_SHADOWED: ["2"]            # behind rule 1
+RULE_DENY_VIP_BYPASS: ["2"]         # 7.0: match-vip is off by default, VIP rules 4-6 follow
+RULE_DENY_NO_LOG: ["rules"]         # rule 2
+RULE_WEAK_PROFILE: ["3"]            # sensor only monitors
+RULE_NO_TLS_INSPECTION: ["3", "8"]  # certificate inspection only
+NAT_EXPOSED_SENSITIVE: ["VIP-DB01"]
+NAT_FULL_HOST: ["VIP-FILE01"]
+NAT_EXPOSED_ADMIN: ["VIP-RDP"]
+NAT_INBOUND_SNAT: ["4"]
+NAT_OVERLAP: ["VIP-OLD"]            # same address and port as VIP-RDP
+NAT_UNUSED: ["VIP-OLD"]
+RULE_EXT_TO_INTERNAL: ["4", "5", "6"]
+RULE_OUTBOUND_ANY: ["7"]
+RULE_LOG_PARTIAL: ["rules"]         # 5, 7, 10 keep the default
+REL_INSPECTION_BYPASS: ["8"]        # rule 7 above it has no profiles
+RULE_PARTIAL_INSPECTION: ["8"]      # no web filter
+SEG_DMZ_INTERNAL: ["9"]
+SEG_GUEST_INTERNAL: ["10"]
+RULE_TEMPORARY: ["10"]              # "temp" in the name
+SEG_VPN_BROAD: ["11"]
+SEG_MGMT_ACCESS: ["12"]
+RULE_CLEARTEXT: ["12"]              # Telnet
+RULE_BROAD_ADDR: ["10", "11", "12", "14", "15", "17"]   # LAN is a /16
+RULE_SCHEDULE_EXPIRED: ["13"]
+REL_DUPLICATE: ["15"]
+RULE_DISABLED: ["rules"]            # 16
+RULE_NO_NAME: ["rules"]             # 17
+RULE_BROAD_PORTS: ["17"]
+RULE_REDUNDANT_MEMBERS: ["17"]
+OBJ_DUPLICATE: ["address"]
+OBJ_UNUSED_ADDR: ["address"]
+OBJ_UNUSED_SVC: ["service"]
+OBJ_MISLEADING: ["Host_10.10.20.77"]
+OBJ_EMPTY_GROUP: ["group"]
+OBJ_GROUP_REDUNDANT: ["group"]
+OBJ_BROAD: ["RFC1918-10"]
+SVC_BROAD: ["App-HighPorts"]
+SVC_MISMATCH: ["Web-HTTPS"]
+SVC_PROTO_MISMATCH: ["Backup-TCP"]
+SEG_INTRAZONE: ["servers"]
+MGMT_EXPOSED: ["wan1"]
+MGMT_HTTP: ["wan1"]
+MGMT_TELNET: ["internal"]
+MGMT_PING_WAN: ["wan1"]
+MGMT_FMG_WAN: ["wan1"]
+MGMT_NO_TRUSTED_HOSTS: ["admins"]
+MGMT_NO_MFA: ["admins"]
+MGMT_SUPERUSERS: ["admins"]
+MGMT_DEFAULT_ADMIN: ["admins"]
+MGMT_API_UNRESTRICTED: ["admins"]
+MGMT_PASSWORD_POLICY: ["device"]
+MGMT_IDLE_TIMEOUT: ["device"]
+MGMT_LOCKOUT: ["device"]
+MGMT_WEAK_TLS: ["device"]
+MGMT_SSH_WEAK: ["device"]
+MGMT_WEAK_CRYPTO: ["device"]
+MGMT_BANNER: ["device"]
+MGMT_SNMP: ["community #1"]
+SYS_EOS: ["device"]
+SYS_AUTOINSTALL: ["device"]
+SYS_ANTISPOOF: ["dmz"]
+SYS_ASYMROUTE: ["root"]
+SYS_NO_DOS: ["device"]
+SYS_NTP: ["device"]
+VPN_WEAK_CRYPTO: ["to-HQ", "to-HQ-p2"]
+VPN_WEAK_DH: ["to-HQ"]
+VPN_IKEV1: ["to-HQ"]
+VPN_AGGRESSIVE: ["to-HQ"]
+VPN_NO_PFS: ["to-HQ-p2"]
+VPN_LONG_LIFETIME: ["to-HQ", "to-HQ-p2"]
+VPN_SSL_TLS: ["SSL-VPN"]
+VPN_SSL_CERT: ["SSL-VPN"]
+VPN_SSL_SPLIT: ["SSL-VPN"]
+VPN_SSL_SOURCE: ["SSL-VPN"]
+VPN_SSL_NO_MFA: ["SSL-VPN"]
+LOG_NO_REMOTE: ["device"]
+LOG_IMPLICIT_DENY: ["device"]
+LOG_EVENTS_OFF: ["device"]
+LOG_RETENTION: ["device"]
+HA_NONE: ["ha"]

@@ -1,0 +1,12 @@
+# Ground truth, written by hand. VDOM CUST-A, rule 2 is hidden behind rule 1.
+RULE_NO_INSPECTION: ["1"]
+RULE_EXT_TO_INTERNAL: ["1"]
+REL_DENY_SHADOWED: ["2"]
+LOG_NO_REMOTE: ["device"]
+LOG_IMPLICIT_DENY: ["device"]
+MGMT_PASSWORD_POLICY: ["device"]
+MGMT_BANNER: ["device"]
+MGMT_DEFAULT_ADMIN: ["admins"]
+MGMT_PING_WAN: ["port1"]
+SYS_NO_DOS: ["device"]
+HA_NONE: ["ha"]

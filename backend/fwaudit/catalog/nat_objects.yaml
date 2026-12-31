@@ -1,0 +1,574 @@
+NAT_FULL_HOST:
+  rel: true
+  map: ["800-53:SC-7(5)", "800-53:CM-7", "800-53:AC-4", "CSF:PR.IR-01", "CIS:13.4", "800-41:3.2", "ATT:T1190", "ATT:M1035"]
+  en:
+    t: Virtual IP {nat} publishes a whole internal host to {src_zone}
+    w: "{nat} translates {external} to {mapped} without a port restriction, and rule {rule} permits {effective} to it. Address translation and security policy together expose every service of the host ({hosts} mapped address(es))."
+    y: One-to-one translation gives no protection by itself. Combined with an unrestricted service in the rule, the host stands on the external network with all of its ports.
+    a: An attacker scans {external}, finds management or data services on {mapped} and attacks them directly.
+    b: Full compromise of the published host, which then serves as a bridge to the internal network.
+    f: Forward only the required ports in the translation, and allow the same ports in rule {rule}.
+    s: ["List the services that must be public on {mapped}.", "Change {nat} to port forwarding for those ports.", "Restrict rule {rule} to the same services.", "Scan {external} from outside and compare the open ports with the list."]
+    e: Each published service has its own port-forwarding entry, and the security rule names only that service.
+    o: Medium. Services that are not on the list stop being reachable from outside.
+  ar:
+    t: العنوان الافتراضي {nat} ينشر جهازاً داخلياً كاملاً أمام {src_zone}
+    w: "يترجم {nat} العنوان {external} إلى {mapped} دون تقييد للمنافذ، وتسمح القاعدة {rule} بـ {effective} إليه. الترجمة والسياسة معاً تكشفان كل خدمات الجهاز (عدد العناوين المقابلة {hosts})."
+    y: الترجمة واحد لواحد لا توفر حماية بحد ذاتها. ومع خدمة غير مقيدة في القاعدة يصبح الجهاز على الشبكة الخارجية بكل منافذه.
+    a: يفحص المهاجم {external} ويجد خدمات إدارة أو بيانات على {mapped} فيهاجمها مباشرة.
+    b: اختراق كامل للجهاز المنشور ثم استخدامه جسراً إلى الشبكة الداخلية.
+    f: مرّر المنافذ المطلوبة فقط في الترجمة، واسمح بالمنافذ نفسها في القاعدة {rule}.
+    s: ["احصر الخدمات التي يجب نشرها على {mapped}.", "حوّل {nat} إلى تمرير منافذ لهذه الخدمات.", "قيّد القاعدة {rule} بالخدمات نفسها.", "افحص {external} من الخارج وقارن المنافذ المفتوحة بالقائمة."]
+    e: لكل خدمة منشورة مدخل تمرير منفذ خاص، وتسمي قاعدة الأمان تلك الخدمة فقط.
+    o: متوسط. الخدمات غير الموجودة في القائمة لن تعود متاحة من الخارج.
+NAT_EXPOSED_ADMIN:
+  rel: true
+  map: ["800-53:AC-17", "800-53:SC-7(5)", "800-53:CM-7", "CSF:PR.AA-05", "CIS:13.4", "CIS:12.3", "800-41:3.2", "ATT:T1133", "ATT:T1110", "ATT:T1571", "ATT:M1035"]
+  en:
+    t: NAT {nat} publishes an administration service to {src_zone}
+    w: "{nat} forwards {external} port {ext_ports} to {mapped} port {mapped_ports}. Rule {rule} permits the traffic from {src}. The exposed service is {risky}. {moved?The external port differs from the standard port, which does not protect the service.|}"
+    y: Remote administration on a public address is found by scanners within hours, also on unusual ports, and is attacked with password lists and new exploits.
+    a: The attacker logs in with a guessed or leaked password and gets control of {mapped}.
+    b: Typical starting point of ransomware incidents.
+    f: Remove the translation and provide the access through a VPN with multi-factor authentication.
+    s: ["Identify who uses {nat}.", "Move them to a VPN with multi-factor authentication.", "Restrict rule {rule} to known source addresses until that is done.", "Delete {nat} and rule {rule}.", "Review the login history of {mapped}."]
+    o: Medium. Remote administrators need the VPN first.
+  ar:
+    t: ترجمة العناوين {nat} تنشر خدمة إدارة أمام {src_zone}
+    w: "يمرر {nat} العنوان {external} المنفذ {ext_ports} إلى {mapped} المنفذ {mapped_ports}. وتسمح القاعدة {rule} بالمرور من {src}. الخدمة المكشوفة هي {risky}. {moved?المنفذ الخارجي مختلف عن المنفذ القياسي، وهذا لا يحمي الخدمة.|}"
+    y: خدمات الإدارة على عنوان عام تكتشفها أدوات الفحص خلال ساعات حتى على منافذ غير معتادة، وتُهاجم بقوائم كلمات المرور والثغرات الجديدة.
+    a: يسجل المهاجم الدخول بكلمة مرور مخمنة أو مسربة فيسيطر على {mapped}.
+    b: نقطة البداية المعتادة لحوادث الفدية.
+    f: أزل الترجمة ووفّر الوصول عبر VPN بمصادقة متعددة العوامل.
+    s: ["حدد من يستخدم {nat}.", "انقلهم إلى VPN بمصادقة متعددة العوامل.", "قيّد القاعدة {rule} بعناوين مصدر معروفة حتى يكتمل ذلك.", "احذف {nat} والقاعدة {rule}.", "راجع سجل الدخول على {mapped}."]
+    o: متوسط. يحتاج المسؤولون عن بعد إلى VPN أولاً.
+NAT_EXPOSED_SENSITIVE:
+  rel: true
+  map: ["800-53:SC-7(5)", "800-53:CM-7", "800-53:AC-4", "CSF:PR.IR-01", "CIS:3.3", "CIS:13.4", "800-41:3.2", "ATT:T1190", "ATT:M1035"]
+  en:
+    t: NAT {nat} publishes a data or directory service to {src_zone}
+    w: "{nat} forwards {external} port {ext_ports} to {mapped} port {mapped_ports}, and rule {rule} permits it from {src}. The exposed service is {risky}."
+    y: These services hold business data and accounts and are not designed to face untrusted networks.
+    a: The attacker connects to the service, uses weak credentials or a known flaw, and copies or encrypts the data.
+    b: Data loss, extortion and possible notification duties.
+    f: Remove the publication. Use a VPN for partners or publish an application layer instead of the data service.
+    s: ["Identify the consumers of the service.", "Provide a VPN or an application interface for them.", "Delete {nat} and the matching service in rule {rule}.", "Check the access logs of {mapped} for unknown clients."]
+  ar:
+    t: ترجمة العناوين {nat} تنشر خدمة بيانات أو دليل أمام {src_zone}
+    w: "يمرر {nat} العنوان {external} المنفذ {ext_ports} إلى {mapped} المنفذ {mapped_ports}، وتسمح به القاعدة {rule} من {src}. الخدمة المكشوفة هي {risky}."
+    y: تحتوي هذه الخدمات على بيانات العمل والحسابات، ولم تُصمم لمواجهة شبكات غير موثوقة.
+    a: يتصل المهاجم بالخدمة ويستغل بيانات دخول ضعيفة أو ثغرة معروفة، ثم ينسخ البيانات أو يشفرها.
+    b: فقدان بيانات وابتزاز والتزامات محتملة بالإبلاغ.
+    f: أزل النشر، واستخدم VPN للشركاء أو انشر طبقة تطبيق بدلاً من خدمة البيانات.
+    s: ["حدد مستهلكي الخدمة.", "وفّر لهم VPN أو واجهة تطبيق.", "احذف {nat} والخدمة المقابلة في القاعدة {rule}.", "افحص سجلات الوصول إلى {mapped} بحثاً عن عملاء غير معروفين."]
+NAT_NO_PORT_RESTRICTION:
+  rel: true
+  max: low
+  map: ["800-53:CM-7", "800-53:SC-7(5)", "CIS:13.4", "800-41:3.2"]
+  en:
+    t: NAT {nat} translates all ports and relies only on rule {rule}
+    w: "{nat} maps {external} to {mapped} for every port. Currently only rule {rule} limits the traffic, to {effective}."
+    y: There is a single layer of restriction. One mistake in the rule, or a second rule for the same address, exposes further services.
+    a: A later change widens rule {rule}, and the whole host becomes public without any change to the translation.
+    b: Higher chance that a small change causes a serious exposure.
+    f: Convert the translation to port forwarding for the published service.
+    s: ["Note the ports that rule {rule} permits.", "Create port-forwarding entries for them.", "Replace {nat} in the rule and test."]
+  ar:
+    t: ترجمة العناوين {nat} تشمل كل المنافذ وتعتمد على القاعدة {rule} وحدها
+    w: "يقابل {nat} العنوان {external} بالعنوان {mapped} لكل المنافذ. وحالياً لا يحد المرور سوى القاعدة {rule} بقيمة {effective}."
+    y: توجد طبقة تقييد واحدة فقط. خطأ واحد في القاعدة أو قاعدة ثانية للعنوان نفسه يكشف خدمات أخرى.
+    a: تغيير لاحق يوسّع القاعدة {rule} فيصبح الجهاز كله عاماً دون أي تعديل في الترجمة.
+    b: احتمال أكبر أن يسبب تغيير صغير انكشافاً خطيراً.
+    f: حوّل الترجمة إلى تمرير منافذ للخدمة المنشورة.
+    s: ["سجّل المنافذ التي تسمح بها القاعدة {rule}.", "أنشئ مدخلات تمرير منافذ لها.", "استبدل {nat} في القاعدة ثم اختبر."]
+NAT_FIREWALL_SELF:
+  map: ["800-53:AC-17", "800-53:SC-7", "CSF:PR.AA-05", "CIS:12.3", "ATT:T1133"]
+  en:
+    t: NAT {nat} forwards traffic to an address of the firewall itself
+    w: "{nat} maps {external} port {ext_ports} to {mapped}. That address belongs to interface {interface} of this firewall."
+    y: The translation can lead around the management restrictions of the external interface.
+    a: An attacker reaches the administration service of the firewall through the translated address.
+    b: Loss of control over the firewall and every network behind it.
+    f: Delete the translation. Manage the firewall from a dedicated management network.
+    s: ["Check why {nat} was created.", "Provide VPN access for administrators.", "Delete {nat} and the rules that use it."]
+  ar:
+    t: ترجمة العناوين {nat} تمرر المرور إلى عنوان الجدار الناري نفسه
+    w: "يقابل {nat} العنوان {external} المنفذ {ext_ports} بالعنوان {mapped}. وهذا العنوان يعود للواجهة {interface} على هذا الجدار الناري."
+    y: قد تلتف هذه الترجمة على قيود الإدارة المطبقة على الواجهة الخارجية.
+    a: يصل المهاجم إلى خدمة إدارة الجدار الناري عبر العنوان المترجم.
+    b: فقدان السيطرة على الجدار الناري وكل الشبكات التي خلفه.
+    f: احذف الترجمة، وأدر الجدار الناري من شبكة إدارة مخصصة.
+    s: ["تحقق من سبب إنشاء {nat}.", "وفّر للمسؤولين وصول VPN.", "احذف {nat} والقواعد التي تستخدمه."]
+NAT_INBOUND_SNAT:
+  max: low
+  map: ["800-53:AU-12", "800-53:AU-6", "CIS:8.2", "CIS:8.5", "800-41:3.2"]
+  en:
+    t: Rule {rule} hides the real client address from the published server
+    w: "Rule {rule} publishes {nat} and also applies source NAT. The server {mapped} sees the firewall address instead of the real client."
+    y: The server log loses the source of every connection. Rate limiting, blocking and investigation on the server stop working.
+    a: A password-guessing attack appears to come from the firewall, so the server cannot block the attacker.
+    b: Weaker detection and slower incident response.
+    f: Turn off source NAT on the rule. If it is needed for routing, correct the return route of the server.
+    s: ["Check that the default route of {mapped} points to the firewall.", "Disable source NAT on rule {rule}.", "Test the service and check that real addresses appear in the server log."]
+    o: Medium. If the return route is not through the firewall, the service stops. Check routing first.
+  ar:
+    t: القاعدة {rule} تخفي عنوان العميل الحقيقي عن الخادم المنشور
+    w: "تنشر القاعدة {rule} العنوان {nat} وتطبق أيضاً ترجمة المصدر، فيرى الخادم {mapped} عنوان الجدار الناري بدلاً من العميل الحقيقي."
+    y: يفقد سجل الخادم مصدر كل اتصال، ويتعطل تحديد المعدل والحظر والتحقيق على الخادم.
+    a: يبدو هجوم تخمين كلمات المرور قادماً من الجدار الناري، فلا يستطيع الخادم حظر المهاجم.
+    b: اكتشاف أضعف واستجابة أبطأ للحوادث.
+    f: أوقف ترجمة المصدر على القاعدة، وإن كانت مطلوبة للتوجيه فصحّح مسار العودة على الخادم.
+    s: ["تأكد أن المسار الافتراضي للخادم {mapped} يشير إلى الجدار الناري.", "عطّل ترجمة المصدر على القاعدة {rule}.", "اختبر الخدمة وتأكد من ظهور العناوين الحقيقية في سجل الخادم."]
+    o: متوسط. إذا لم يمر مسار العودة عبر الجدار الناري فستتوقف الخدمة، لذا تحقق من التوجيه أولاً.
+NAT_UNUSED:
+  max: low
+  map: ["800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: NAT {nat} is not used by any active allow rule
+    w: "{nat} ({external} port {ext_ports} to {mapped} port {mapped_ports}) is defined, but no enabled allow rule uses it. It is not reachable now."
+    y: A future rule can activate the old publication without anybody reviewing it.
+    b: Hidden exposure risk and policy clutter.
+    f: Delete the translation if the service is retired.
+    s: ["Confirm with the service owner.", "Delete {nat}."]
+  ar:
+    t: ترجمة العناوين {nat} غير مستخدمة في أي قاعدة سماح فعالة
+    w: "الترجمة {nat} ({external} المنفذ {ext_ports} إلى {mapped} المنفذ {mapped_ports}) معرّفة لكن لا توجد قاعدة سماح مفعّلة تستخدمها، فهي غير متاحة حالياً."
+    y: قد تفعّل قاعدة مستقبلية النشر القديم دون أن يراجعه أحد.
+    b: خطر انكشاف خفي وازدحام في السياسة.
+    f: احذف الترجمة إذا كانت الخدمة قد أُوقفت.
+    s: ["تأكد من مالك الخدمة.", "احذف {nat}."]
+NAT_OVERLAP:
+  rel: true
+  map: ["800-53:CM-6", "800-53:AC-4", "CSF:PR.PS-01", "800-41:3.2"]
+  en:
+    t: NAT {nat} overlaps with {other}
+    w: "Both translate the same external address and port range. {nat} maps {external} port {ext_ports} to {mapped}. {other} maps {other_external} port {other_ports} to {other_mapped}."
+    y: Which internal host receives the traffic depends on evaluation order, not on a clear decision.
+    a: Traffic for a protected server reaches a different, less protected host.
+    b: Unreliable publication and errors that are hard to trace.
+    f: Give each service its own external address or port.
+    s: ["Decide which translation is correct.", "Change the external port or address of the other, or delete it.", "Test both services."]
+  ar:
+    t: ترجمة العناوين {nat} تتقاطع مع {other}
+    w: "كلاهما يترجم العنوان الخارجي ونطاق المنافذ نفسه. يقابل {nat} العنوان {external} المنفذ {ext_ports} بـ {mapped}، ويقابل {other} العنوان {other_external} المنفذ {other_ports} بـ {other_mapped}."
+    y: الجهاز الداخلي الذي يستقبل المرور يتحدد بترتيب التقييم لا بقرار واضح.
+    a: مرور موجه إلى خادم محمي يصل إلى جهاز آخر أقل حماية.
+    b: نشر غير موثوق وأخطاء يصعب تتبعها.
+    f: خصص لكل خدمة عنواناً أو منفذاً خارجياً مستقلاً.
+    s: ["حدد الترجمة الصحيحة.", "غيّر المنفذ أو العنوان الخارجي للأخرى أو احذفها.", "اختبر الخدمتين."]
+NAT_SHADOWED:
+  rel: true
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:3.2"]
+  en:
+    t: NAT rule {nat} is never used because {other} matches first
+    w: "NAT rule {other} at position {other_position} covers every match condition of {nat} at position {position}. NAT rules are evaluated in order and the first match applies."
+    y: The translation that administrators configured does not take effect.
+    a: Traffic is translated in an unexpected way and can match a different security rule than intended.
+    b: Broken service or wrong access after translation.
+    f: Place the specific NAT rule above the general one, or delete it.
+    s: ["Confirm which translation is intended.", "Move {nat} above {other} or delete it.", "Check the active translations after the change."]
+  ar:
+    t: قاعدة الترجمة {nat} لا تُستخدم أبداً لأن {other} تطابق قبلها
+    w: "قاعدة الترجمة {other} في الترتيب {other_position} تغطي كل شروط {nat} في الترتيب {position}. تُقيّم قواعد الترجمة بالترتيب وتُطبق أول مطابقة."
+    y: الترجمة التي أعدها المسؤولون لا تعمل.
+    a: يُترجم المرور بطريقة غير متوقعة وقد يطابق قاعدة أمان مختلفة عن المقصودة.
+    b: خدمة متعطلة أو وصول خاطئ بعد الترجمة.
+    f: ضع قاعدة الترجمة المحددة أعلى القاعدة العامة أو احذفها.
+    s: ["حدد الترجمة المقصودة.", "انقل {nat} أعلى {other} أو احذفها.", "تحقق من الترجمات الفعالة بعد التغيير."]
+OBJ_UNUSED_ADDR:
+  max: info
+  map: ["800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: "{count} address objects or groups are not used"
+    w: "No rule, NAT entry, VPN or other section of the uploaded file refers to {names}. Objects used only by unused groups are included."
+    y: Old objects are reused by mistake and can carry an address that now belongs to a different system.
+    b: Longer reviews and wrong object selection.
+    f: Delete unused objects after confirming that a central manager does not own them.
+    s: ["Check whether objects are managed centrally.", "Delete them in groups and keep a backup."]
+  ar:
+    t: "{count} من كائنات أو مجموعات العناوين غير مستخدمة"
+    w: "لا تشير أي قاعدة أو ترجمة أو VPN أو قسم آخر في الملف المرفوع إلى {names}. ويشمل ذلك الكائنات المستخدمة فقط في مجموعات غير مستخدمة."
+    y: قد يُعاد استخدام الكائنات القديمة بالخطأ وتحمل عنواناً صار يخص نظاماً آخر.
+    b: مراجعات أطول واختيار خاطئ للكائنات.
+    f: احذف الكائنات غير المستخدمة بعد التأكد أنها ليست مملوكة لنظام إدارة مركزي.
+    s: ["تحقق إن كانت الكائنات تُدار مركزياً.", "احذفها على دفعات مع الاحتفاظ بنسخة احتياطية."]
+OBJ_UNUSED_SVC:
+  max: info
+  map: ["800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: "{count} custom services or service groups are not used"
+    w: "Nothing in the uploaded file refers to {names}. Predefined vendor services are not counted."
+    y: Unused services make the correct one harder to find and invite wrong choices.
+    b: Longer reviews.
+    f: Delete unused custom services.
+    s: ["Confirm that they are not managed centrally.", "Delete them."]
+  ar:
+    t: "{count} من الخدمات المخصصة أو مجموعاتها غير مستخدمة"
+    w: "لا يشير أي جزء من الملف المرفوع إلى {names}. ولا تُحتسب الخدمات المعرّفة مسبقاً من المورّد."
+    y: تجعل الخدمات غير المستخدمة العثور على الخدمة الصحيحة أصعب وتزيد الاختيارات الخاطئة.
+    b: مراجعات أطول.
+    f: احذف الخدمات المخصصة غير المستخدمة.
+    s: ["تأكد أنها لا تُدار مركزياً.", "احذفها."]
+OBJ_DUPLICATE:
+  max: info
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: "{sets} sets of {kind:t} objects have identical content"
+    w: "Different names describe the same value: {groups}."
+    y: A change to one object does not change the other, so some rules keep the old value.
+    b: Access that should be closed can stay open under the other name.
+    f: Keep one object per value and use it in all rules.
+    s: ["Choose the object to keep.", "Replace the others in rules and groups.", "Delete the duplicates."]
+  ar:
+    t: "{sets} من مجموعات كائنات {kind:t} لها محتوى متطابق"
+    w: "أسماء مختلفة تصف القيمة نفسها: {groups}."
+    y: تغيير أحد الكائنات لا يغير الآخر، فتحتفظ بعض القواعد بالقيمة القديمة.
+    b: قد يبقى وصول يجب إغلاقه مفتوحاً تحت الاسم الآخر.
+    f: احتفظ بكائن واحد لكل قيمة واستخدمه في جميع القواعد.
+    s: ["اختر الكائن الذي ستحتفظ به.", "استبدل البقية في القواعد والمجموعات.", "احذف المكرر."]
+OBJ_MISLEADING:
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: The name of object {name} does not match its content
+    w: "Object {name} has the value {value}, while its name suggests something else (expected {expected}). Rules that use it: {rules}."
+    y: Rules are approved by reading names. A wrong name means that access was approved for something other than what is active.
+    a: A rule that appears to allow one host allows a different host or a whole network.
+    b: Approved access and actual access are different.
+    f: Correct the value or rename the object after checking the intention.
+    s: ["Check the change record of {name}.", "Correct the value or the name.", "Review the rules {rules}."]
+  ar:
+    t: اسم الكائن {name} لا يطابق محتواه
+    w: "قيمة الكائن {name} هي {value} بينما يوحي اسمه بغير ذلك (المتوقع {expected}). القواعد التي تستخدمه: {rules}."
+    y: تُعتمد القواعد بقراءة الأسماء. والاسم الخاطئ يعني أن الوصول اعتُمد لشيء مختلف عن المطبق فعلاً.
+    a: قاعدة تبدو أنها تسمح لجهاز واحد تسمح في الواقع لجهاز آخر أو لشبكة كاملة.
+    b: اختلاف بين الوصول المعتمد والوصول الفعلي.
+    f: صحّح القيمة أو أعد تسمية الكائن بعد التحقق من القصد.
+    s: ["راجع سجل تغييرات {name}.", "صحّح القيمة أو الاسم.", "راجع القواعد {rules}."]
+OBJ_BROAD:
+  max: medium
+  map: ["800-53:AC-4", "800-53:AC-6", "CIS:13.4", "800-41:4.1"]
+  en:
+    t: Object {name} covers a very large network
+    w: "Object {name} ({value}) contains {count} addresses and is used by rules {rules}."
+    y: Every rule that uses the object inherits this width, also when it was written for a small network.
+    a: A compromised host anywhere in the range can use all of these rules.
+    b: Weak segmentation.
+    f: Create smaller objects by function and use those in the rules.
+    s: ["List the subnets inside {value} that are really in use.", "Create objects by function or site.", "Replace {name} in the rules step by step."]
+  ar:
+    t: الكائن {name} يغطي شبكة كبيرة جداً
+    w: "يحتوي الكائن {name} ({value}) على {count} عنوان وتستخدمه القواعد {rules}."
+    y: كل قاعدة تستخدم الكائن ترث هذا الاتساع حتى لو كُتبت لشبكة صغيرة.
+    a: أي جهاز مخترق ضمن النطاق يستطيع استخدام جميع هذه القواعد.
+    b: تقسيم ضعيف للشبكة.
+    f: أنشئ كائنات أصغر حسب الوظيفة واستخدمها في القواعد.
+    s: ["احصر الشبكات المستخدمة فعلياً ضمن {value}.", "أنشئ كائنات حسب الوظيفة أو الموقع.", "استبدل {name} في القواعد تدريجياً."]
+OBJ_EMPTY_GROUP:
+  max: low
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: "{count} groups have no members"
+    w: "Empty groups: {names}."
+    y: A rule that uses an empty group does not match as intended, and a deny rule with an empty group blocks nothing.
+    b: Rules that look active but have no effect.
+    f: Add the intended members or delete the groups.
+    s: ["Check where each group is used.", "Fill it or delete it."]
+  ar:
+    t: "{count} من المجموعات بلا أعضاء"
+    w: "المجموعات الفارغة: {names}."
+    y: القاعدة التي تستخدم مجموعة فارغة لا تطابق كما هو مقصود، وقاعدة المنع ذات المجموعة الفارغة لا تحجب شيئاً.
+    b: قواعد تبدو فعالة لكن لا أثر لها.
+    f: أضف الأعضاء المقصودين أو احذف المجموعات.
+    s: ["تحقق من مواضع استخدام كل مجموعة.", "املأها أو احذفها."]
+OBJ_NESTED:
+  max: info
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
+  en:
+    t: "{count} groups are nested deeper than {limit} levels"
+    w: "The deepest group has {depth} levels. Affected groups: {names}."
+    y: Reviewers cannot see from the rule which addresses are really permitted.
+    b: Mistakes in reviews and changes.
+    f: Flatten the groups to at most {limit} levels.
+    s: ["Resolve the lowest groups into their members.", "Remove intermediate groups that are used only once."]
+  ar:
+    t: "{count} من المجموعات متداخلة بعمق يتجاوز {limit} مستويات"
+    w: "أعمق مجموعة لها {depth} مستويات. المجموعات المعنية: {names}."
+    y: لا يستطيع المراجعون معرفة العناوين المسموحة فعلياً من القاعدة.
+    b: أخطاء في المراجعات والتغييرات.
+    f: بسّط المجموعات إلى {limit} مستويات كحد أقصى.
+    s: ["استبدل المجموعات الدنيا بأعضائها.", "أزل المجموعات الوسيطة المستخدمة مرة واحدة."]
+OBJ_CYCLE:
+  max: medium
+  map: ["800-53:CM-6", "CSF:PR.PS-01"]
+  en:
+    t: "{count} groups contain themselves"
+    w: "These groups form a loop: {names}. Their real content cannot be determined, and rules that use them were evaluated without the looping part."
+    y: The device may treat the loop differently from what is expected.
+    b: Unpredictable access.
+    f: Remove the loop.
+    s: ["Follow the members of the listed groups.", "Remove the reference that closes the loop."]
+  ar:
+    t: "{count} من المجموعات تحتوي نفسها"
+    w: "تشكل هذه المجموعات حلقة: {names}. لا يمكن تحديد محتواها الحقيقي، وقُيّمت القواعد التي تستخدمها دون الجزء المتكرر."
+    y: قد يتعامل الجهاز مع الحلقة بشكل مختلف عن المتوقع.
+    b: وصول غير متوقع.
+    f: أزل الحلقة.
+    s: ["تتبع أعضاء المجموعات المذكورة.", "أزل المرجع الذي يغلق الحلقة."]
+OBJ_UNRESOLVED:
+  max: medium
+  map: ["800-53:CM-6", "CSF:PR.PS-01"]
+  en:
+    t: Referenced object {name} is not defined in the file
+    w: "Rules {rules} and groups {groups} refer to the {kind:t} {name}, which the uploaded configuration does not define. The analysis treats its content as unknown."
+    y: Either the file is incomplete or the reference is broken. Statements about these rules are limited until the content is known.
+    b: The assessment of the affected rules is incomplete.
+    f: Upload a complete backup. If the object is really missing, correct the rule.
+    s: ["Export a full configuration, including global and shared objects.", "Run the audit again.", "If the object is still missing, correct the reference on the device."]
+  ar:
+    t: الكائن المشار إليه {name} غير معرّف في الملف
+    w: "تشير القواعد {rules} والمجموعات {groups} إلى {kind:t} باسم {name} لا تعرّفه الإعدادات المرفوعة. ويتعامل التحليل مع محتواه على أنه غير معروف."
+    y: إما أن الملف ناقص أو أن المرجع معطوب. وتبقى الاستنتاجات عن هذه القواعد محدودة حتى يُعرف المحتوى.
+    b: تقييم القواعد المعنية غير مكتمل.
+    f: ارفع نسخة احتياطية كاملة، وإذا كان الكائن مفقوداً فعلاً فصحّح القاعدة.
+    s: ["صدّر الإعدادات كاملة مع الكائنات العامة والمشتركة.", "أعد تشغيل التدقيق.", "إذا بقي الكائن مفقوداً فصحّح المرجع على الجهاز."]
+OBJ_INVALID:
+  max: medium
+  map: ["800-53:CM-6", "CSF:PR.PS-01"]
+  en:
+    t: Object {name} has an invalid value
+    w: "The value of {name} could not be interpreted: {error}. Its content is treated as unknown."
+    y: The device may ignore the object or interpret it differently from what the administrator intended.
+    b: Rules that use it may not work as designed.
+    f: Correct the value on the device.
+    s: ["Check the object on the device.", "Correct the address, range or mask."]
+  ar:
+    t: الكائن {name} له قيمة غير صالحة
+    w: "تعذر تفسير قيمة {name}: {error}. ويُعامل محتواه على أنه غير معروف."
+    y: قد يتجاهل الجهاز الكائن أو يفسره بشكل مختلف عما قصده المسؤول.
+    b: قد لا تعمل القواعد التي تستخدمه كما صُممت.
+    f: صحّح القيمة على الجهاز.
+    s: ["افحص الكائن على الجهاز.", "صحّح العنوان أو النطاق أو القناع."]
+OBJ_GROUP_REDUNDANT:
+  max: info
+  map: ["800-53:CM-6", "CSF:PR.PS-01"]
+  en:
+    t: "{count} group members are already covered by another member"
+    w: "Members without effect: {items}."
+    y: The narrow entry suggests a restriction that does not exist.
+    b: Harder reviews.
+    f: Remove the covered members.
+    s: ["Check that the broader member is intended.", "Remove the covered member."]
+  ar:
+    t: "{count} من أعضاء المجموعات مشمولون بعضو آخر"
+    w: "أعضاء بلا أثر: {items}."
+    y: يوحي المدخل الضيق بوجود قيد غير موجود.
+    b: مراجعات أصعب.
+    f: أزل الأعضاء المشمولين.
+    s: ["تأكد أن العضو الأوسع مقصود.", "أزل العضو المشمول."]
+SVC_BROAD:
+  max: medium
+  map: ["800-53:CM-7", "CIS:4.8", "800-41:4.1"]
+  en:
+    t: Service {name} covers a very wide port range
+    w: "Service {name} contains {ports}, more than the configured limit of {limit} ports. Rules that use it: {rules}."
+    y: Every rule that uses the service opens the whole range.
+    a: Unintended services inside the range become reachable.
+    b: Larger attack surface than the name suggests.
+    f: Define the exact ports of the application.
+    s: ["Check the application documentation and the logs.", "Reduce the port range of {name}."]
+  ar:
+    t: الخدمة {name} تغطي نطاق منافذ واسعاً جداً
+    w: "تحتوي الخدمة {name} على {ports}، وهو أكثر من الحد المضبوط {limit} منفذ. القواعد التي تستخدمها: {rules}."
+    y: كل قاعدة تستخدم الخدمة تفتح النطاق كله.
+    a: تصبح خدمات غير مقصودة ضمن النطاق متاحة.
+    b: سطح هجوم أكبر مما يوحي به الاسم.
+    f: عرّف المنافذ الدقيقة للتطبيق.
+    s: ["راجع وثائق التطبيق والسجلات.", "قلّص نطاق منافذ {name}."]
+SVC_MISMATCH:
+  max: medium
+  map: ["800-53:CM-6", "CSF:PR.PS-01", "ATT:T1571"]
+  en:
+    t: Service {name} does not use the usual port for {label}
+    w: "The name of service {name} contains {label}, but its port is {actual}. Rules that use it: {rules}."
+    y: A reviewer believes that a known protocol is allowed, while another port is open.
+    a: A misleading service name hides a tunnel or an unapproved application.
+    b: Approval was given for something else than what is active.
+    f: Correct the port or rename the service so that the name shows the port.
+    s: ["Find out which application uses {actual}.", "Rename the service or correct the port."]
+  ar:
+    t: الخدمة {name} لا تستخدم المنفذ المعتاد لـ {label}
+    w: "يحتوي اسم الخدمة {name} على {label} لكن منفذها {actual}. القواعد التي تستخدمها: {rules}."
+    y: يظن المراجع أن بروتوكولاً معروفاً مسموح بينما المنفذ المفتوح مختلف.
+    a: اسم خدمة مضلل يخفي نفقاً أو تطبيقاً غير معتمد.
+    b: مُنحت الموافقة لشيء مختلف عن المطبق فعلاً.
+    f: صحّح المنفذ أو أعد تسمية الخدمة بحيث يوضح الاسم المنفذ.
+    s: ["حدد التطبيق الذي يستخدم {actual}.", "أعد تسمية الخدمة أو صحّح المنفذ."]
+SVC_PROTO_MISMATCH:
+  max: medium
+  map: ["800-53:CM-6", "CSF:PR.PS-01"]
+  en:
+    t: Service {name} uses a different protocol than its name says
+    w: "The name contains {word}, but the service defines {ports}. Rules that use it: {rules}."
+    y: The required protocol is not permitted, and another one is open instead.
+    b: A service that does not work and an unnecessary open port.
+    f: Correct the protocol or the name.
+    s: ["Check which protocol the application needs.", "Correct the service definition."]
+  ar:
+    t: الخدمة {name} تستخدم بروتوكولاً مختلفاً عما يذكره اسمها
+    w: "يحتوي الاسم على {word} لكن الخدمة تعرّف {ports}. القواعد التي تستخدمها: {rules}."
+    y: البروتوكول المطلوب غير مسموح، وفُتح بروتوكول آخر بدلاً منه.
+    b: خدمة لا تعمل ومنفذ مفتوح دون حاجة.
+    f: صحّح البروتوكول أو الاسم.
+    s: ["تحقق من البروتوكول الذي يحتاجه التطبيق.", "صحّح تعريف الخدمة."]
+SEG_INTERNAL_ANY:
+  map: ["800-53:AC-4", "800-53:SC-7", "800-53:SC-7(21)", "CSF:PR.IR-01", "CIS:12.2", "CIS:13.4", "800-41:3.1", "ATT:T1021", "ATT:T1570", "ATT:M1030"]
+  en:
+    t: Rule {rule} gives unrestricted access between {src_zone} and {dst_zone}
+    w: "Rule {rule} ({rule_name}) permits {service} from {src} in {src_zone} to {dst} in {dst_zone}."
+    y: The two zones behave like one flat network. The firewall between them no longer slows an attacker down.
+    a: Malware on one workstation spreads over SMB and remote administration to the servers in {dst_zone}.
+    b: A single infected device can stop a whole site.
+    f: Allow only the application services that the zones need from each other.
+    s: ["Record the real flows between {src_zone} and {dst_zone}.", "Create rules per application.", "Restrict administration protocols to jump hosts.", "Remove rule {rule}."]
+    o: Medium to high. Internal dependencies are often undocumented, so work in stages.
+  ar:
+    t: القاعدة {rule} تمنح وصولاً غير مقيد بين {src_zone} و{dst_zone}
+    w: "القاعدة {rule} ({rule_name}) تسمح بـ {service} من {src} في {src_zone} إلى {dst} في {dst_zone}."
+    y: تتصرف المنطقتان كشبكة مسطحة واحدة، ولم يعد الجدار الناري بينهما يبطئ المهاجم.
+    a: ينتشر برنامج خبيث من محطة عمل واحدة عبر SMB وبروتوكولات الإدارة إلى الخوادم في {dst_zone}.
+    b: قد يوقف جهاز مصاب واحد موقعاً كاملاً.
+    f: اسمح فقط بخدمات التطبيقات التي تحتاجها كل منطقة من الأخرى.
+    s: ["سجّل التدفقات الفعلية بين {src_zone} و{dst_zone}.", "أنشئ قواعد لكل تطبيق.", "اقصر بروتوكولات الإدارة على خوادم وسيطة.", "احذف القاعدة {rule}."]
+    o: متوسط إلى مرتفع. غالباً ما تكون الاعتمادات الداخلية غير موثقة، لذا اعمل على مراحل.
+SEG_DMZ_INTERNAL:
+  map: ["800-53:SC-7", "800-53:SC-7(22)", "800-53:AC-4", "CSF:PR.IR-01", "CIS:12.2", "CIS:13.4", "800-41:3.1", "ATT:T1021", "ATT:M1030"]
+  en:
+    t: Rule {rule} lets the DMZ reach internal systems too broadly
+    w: "Rule {rule} ({rule_name}) permits {service} from {src} in {src_zone} to {dst} in {dst_zone}. Services of concern are {risky}."
+    y: DMZ servers are the systems most likely to be compromised. The DMZ is only useful if they cannot move further.
+    a: After exploiting a public web server, the attacker uses the rule to reach internal administration or data services.
+    b: The DMZ no longer protects the internal network.
+    f: Limit the rule to a named DMZ host, a named back end and its application port.
+    s: ["List the back-end connections each DMZ host needs.", "Create one rule per connection.", "Remove administration protocols from DMZ to internal.", "Delete rule {rule}."]
+  ar:
+    t: القاعدة {rule} تتيح للمنطقة المعزولة وصولاً واسعاً إلى الأنظمة الداخلية
+    w: "القاعدة {rule} ({rule_name}) تسمح بـ {service} من {src} في {src_zone} إلى {dst} في {dst_zone}. الخدمات المثيرة للقلق هي {risky}."
+    y: خوادم المنطقة المعزولة هي الأكثر عرضة للاختراق، ولا فائدة من المنطقة المعزولة إن استطاعت التقدم إلى الداخل.
+    a: بعد استغلال خادم ويب عام يستخدم المهاجم القاعدة للوصول إلى خدمات الإدارة أو البيانات الداخلية.
+    b: لم تعد المنطقة المعزولة تحمي الشبكة الداخلية.
+    f: اقصر القاعدة على خادم محدد في DMZ ونظام خلفي محدد ومنفذ التطبيق.
+    s: ["احصر الاتصالات الخلفية التي يحتاجها كل خادم في DMZ.", "أنشئ قاعدة لكل اتصال.", "أزل بروتوكولات الإدارة من DMZ إلى الداخل.", "احذف القاعدة {rule}."]
+SEG_GUEST_INTERNAL:
+  map: ["800-53:AC-4", "800-53:SC-7", "CSF:PR.IR-01", "CIS:12.2", "CIS:13.4", "ATT:T1021", "ATT:M1030"]
+  en:
+    t: Rule {rule} connects the guest network with internal systems
+    w: "Rule {rule} ({rule_name}) permits {service} from {src_zone} to {dst} in {dst_zone}."
+    y: Guest devices are not managed and not trusted. They should reach the Internet only.
+    a: A visitor, or malware on a visitor device, attacks internal systems over the permitted service.
+    b: Uncontrolled devices gain a path into the company network.
+    f: Remove the rule. Publish needed functions such as printing through a separate, restricted service.
+    s: ["Find out why the access was opened.", "Provide an alternative that does not touch the internal network.", "Delete rule {rule} and add a logged deny rule."]
+  ar:
+    t: القاعدة {rule} تصل شبكة الضيوف بالأنظمة الداخلية
+    w: "القاعدة {rule} ({rule_name}) تسمح بـ {service} من {src_zone} إلى {dst} في {dst_zone}."
+    y: أجهزة الضيوف غير مُدارة وغير موثوقة، ويجب أن تصل إلى الإنترنت فقط.
+    a: زائر، أو برنامج خبيث على جهازه، يهاجم الأنظمة الداخلية عبر الخدمة المسموحة.
+    b: تحصل أجهزة خارج السيطرة على مسار إلى شبكة المؤسسة.
+    f: احذف القاعدة، وقدّم الوظائف المطلوبة كالطباعة عبر خدمة منفصلة ومقيدة.
+    s: ["اعرف سبب فتح الوصول.", "وفّر بديلاً لا يمس الشبكة الداخلية.", "احذف القاعدة {rule} وأضف قاعدة منع مع التسجيل."]
+SEG_MGMT_ACCESS:
+  map: ["800-53:SC-7(13)", "800-53:AC-17", "800-53:AC-6", "CSF:PR.AA-05", "CIS:12.8", "CIS:12.3", "ATT:T1021", "ATT:M1030"]
+  en:
+    t: Rule {rule} opens the management network to {src_zone}
+    w: "Rule {rule} ({rule_name}) permits {service} from {src} in {src_zone} ({src_kind:t}) to {dst} in {dst_zone}."
+    y: The management network controls infrastructure. Access from general networks lets any compromised workstation try to take it over.
+    a: An attacker on a workstation reaches switch, hypervisor or firewall administration and uses stolen administrator credentials.
+    b: Loss of control over core infrastructure.
+    f: Allow access only from dedicated administration workstations or a jump host.
+    s: ["Define administration sources.", "Limit rule {rule} to them and to the required protocols.", "Require multi-factor authentication on the jump host."]
+  ar:
+    t: القاعدة {rule} تفتح شبكة الإدارة أمام {src_zone}
+    w: "القاعدة {rule} ({rule_name}) تسمح بـ {service} من {src} في {src_zone} ({src_kind:t}) إلى {dst} في {dst_zone}."
+    y: تتحكم شبكة الإدارة بالبنية التحتية، والوصول إليها من الشبكات العامة يتيح لأي محطة عمل مخترقة محاولة السيطرة عليها.
+    a: يصل مهاجم من محطة عمل إلى إدارة المبدلات أو المضيفات الافتراضية أو الجدار الناري ويستخدم بيانات مسؤول مسروقة.
+    b: فقدان السيطرة على البنية التحتية الأساسية.
+    f: اسمح بالوصول فقط من محطات إدارة مخصصة أو خادم وسيط.
+    s: ["حدد مصادر الإدارة.", "اقصر القاعدة {rule} عليها وعلى البروتوكولات المطلوبة.", "اشترط مصادقة متعددة العوامل على الخادم الوسيط."]
+SEG_VPN_BROAD:
+  map: ["800-53:AC-17", "800-53:AC-6", "800-53:AC-4", "CSF:PR.AA-05", "CIS:12.7", "CIS:13.5", "ATT:T1133", "ATT:T1078", "ATT:M1035"]
+  en:
+    t: Rule {rule} gives VPN users or sites broad internal access
+    w: "Rule {rule} ({rule_name}) permits {service} from {src_zone} to {dst} in {dst_zone}."
+    y: A stolen VPN account or a compromised partner site gets the same reach as an internal device.
+    a: An attacker signs in to the VPN with leaked credentials and scans the internal network through this rule.
+    b: Remote access becomes a direct route into the network.
+    f: Give each VPN group access only to the applications it needs.
+    s: ["Group VPN users or partner sites by function.", "List the applications each group needs.", "Create one rule per group with named destinations and services.", "Remove rule {rule}."]
+  ar:
+    t: القاعدة {rule} تمنح مستخدمي أو مواقع VPN وصولاً داخلياً واسعاً
+    w: "القاعدة {rule} ({rule_name}) تسمح بـ {service} من {src_zone} إلى {dst} في {dst_zone}."
+    y: حساب VPN مسروق أو موقع شريك مخترق يحصل على مدى الوصول نفسه المتاح لجهاز داخلي.
+    a: يسجل المهاجم الدخول إلى VPN ببيانات مسربة ويفحص الشبكة الداخلية عبر هذه القاعدة.
+    b: يصبح الوصول عن بعد طريقاً مباشراً إلى الشبكة.
+    f: امنح كل مجموعة VPN الوصول إلى التطبيقات التي تحتاجها فقط.
+    s: ["صنّف مستخدمي VPN أو مواقع الشركاء حسب الوظيفة.", "احصر التطبيقات التي تحتاجها كل مجموعة.", "أنشئ قاعدة لكل مجموعة بوجهات وخدمات مسماة.", "احذف القاعدة {rule}."]
+SEG_INTRAZONE:
+  map: ["800-53:AC-4", "800-53:SC-7(21)", "CSF:PR.IR-01", "CIS:12.2", "CIS:13.4", "ATT:T1021", "ATT:M1030"]
+  en:
+    t: Zone {zone} allows free traffic between its interfaces
+    w: "Interfaces {interfaces} belong to zone {zone}, and traffic between them is permitted without a rule."
+    y: This traffic does not pass through the policy. It is not filtered, not inspected and does not appear in the rule list.
+    a: An attacker in one of these networks moves to the others without meeting any control.
+    b: The policy review misses real communication paths.
+    f: Block intra-zone traffic and add explicit rules for what is needed.
+    s: ["Identify the required traffic between {interfaces}.", "Create explicit rules for it.", "Set intra-zone traffic of {zone} to deny."]
+    o: Medium. Undocumented traffic between these networks will stop.
+  ar:
+    t: المنطقة {zone} تسمح بالمرور الحر بين واجهاتها
+    w: "تنتمي الواجهات {interfaces} إلى المنطقة {zone}، والمرور بينها مسموح دون قاعدة."
+    y: لا يمر هذا المرور عبر السياسة، فلا يُرشح ولا يُفحص ولا يظهر في قائمة القواعد.
+    a: ينتقل المهاجم من إحدى هذه الشبكات إلى الأخرى دون مواجهة أي ضابط.
+    b: تغفل مراجعة السياسة مسارات اتصال فعلية.
+    f: امنع المرور داخل المنطقة وأضف قواعد صريحة لما هو مطلوب.
+    s: ["حدد المرور المطلوب بين {interfaces}.", "أنشئ له قواعد صريحة.", "اضبط المرور داخل {zone} على المنع."]
+    o: متوسط. سيتوقف المرور غير الموثق بين هذه الشبكات.
+SEG_FLAT:
+  max: medium
+  map: ["800-53:SC-7", "800-53:SC-32", "CSF:PR.IR-01", "CIS:12.2", "800-41:3.1", "ATT:T1021", "ATT:M1030"]
+  en:
+    t: Only one internal network is visible on this firewall
+    w: "Interface {interface} ({ips}) is the only active non-external interface with an address. Users and servers may share one network."
+    y: This indicates a flat network, where the firewall cannot separate systems from each other. A second firewall or a layer 3 switch may provide segmentation that this file does not show.
+    a: Malware spreads inside the single network without crossing the firewall.
+    b: One infected device can affect every system.
+    f: Check whether segmentation exists elsewhere. If not, separate at least servers, users, guests and management.
+    s: ["Review the network diagram.", "Define zones by function and sensitivity.", "Create VLANs and move systems in stages."]
+    o: High if the network is redesigned. Plan it as a project.
+  ar:
+    t: تظهر شبكة داخلية واحدة فقط على هذا الجدار الناري
+    w: "الواجهة {interface} ({ips}) هي الواجهة غير الخارجية الفعالة الوحيدة التي تحمل عنواناً. وقد يتشارك المستخدمون والخوادم شبكة واحدة."
+    y: يشير ذلك إلى شبكة مسطحة لا يستطيع الجدار الناري فصل أنظمتها عن بعضها. وقد يوفر جدار ناري آخر أو مبدل من الطبقة الثالثة تقسيماً لا يظهر في هذا الملف.
+    a: ينتشر البرنامج الخبيث داخل الشبكة الواحدة دون المرور بالجدار الناري.
+    b: قد يؤثر جهاز مصاب واحد على كل الأنظمة.
+    f: تحقق من وجود تقسيم في مكان آخر، وإن لم يوجد فافصل على الأقل الخوادم والمستخدمين والضيوف والإدارة.
+    s: ["راجع مخطط الشبكة.", "حدد المناطق حسب الوظيفة والحساسية.", "أنشئ شبكات VLAN وانقل الأنظمة على مراحل."]
+    o: مرتفع إذا أُعيد تصميم الشبكة، فخطط له كمشروع.
+SEG_UNCLASSIFIED:
+  max: info
+  map: ["800-53:CM-8", "CSF:ID.AM-03"]
+  en:
+    t: The trust level of {count} zones could not be determined
+    w: "The configuration contains no reliable evidence, such as role, default route or public address, for {zones}. Exposure of rules that use them was scored as unknown."
+    y: Severity depends on who can reach a rule. With an unknown zone, the score is an estimate.
+    b: Findings for these zones may be rated too high or too low.
+    f: Set the zone type in the audit settings and run the analysis again.
+    s: ["Ask the network team about the purpose of each zone.", "Enter the type in the audit settings.", "Run the analysis again."]
+    o: None. This changes only the audit, not the firewall.
+  ar:
+    t: تعذر تحديد مستوى الثقة لعدد {count} من المناطق
+    w: "لا تحتوي الإعدادات على دليل موثوق، مثل الدور أو المسار الافتراضي أو عنوان عام، للمناطق {zones}. وقُيّم انكشاف القواعد التي تستخدمها على أنه غير معروف."
+    y: تعتمد الخطورة على من يستطيع الوصول إلى القاعدة. ومع منطقة غير معروفة تكون الدرجة تقديرية.
+    b: قد تكون خطورة نتائج هذه المناطق أعلى أو أقل من الواقع.
+    f: حدد نوع المنطقة في إعدادات التدقيق وأعد التحليل.
+    s: ["اسأل فريق الشبكة عن غرض كل منطقة.", "أدخل النوع في إعدادات التدقيق.", "أعد تشغيل التحليل."]
+    o: لا يوجد. يغيّر ذلك التدقيق فقط وليس الجدار الناري.

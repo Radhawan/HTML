@@ -1,0 +1,476 @@
+MGMT_EXPOSED:
+  map: ["800-53:AC-17", "800-53:SC-7(5)", "800-53:AC-6", "CSF:PR.AA-05", "CIS:12.3", "CIS:4.6", "ATT:T1133", "ATT:T1190", "ATT:T1110", "ATT:M1035"]
+  en:
+    t: Firewall administration is reachable on external interface {interface}
+    w: "Interface {interface} accepts {protocols}. It is classified as external because of {evidence}. Permitted sources are {sources}. {restricted?Access is limited to listed addresses.|No source restriction applies to every administrator account.} Administrators without a source restriction: {admins}. Local-in policies that may reduce the exposure: {local_in}."
+    y: The administration interface controls every rule on the device. Login pages of firewalls are scanned constantly, and flaws in them have been used for mass attacks.
+    a: An attacker finds the login page, uses a leaked password or a new vulnerability, creates an administrator account and opens the network.
+    b: Full loss of the perimeter, and of every network that relies on it.
+    f: Turn off administration on external interfaces. Manage the firewall from an internal management network or over a VPN.
+    s: ["Make sure that administration from the inside or by VPN works.", "Remove the administration protocols from {interface}.", "Set trusted hosts on every administrator account.", "Review the login log for unknown addresses."]
+    e: External interfaces have no administration protocol enabled, and every administrator account has trusted hosts.
+    o: High if you are connected through this interface, because you will lose access. Prepare a second path before the change.
+  ar:
+    t: إدارة الجدار الناري متاحة على الواجهة الخارجية {interface}
+    w: "تقبل الواجهة {interface} البروتوكولات {protocols}، وصُنفت خارجية بناءً على {evidence}. المصادر المسموحة هي {sources}. {restricted?الوصول مقصور على عناوين محددة.|لا يوجد تقييد للمصدر يشمل كل حسابات الإدارة.} المسؤولون دون تقييد للمصدر: {admins}. سياسات local-in التي قد تقلل الانكشاف: {local_in}."
+    y: تتحكم واجهة الإدارة بكل قاعدة على الجهاز. وصفحات دخول الجدران النارية تُفحص باستمرار، واستُخدمت ثغراتها في هجمات واسعة.
+    a: يعثر المهاجم على صفحة الدخول، ويستخدم كلمة مرور مسربة أو ثغرة جديدة، ثم ينشئ حساب مسؤول ويفتح الشبكة.
+    b: فقدان كامل للحماية الطرفية ولكل شبكة تعتمد عليها.
+    f: أوقف الإدارة على الواجهات الخارجية، وأدر الجدار الناري من شبكة إدارة داخلية أو عبر VPN.
+    s: ["تأكد أن الإدارة من الداخل أو عبر VPN تعمل.", "أزل بروتوكولات الإدارة من {interface}.", "اضبط العناوين الموثوقة على كل حساب مسؤول.", "راجع سجل الدخول بحثاً عن عناوين غير معروفة."]
+    e: لا يوجد بروتوكول إدارة مفعّل على الواجهات الخارجية، ولكل حساب مسؤول عناوين موثوقة.
+    o: مرتفع إذا كنت متصلاً عبر هذه الواجهة لأنك ستفقد الوصول، لذا جهّز مساراً بديلاً قبل التغيير.
+MGMT_HTTP:
+  map: ["800-53:AC-17(2)", "800-53:SC-8", "CSF:PR.DS-02", "CIS:4.6", "CIS:12.3", "ATT:T1040", "ATT:T1557"]
+  en:
+    t: Unencrypted HTTP administration is enabled on {interface}
+    w: "Interface {interface} accepts HTTP for administration. {redirect?The device redirects HTTP to HTTPS, so the risk is limited to the first request.|No redirect to HTTPS is in effect.}"
+    y: Passwords and session cookies sent over HTTP can be read and changed by anyone on the path.
+    a: An attacker on the same network reads the administrator session and takes it over.
+    b: Takeover of the firewall.
+    f: Allow only HTTPS and SSH for administration.
+    s: ["Confirm that HTTPS administration works.", "Remove HTTP from {interface}."]
+    o: Low.
+  ar:
+    t: الإدارة عبر HTTP غير المشفر مفعّلة على {interface}
+    w: "تقبل الواجهة {interface} بروتوكول HTTP للإدارة. {redirect?يعيد الجهاز توجيه HTTP إلى HTTPS، فينحصر الخطر في الطلب الأول.|لا توجد إعادة توجيه فعالة إلى HTTPS.}"
+    y: يمكن لأي طرف على المسار قراءة كلمات المرور وملفات الجلسة المرسلة عبر HTTP وتعديلها.
+    a: يقرأ مهاجم على الشبكة نفسها جلسة المسؤول ويستولي عليها.
+    b: الاستيلاء على الجدار الناري.
+    f: اسمح فقط بـ HTTPS وSSH للإدارة.
+    s: ["تأكد أن الإدارة عبر HTTPS تعمل.", "أزل HTTP من {interface}."]
+    o: منخفض.
+MGMT_TELNET:
+  map: ["800-53:AC-17(2)", "800-53:SC-8", "800-53:CM-7", "CSF:PR.DS-02", "CIS:4.6", "CIS:12.3", "ATT:T1040", "ATT:T1557"]
+  en:
+    t: Telnet administration is enabled on {interface}
+    w: "Interface {interface} accepts Telnet for administration."
+    y: Telnet sends every key stroke, including passwords, in clear text and does not verify the device.
+    a: An attacker who can observe the traffic reads the administrator password and signs in.
+    b: Takeover of the firewall.
+    f: Remove Telnet and use SSH.
+    s: ["Confirm that SSH works.", "Remove Telnet from {interface}.", "Change passwords that were used over Telnet."]
+    o: Low.
+  ar:
+    t: الإدارة عبر Telnet مفعّلة على {interface}
+    w: "تقبل الواجهة {interface} بروتوكول Telnet للإدارة."
+    y: يرسل Telnet كل ما يُكتب، بما في ذلك كلمات المرور، كنص واضح ولا يتحقق من هوية الجهاز.
+    a: يقرأ مهاجم قادر على مراقبة المرور كلمة مرور المسؤول ويسجل الدخول.
+    b: الاستيلاء على الجدار الناري.
+    f: أزل Telnet واستخدم SSH.
+    s: ["تأكد أن SSH يعمل.", "أزل Telnet من {interface}.", "غيّر كلمات المرور التي استُخدمت عبر Telnet."]
+    o: منخفض.
+MGMT_PING_WAN:
+  max: info
+  map: ["800-53:CM-7", "CIS:4.8", "ATT:T1595"]
+  en:
+    t: External interface {interface} answers ping
+    w: "Ping is enabled on external interface {interface}."
+    y: The address is easier to find in scans. Many organisations accept this for monitoring.
+    b: Slightly easier reconnaissance.
+    f: Disable ping if no external monitoring needs it.
+    s: ["Check whether the provider or a monitoring service uses ping.", "Remove it if not."]
+  ar:
+    t: الواجهة الخارجية {interface} تستجيب لـ ping
+    w: "خدمة ping مفعّلة على الواجهة الخارجية {interface}."
+    y: يسهل العثور على العنوان أثناء الفحص، وتقبل مؤسسات كثيرة ذلك لأغراض المراقبة.
+    b: استطلاع أسهل قليلاً.
+    f: عطّل ping إذا لم تحتجه مراقبة خارجية.
+    s: ["تحقق إن كان مزود الخدمة أو نظام مراقبة يستخدم ping.", "أزله إن لم يكن مستخدماً."]
+MGMT_FMG_WAN:
+  map: ["800-53:CM-7", "800-53:AC-17", "CIS:4.8", "CIS:12.3", "ATT:T1190"]
+  en:
+    t: FortiManager access (FGFM) is enabled on external interface {interface}
+    w: "Interface {interface} accepts the FGFM protocol (TCP 541) from any address."
+    y: FGFM is a management protocol. It should be reachable only by the central manager.
+    a: A flaw in the management protocol is attacked from the Internet.
+    b: Possible takeover of the device through the central management channel.
+    f: Remove FGFM if there is no FortiManager. Otherwise restrict it with a local-in policy.
+    s: ["Check whether the device is managed by FortiManager through this interface.", "Remove fgfm from the interface, or allow only the manager address by local-in policy."]
+    o: Medium if a FortiManager connects through this interface.
+  ar:
+    t: وصول FortiManager (بروتوكول FGFM) مفعّل على الواجهة الخارجية {interface}
+    w: "تقبل الواجهة {interface} بروتوكول FGFM (TCP 541) من أي عنوان."
+    y: هذا بروتوكول إدارة ويجب ألا يصل إليه سوى نظام الإدارة المركزي.
+    a: تُهاجم ثغرة في بروتوكول الإدارة من الإنترنت.
+    b: احتمال الاستيلاء على الجهاز عبر قناة الإدارة المركزية.
+    f: أزل FGFM إذا لم يوجد FortiManager، وإلا فقيّده بسياسة local-in.
+    s: ["تحقق إن كان الجهاز يُدار من FortiManager عبر هذه الواجهة.", "أزل fgfm من الواجهة أو اسمح بعنوان نظام الإدارة فقط عبر سياسة local-in."]
+    o: متوسط إذا كان FortiManager يتصل عبر هذه الواجهة.
+MGMT_NO_TRUSTED_HOSTS:
+  map: ["800-53:AC-17", "800-53:AC-6", "CSF:PR.AA-05", "CIS:12.3", "CIS:12.8", "ATT:T1078", "ATT:T1110", "ATT:M1035"]
+  en:
+    t: "{count} administrator accounts can sign in from any address"
+    w: "Accounts without trusted hosts: {admins}."
+    y: A password is then the only barrier. As long as one account is unrestricted, the login page answers every address that can reach it.
+    a: An attacker uses a stolen or guessed password from any network that reaches the administration service.
+    b: Higher chance of unauthorised administration.
+    f: Set trusted hosts on every administrator account.
+    s: ["List the addresses administrators work from.", "Enter them as trusted hosts on each account.", "Keep one tested emergency path such as the console."]
+    o: Medium. A wrong entry locks administrators out, so test with a second session open.
+  ar:
+    t: "{count} من حسابات المسؤولين يمكنها الدخول من أي عنوان"
+    w: "حسابات دون عناوين موثوقة: {admins}."
+    y: تصبح كلمة المرور هي الحاجز الوحيد. وما دام حساب واحد غير مقيد فإن صفحة الدخول تستجيب لكل عنوان يصل إليها.
+    a: يستخدم المهاجم كلمة مرور مسروقة أو مخمنة من أي شبكة تصل إلى خدمة الإدارة.
+    b: احتمال أكبر للإدارة غير المصرح بها.
+    f: اضبط العناوين الموثوقة على كل حساب مسؤول.
+    s: ["احصر العناوين التي يعمل منها المسؤولون.", "أدخلها كعناوين موثوقة في كل حساب.", "احتفظ بمسار طوارئ مجرّب مثل منفذ الطرفية."]
+    o: متوسط. إدخال خاطئ يمنع المسؤولين من الدخول، لذا اختبر مع إبقاء جلسة ثانية مفتوحة.
+MGMT_NO_MFA:
+  map: ["800-53:IA-2(1)", "CSF:PR.AA-03", "CIS:6.5", "ATT:T1078", "ATT:T1110", "ATT:M1032"]
+  en:
+    t: "{count} administrator accounts have no multi-factor authentication"
+    w: "The configuration shows no second factor for {admins}. Accounts that authenticate through a remote server were not judged, because the second factor may be enforced there ({remote})."
+    y: A single leaked or reused password is enough to control the firewall.
+    a: An attacker signs in with a password taken from a phishing message or an old leak.
+    b: Full control of the network perimeter by an outsider.
+    f: Enable a second factor for all administrators, on the device or through a central identity provider.
+    s: ["Choose the method, such as FortiToken, SAML single sign-on or RADIUS with a second factor.", "Enable it for one account and test.", "Extend it to all accounts.", "Keep one emergency account with a long random password in a safe."]
+    o: Low to medium. Administrators need tokens before the change.
+  ar:
+    t: "{count} من حسابات المسؤولين دون مصادقة متعددة العوامل"
+    w: "لا تُظهر الإعدادات عاملاً ثانياً للحسابات {admins}. ولم يُحكم على الحسابات التي تتحقق عبر خادم بعيد لأن العامل الثاني قد يُفرض هناك ({remote})."
+    y: تكفي كلمة مرور واحدة مسربة أو معاد استخدامها للسيطرة على الجدار الناري.
+    a: يسجل المهاجم الدخول بكلمة مرور حصل عليها من رسالة تصيد أو تسريب قديم.
+    b: سيطرة طرف خارجي على الحماية الطرفية للشبكة بالكامل.
+    f: فعّل عاملاً ثانياً لجميع المسؤولين على الجهاز أو عبر مزود هوية مركزي.
+    s: ["اختر الطريقة مثل FortiToken أو الدخول الموحد SAML أو RADIUS مع عامل ثانٍ.", "فعّلها لحساب واحد واختبرها.", "وسّعها لتشمل جميع الحسابات.", "احتفظ بحساب طوارئ واحد بكلمة مرور عشوائية طويلة في مكان آمن."]
+    o: منخفض إلى متوسط. يحتاج المسؤولون إلى الرموز قبل التغيير.
+MGMT_SUPERUSERS:
+  max: medium
+  map: ["800-53:AC-6(5)", "CSF:PR.AA-05", "CIS:5.4", "ATT:T1078", "ATT:M1026"]
+  en:
+    t: "{count} accounts have full administrator rights"
+    w: "Accounts with a full-access profile: {admins}. The configured limit is {limit}."
+    y: Each full-access account is another way to take over the device.
+    a: The weakest of these accounts is compromised and used.
+    b: Larger exposure and unclear responsibility.
+    f: Give full rights only to those who need them. Use limited profiles for others.
+    s: ["Review the tasks of each administrator.", "Create read-only or function-based profiles.", "Assign them and remove unused accounts."]
+  ar:
+    t: "{count} من الحسابات لها صلاحيات إدارة كاملة"
+    w: "حسابات بملف صلاحيات كامل: {admins}. والحد المضبوط هو {limit}."
+    y: كل حساب كامل الصلاحيات طريق إضافي للاستيلاء على الجهاز.
+    a: يُخترق أضعف هذه الحسابات ويُستخدم.
+    b: انكشاف أكبر ومسؤولية غير واضحة.
+    f: امنح الصلاحيات الكاملة لمن يحتاجها فقط، واستخدم ملفات محدودة للبقية.
+    s: ["راجع مهام كل مسؤول.", "أنشئ ملفات للقراءة فقط أو حسب الوظيفة.", "خصصها واحذف الحسابات غير المستخدمة."]
+MGMT_DEFAULT_ADMIN:
+  max: low
+  map: ["800-53:IA-5", "800-53:AC-2", "CSF:PR.AA-01", "CIS:4.7", "ATT:T1078.001"]
+  en:
+    t: The default administrator name is still in use
+    w: "An account with the factory name exists: {admins}."
+    y: Password guessing starts with this name, and a shared account hides who made a change.
+    a: An automated attack tries common passwords for the known name.
+    b: Easier guessing and weaker traceability.
+    f: Use personal accounts. Rename or remove the default account.
+    s: ["Create personal accounts with the right profiles.", "Test them.", "Rename or delete the default account."]
+  ar:
+    t: ما زال اسم المسؤول الافتراضي مستخدماً
+    w: "يوجد حساب بالاسم المصنعي: {admins}."
+    y: يبدأ تخمين كلمات المرور بهذا الاسم، كما يخفي الحساب المشترك هوية من أجرى التغيير.
+    a: يجرب هجوم آلي كلمات المرور الشائعة للاسم المعروف.
+    b: تخمين أسهل وتتبع أضعف.
+    f: استخدم حسابات شخصية، وأعد تسمية الحساب الافتراضي أو احذفه.
+    s: ["أنشئ حسابات شخصية بالصلاحيات المناسبة.", "اختبرها.", "أعد تسمية الحساب الافتراضي أو احذفه."]
+MGMT_API_UNRESTRICTED:
+  map: ["800-53:AC-17", "800-53:IA-5", "CSF:PR.AA-05", "CIS:12.3", "ATT:T1078", "ATT:M1035"]
+  en:
+    t: "{count} API accounts accept requests from any address"
+    w: "API accounts without trusted hosts: {admins}."
+    y: An API key is a permanent secret without a second factor. If it leaks from a script, it works from everywhere.
+    a: A key found in a source repository is used to change the policy.
+    b: Unnoticed change of firewall rules.
+    f: Restrict each API account to the address of its automation system and to the smallest profile.
+    s: ["Identify the system behind each API account.", "Set its address as trusted host.", "Limit the profile and renew the key."]
+  ar:
+    t: "{count} من حسابات API تقبل الطلبات من أي عنوان"
+    w: "حسابات API دون عناوين موثوقة: {admins}."
+    y: مفتاح API سر دائم دون عامل ثانٍ، وإذا تسرب من برنامج نصي فسيعمل من أي مكان.
+    a: يُستخدم مفتاح عُثر عليه في مستودع شيفرة لتغيير السياسة.
+    b: تغيير قواعد الجدار الناري دون ملاحظة.
+    f: اقصر كل حساب API على عنوان نظام الأتمتة وعلى أقل الصلاحيات.
+    s: ["حدد النظام المرتبط بكل حساب API.", "اضبط عنوانه كعنوان موثوق.", "قلّص الصلاحيات وجدد المفتاح."]
+MGMT_PASSWORD_POLICY:
+  map: ["800-53:IA-5(1)", "CSF:PR.AA-01", "CIS:5.2", "ATT:T1110", "ATT:M1027"]
+  en:
+    t: Administrator password policy is missing or weak
+    w: "Password policy state: {state:t}. Minimum length: {length} ({origin:t})."
+    y: Without a policy the device accepts short and simple passwords for the accounts that control it.
+    a: An attacker guesses a simple administrator password.
+    b: Higher chance of takeover.
+    f: Enable the policy with at least 14 characters. Length is more important than frequent changes.
+    s: ["Enable the password policy for administrators.", "Set a minimum length of 14.", "Ask administrators to set new passwords."]
+    o: Low. Administrators with short passwords must change them.
+  ar:
+    t: سياسة كلمات مرور المسؤولين مفقودة أو ضعيفة
+    w: "حالة سياسة كلمات المرور: {state:t}. الحد الأدنى للطول: {length} ({origin:t})."
+    y: دون سياسة يقبل الجهاز كلمات مرور قصيرة وبسيطة للحسابات التي تتحكم به.
+    a: يخمن المهاجم كلمة مرور بسيطة لأحد المسؤولين.
+    b: احتمال أكبر للاستيلاء على الجهاز.
+    f: فعّل السياسة بحد أدنى 14 حرفاً، فالطول أهم من التغيير المتكرر.
+    s: ["فعّل سياسة كلمات المرور للمسؤولين.", "اضبط الحد الأدنى للطول على 14.", "اطلب من المسؤولين تعيين كلمات مرور جديدة."]
+    o: منخفض. يجب على أصحاب كلمات المرور القصيرة تغييرها.
+MGMT_IDLE_TIMEOUT:
+  max: medium
+  map: ["800-53:AC-12", "CSF:PR.AA-05", "CIS:4.3"]
+  en:
+    t: Idle administrator sessions stay open too long
+    w: "The idle timeout is {minutes} minutes (0 means never). The configured limit is {limit} minutes."
+    y: An unattended session gives full access without a login.
+    a: Someone uses an unlocked workstation with an open administration session.
+    b: Unauthorised change under another person's name.
+    f: Set the idle timeout to {limit} minutes or less.
+    s: ["Set the timeout.", "Check that long tasks are not interrupted."]
+    o: Low.
+  ar:
+    t: جلسات المسؤولين الخاملة تبقى مفتوحة مدة طويلة
+    w: "مهلة الخمول هي {minutes} دقيقة (صفر يعني بلا حد). والحد المضبوط هو {limit} دقيقة."
+    y: الجلسة المتروكة تمنح وصولاً كاملاً دون تسجيل دخول.
+    a: يستخدم شخص محطة عمل غير مقفلة عليها جلسة إدارة مفتوحة.
+    b: تغيير غير مصرح به باسم شخص آخر.
+    f: اضبط مهلة الخمول على {limit} دقيقة أو أقل.
+    s: ["اضبط المهلة.", "تأكد أن المهام الطويلة لا تنقطع."]
+    o: منخفض.
+MGMT_LOCKOUT:
+  map: ["800-53:AC-7", "CSF:PR.AA-03", "ATT:T1110", "ATT:M1036"]
+  en:
+    t: Protection against password guessing is weak
+    w: "The device locks an account after {threshold} failed logins (0 means never) for {seconds} seconds."
+    y: Many attempts are possible in a short time.
+    a: An automated tool tries thousands of passwords per hour.
+    b: Higher chance of a successful guess.
+    f: Lock after 3 to 5 failures for at least 60 seconds, and longer where the login is widely reachable.
+    s: ["Set the threshold and duration.", "Alert on repeated failures."]
+    o: Low.
+  ar:
+    t: الحماية من تخمين كلمات المرور ضعيفة
+    w: "يقفل الجهاز الحساب بعد {threshold} محاولات فاشلة (صفر يعني أبداً) لمدة {seconds} ثانية."
+    y: يمكن إجراء محاولات كثيرة في وقت قصير.
+    a: تجرب أداة آلية آلاف كلمات المرور في الساعة.
+    b: احتمال أكبر لنجاح التخمين.
+    f: اقفل بعد 3 إلى 5 محاولات فاشلة لمدة 60 ثانية على الأقل، وأطول حيث تكون صفحة الدخول متاحة على نطاق واسع.
+    s: ["اضبط الحد والمدة.", "أنشئ تنبيهاً لتكرار الفشل."]
+    o: منخفض.
+MGMT_WEAK_TLS:
+  map: ["800-53:SC-8(1)", "800-53:SC-13", "CSF:PR.DS-02", "CIS:3.10", "ATT:T1557", "ATT:T1689"]
+  en:
+    t: Administration accepts outdated TLS versions
+    w: "HTTPS administration accepts {versions}."
+    y: These versions have known weaknesses and were withdrawn by the IETF (RFC 8996).
+    a: An attacker on the path forces an old version and attacks the session.
+    b: Failure of common compliance requirements and weaker protection of administrator sessions.
+    f: Allow only TLS 1.2 and TLS 1.3.
+    s: ["Check that administrator browsers and tools support TLS 1.2.", "Remove the old versions."]
+    o: Low.
+  ar:
+    t: الإدارة تقبل إصدارات TLS قديمة
+    w: "تقبل الإدارة عبر HTTPS الإصدارات {versions}."
+    y: لهذه الإصدارات نقاط ضعف معروفة وقد سحبتها IETF (وثيقة RFC 8996).
+    a: يجبر مهاجم على المسار استخدام إصدار قديم ثم يهاجم الجلسة.
+    b: مخالفة متطلبات امتثال شائعة وحماية أضعف لجلسات المسؤولين.
+    f: اسمح فقط بـ TLS 1.2 وTLS 1.3.
+    s: ["تأكد أن متصفحات وأدوات المسؤولين تدعم TLS 1.2.", "أزل الإصدارات القديمة."]
+    o: منخفض.
+MGMT_SSH_WEAK:
+  map: ["800-53:AC-17(2)", "800-53:SC-13", "CSF:PR.DS-02", "CIS:4.6", "ATT:T1557", "ATT:T1689"]
+  en:
+    t: SSH version 1 is enabled for administration
+    w: "The device accepts the obsolete SSH version 1 protocol ({origin:t})."
+    y: SSH version 1 has design flaws that allow a session to be read or changed.
+    a: An attacker on the path forces version 1 and reads the administrator session.
+    b: Disclosure of administrator credentials.
+    f: Disable SSH version 1.
+    s: ["Check the SSH clients in use.", "Disable version 1."]
+    o: Low.
+  ar:
+    t: الإصدار الأول من SSH مفعّل للإدارة
+    w: "يقبل الجهاز بروتوكول SSH الإصدار الأول المتقادم ({origin:t})."
+    y: في الإصدار الأول من SSH عيوب تصميم تسمح بقراءة الجلسة أو تعديلها.
+    a: يجبر مهاجم على المسار استخدام الإصدار الأول ويقرأ جلسة المسؤول.
+    b: كشف بيانات دخول المسؤولين.
+    f: عطّل الإصدار الأول من SSH.
+    s: ["تحقق من برامج SSH المستخدمة.", "عطّل الإصدار الأول."]
+    o: منخفض.
+MGMT_WEAK_CRYPTO:
+  map: ["800-53:SC-13", "800-53:SC-8(1)", "CSF:PR.DS-02", "CIS:3.10", "ATT:T1557", "ATT:M1041"]
+  en:
+    t: The device permits weak encryption for administration
+    w: "The setting that enforces strong ciphers is off or lists weak algorithms ({value}, {origin:t})."
+    y: HTTPS, SSH and TLS sessions of the device can use old ciphers that no longer give reliable protection.
+    a: An attacker who records the traffic attacks the weak cipher.
+    b: Weaker confidentiality of administrator sessions.
+    f: Enforce strong ciphers only.
+    s: ["Check older systems that connect to the device.", "Enable strong encryption.", "Test administration, LDAPS and other TLS connections."]
+    o: Medium. Very old clients can no longer connect.
+  ar:
+    t: الجهاز يسمح بتشفير ضعيف للإدارة
+    w: "الإعداد الذي يفرض الخوارزميات القوية متوقف أو يضم خوارزميات ضعيفة ({value}، {origin:t})."
+    y: قد تستخدم جلسات HTTPS وSSH وTLS على الجهاز خوارزميات قديمة لم تعد توفر حماية موثوقة.
+    a: يهاجم من يسجل المرور الخوارزمية الضعيفة.
+    b: سرية أضعف لجلسات المسؤولين.
+    f: افرض الخوارزميات القوية فقط.
+    s: ["تحقق من الأنظمة القديمة التي تتصل بالجهاز.", "فعّل التشفير القوي.", "اختبر الإدارة وLDAPS وبقية اتصالات TLS."]
+    o: متوسط. لن يتمكن العملاء بإصدارات قديمة جداً من الاتصال.
+MGMT_BANNER:
+  max: info
+  map: ["800-53:AC-8"]
+  en:
+    t: No legal notice is shown before login
+    w: "The pre-login banner is off ({origin:t})."
+    y: A notice supports legal action and is required by some policies.
+    b: Formal gap. No technical risk.
+    f: Enable a short notice that access is restricted to authorised persons.
+    s: ["Agree on the text with the legal department.", "Enable the banner."]
+    o: None.
+  ar:
+    t: لا يظهر إشعار قانوني قبل تسجيل الدخول
+    w: "رسالة ما قبل الدخول متوقفة ({origin:t})."
+    y: يدعم الإشعار الإجراءات القانونية وتشترطه بعض السياسات.
+    b: نقص شكلي دون خطر تقني.
+    f: فعّل إشعاراً قصيراً بأن الوصول مقصور على المصرح لهم.
+    s: ["اتفق على النص مع الشؤون القانونية.", "فعّل الرسالة."]
+    o: لا يوجد.
+MGMT_SNMP:
+  map: ["800-53:SC-8", "800-53:IA-5", "800-53:CM-7", "CSF:PR.DS-02", "CIS:4.6", "CIS:12.3", "ATT:T1602.001", "ATT:T1040", "ATT:M1041"]
+  en:
+    t: SNMP access {name} is weakly protected
+    w: "{name} uses SNMP {version}. Permitted managers: {hosts}. {weak_name?The community string is a well-known default value.|} {write?Write access is enabled.|} Security level for version 3: {level}."
+    y: SNMP versions 1 and 2c send the community string in clear text. Version 3 protects data only with authentication and privacy enabled.
+    a: An attacker reads routes, interfaces and connections of the firewall and plans the next steps with them.
+    b: Disclosure of network structure, and possible configuration change when write access exists.
+    f: Use SNMP version 3 with authentication and privacy, and allow only the monitoring servers.
+    s: ["Check that the monitoring system supports version 3.", "Create a version 3 user with authentication and privacy.", "Restrict access to the monitoring servers.", "Remove the old community."]
+    o: Low to medium. Monitoring needs the new settings.
+  ar:
+    t: وصول SNMP باسم {name} ضعيف الحماية
+    w: "يستخدم {name} بروتوكول SNMP {version}. خوادم الإدارة المسموحة: {hosts}. {weak_name?نص المجتمع قيمة افتراضية معروفة.|} {write?صلاحية الكتابة مفعّلة.|} مستوى الأمان للإصدار الثالث: {level}."
+    y: يرسل SNMP بإصداريه 1 و2c نص المجتمع كنص واضح، ولا يحمي الإصدار الثالث البيانات إلا مع تفعيل المصادقة والتشفير.
+    a: يقرأ المهاجم مسارات الجدار الناري وواجهاته واتصالاته ويخطط بها للخطوات التالية.
+    b: كشف بنية الشبكة، واحتمال تغيير الإعدادات عند وجود صلاحية الكتابة.
+    f: استخدم SNMP الإصدار الثالث مع المصادقة والتشفير، واسمح فقط لخوادم المراقبة.
+    s: ["تأكد أن نظام المراقبة يدعم الإصدار الثالث.", "أنشئ مستخدماً للإصدار الثالث بالمصادقة والتشفير.", "اقصر الوصول على خوادم المراقبة.", "احذف المجتمع القديم."]
+    o: منخفض إلى متوسط. يحتاج نظام المراقبة إلى الإعدادات الجديدة.
+SYS_EOS:
+  map: ["800-53:SI-2", "CSF:PR.PS-02", "CSF:ID.AM-08", "CIS:12.1", "CIS:2.2", "ATT:T1190", "ATT:M1051"]
+  en:
+    t: Software version {version} no longer receives security updates
+    w: "Standard support for branch {branch} ended on {date}. An extended support contract, if one exists, is not visible in the configuration."
+    y: New vulnerabilities in this branch are normally not fixed. This finding is about support status. The audit does not test for specific vulnerabilities.
+    a: A vulnerability published after the end date is used against the device, and no patch exists.
+    b: Rising risk over time and non-compliance with patching requirements.
+    f: Upgrade to a supported branch that is recommended for the hardware model.
+    s: ["Check the support contract and the recommended release for the model.", "Read the upgrade path and release notes.", "Back up the configuration and test the upgrade.", "Upgrade in a maintenance window."]
+    o: High. The upgrade restarts the device. Plan a maintenance window.
+  ar:
+    t: إصدار البرنامج {version} لم يعد يتلقى تحديثات أمنية
+    w: "انتهى الدعم القياسي للفرع {branch} في {date}. ولا يظهر في الإعدادات ما إذا كان هناك عقد دعم ممدد."
+    y: لا تُعالج عادة الثغرات الجديدة في هذا الفرع. تخص هذه النتيجة حالة الدعم، ولا يختبر التدقيق وجود ثغرات بعينها.
+    a: تُستخدم ضد الجهاز ثغرة نُشرت بعد تاريخ الانتهاء ولا يوجد لها تصحيح.
+    b: خطر متزايد مع الوقت ومخالفة لمتطلبات التحديث.
+    f: رقِّ الجهاز إلى فرع مدعوم موصى به لطراز العتاد.
+    s: ["تحقق من عقد الدعم والإصدار الموصى به للطراز.", "اقرأ مسار الترقية وملاحظات الإصدار.", "خذ نسخة احتياطية واختبر الترقية.", "نفّذ الترقية في نافذة صيانة."]
+    o: مرتفع. تعيد الترقية تشغيل الجهاز، لذا خطط لنافذة صيانة.
+SYS_AUTOINSTALL:
+  max: medium
+  map: ["800-53:CM-7", "800-53:SC-41", "CIS:4.8"]
+  en:
+    t: The device installs configuration or firmware from a USB drive
+    w: "Automatic installation is enabled for {items:t}."
+    y: Anyone with physical access can replace the configuration by inserting a drive and restarting the device.
+    a: A visitor with access to the rack loads a prepared configuration.
+    b: Loss of control through physical access.
+    f: Disable automatic installation.
+    s: ["Check that no deployment process depends on it.", "Disable both options."]
+    o: None in normal operation.
+  ar:
+    t: الجهاز يثبّت الإعدادات أو البرنامج الثابت من وحدة USB
+    w: "التثبيت التلقائي مفعّل لـ {items:t}."
+    y: يستطيع أي شخص لديه وصول مادي استبدال الإعدادات بإدخال وحدة تخزين وإعادة تشغيل الجهاز.
+    a: زائر لديه وصول إلى خزانة الأجهزة يحمّل إعدادات معدة مسبقاً.
+    b: فقدان السيطرة عبر الوصول المادي.
+    f: عطّل التثبيت التلقائي.
+    s: ["تأكد أن لا عملية نشر تعتمد عليه.", "عطّل الخيارين."]
+    o: لا يوجد في التشغيل العادي.
+SYS_ANTISPOOF:
+  map: ["800-53:SC-7", "800-53:AC-4", "CIS:13.4", "800-41:4.1.1", "ATT:M1037"]
+  en:
+    t: Source address checking is off on {interface}
+    w: "Interface {interface} accepts packets without checking that the source address belongs to that side ({origin:t})."
+    y: Rules that trust a source address can be deceived with forged packets.
+    a: An attacker sends packets with an internal source address from the wrong side.
+    b: Weaker reliability of every address-based rule.
+    f: Enable reverse path checking on the interface.
+    s: ["Check for asymmetric routing on {interface}.", "Enable the check.", "Watch for dropped packets."]
+    o: Medium with asymmetric routing, because valid traffic can be dropped.
+  ar:
+    t: التحقق من عنوان المصدر متوقف على {interface}
+    w: "تقبل الواجهة {interface} الحزم دون التحقق أن عنوان المصدر ينتمي إلى تلك الجهة ({origin:t})."
+    y: يمكن خداع القواعد التي تثق بعنوان المصدر بحزم مزورة.
+    a: يرسل المهاجم من الجهة الخاطئة حزماً بعنوان مصدر داخلي.
+    b: موثوقية أضعف لكل قاعدة تعتمد على العناوين.
+    f: فعّل التحقق من المسار العكسي على الواجهة.
+    s: ["تحقق من وجود توجيه غير متماثل على {interface}.", "فعّل التحقق.", "راقب الحزم المسقطة."]
+    o: متوسط مع التوجيه غير المتماثل لأن مروراً صحيحاً قد يُسقط.
+SYS_ASYMROUTE:
+  map: ["800-53:SC-7", "800-53:SI-4(4)", "CIS:13.4", "ATT:M1037"]
+  en:
+    t: Asymmetric routing turns off stateful inspection in {scope}
+    w: "Asymmetric routing is enabled in {scope}."
+    y: The firewall then accepts packets that do not belong to a known session, and inspection profiles can miss traffic.
+    a: An attacker sends packets outside any valid session, and they pass without a stateful check.
+    b: The firewall works closer to a simple router.
+    f: Correct the routing so that both directions pass the same device, then disable the option.
+    s: ["Find the asymmetric paths.", "Correct routing or use session synchronisation.", "Disable asymmetric routing."]
+    o: High if asymmetric paths still exist. Correct the routing first.
+  ar:
+    t: التوجيه غير المتماثل يوقف الفحص المبني على الحالة في {scope}
+    w: "التوجيه غير المتماثل مفعّل في {scope}."
+    y: يقبل الجدار الناري عندها حزماً لا تنتمي إلى جلسة معروفة، وقد تفوت ملفات الفحص جزءاً من المرور.
+    a: يرسل المهاجم حزماً خارج أي جلسة صحيحة فتمر دون فحص للحالة.
+    b: يعمل الجدار الناري أقرب إلى موجّه بسيط.
+    f: صحّح التوجيه ليمر الاتجاهان عبر الجهاز نفسه، ثم عطّل الخيار.
+    s: ["حدد المسارات غير المتماثلة.", "صحّح التوجيه أو استخدم مزامنة الجلسات.", "عطّل التوجيه غير المتماثل."]
+    o: مرتفع إذا كانت المسارات غير المتماثلة ما زالت موجودة، لذا صحّح التوجيه أولاً.
+SYS_NO_DOS:
+  max: low
+  map: ["800-53:SC-5", "CIS:13.4", "ATT:T1498"]
+  en:
+    t: No denial-of-service policy protects {interfaces}
+    w: "No active DoS policy is defined for the external interfaces {interfaces}. Upstream protection by the provider is not visible in the configuration."
+    y: Floods and scans use session resources of the device without a limit.
+    a: A simple connection flood fills the session table.
+    b: Loss of Internet access for the site.
+    f: Add a DoS policy with thresholds that fit the site, in monitoring mode first.
+    s: ["Measure normal session rates.", "Create a DoS policy for {interfaces} with logging.", "Set blocking after reviewing the thresholds."]
+    o: Medium. Thresholds that are too low block valid users.
+  ar:
+    t: لا توجد سياسة حماية من حجب الخدمة على {interfaces}
+    w: "لا توجد سياسة DoS فعالة للواجهات الخارجية {interfaces}. ولا تظهر في الإعدادات أي حماية يقدمها مزود الخدمة."
+    y: تستهلك هجمات الإغراق والفحص موارد الجلسات على الجهاز دون حد.
+    a: يملأ إغراق اتصالات بسيط جدول الجلسات.
+    b: انقطاع الإنترنت عن الموقع.
+    f: أضف سياسة DoS بحدود تناسب الموقع، بوضع المراقبة أولاً.
+    s: ["قس معدلات الجلسات الطبيعية.", "أنشئ سياسة DoS للواجهات {interfaces} مع التسجيل.", "فعّل الحجب بعد مراجعة الحدود."]
+    o: متوسط. الحدود المنخفضة جداً تحجب مستخدمين شرعيين.
+SYS_NTP:
+  max: medium
+  map: ["800-53:AU-8", "800-53:SC-45", "CSF:PR.PS-04", "CIS:8.4"]
+  en:
+    t: Time synchronisation is off
+    w: "The device does not synchronise its clock with an NTP server ({origin:t})."
+    y: Wrong timestamps make logs from different systems impossible to match. Certificates and schedules also depend on the time.
+    b: Investigations take longer and log evidence loses value.
+    f: Enable NTP with at least two trusted servers.
+    s: ["Select internal or trusted external time servers.", "Enable NTP.", "Check the synchronisation state."]
+    o: Low.
+  ar:
+    t: مزامنة الوقت متوقفة
+    w: "لا يزامن الجهاز ساعته مع خادم NTP ({origin:t})."
+    y: الأوقات الخاطئة تجعل مطابقة سجلات الأنظمة المختلفة مستحيلة، كما تعتمد الشهادات والجداول على الوقت.
+    b: تستغرق التحقيقات وقتاً أطول وتفقد السجلات قيمتها كدليل.
+    f: فعّل NTP بخادمين موثوقين على الأقل.
+    s: ["اختر خوادم وقت داخلية أو خارجية موثوقة.", "فعّل NTP.", "تحقق من حالة المزامنة."]
+    o: منخفض.

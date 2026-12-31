@@ -1,0 +1,45 @@
+# Fallback texts per category. Used when a check does not define the key itself.
+all:
+  en:
+    a: There is no direct attack through this condition alone. It makes errors and unnoticed exposure more likely.
+    e: The condition described above no longer exists, and the change is documented.
+    v: ["Export the configuration after the change.", "Run a new audit and check that this finding is listed as resolved.", "Test the affected business function."]
+    o: Low. Follow the normal change process.
+    r: Restore the configuration backup or revision that was saved before the change, then test the affected services.
+  ar:
+    a: لا يوجد هجوم مباشر عبر هذه الحالة وحدها، لكنها تزيد احتمال الأخطاء والانكشاف غير الملحوظ.
+    e: لم تعد الحالة الموصوفة أعلاه موجودة، والتغيير موثق.
+    v: ["صدّر الإعدادات بعد التغيير.", "شغّل تدقيقاً جديداً وتأكد أن هذه النتيجة تظهر ضمن المحلولة.", "اختبر وظيفة العمل المتأثرة."]
+    o: منخفض. اتبع إجراء التغيير المعتاد.
+    r: استعد النسخة الاحتياطية أو المراجعة المحفوظة قبل التغيير، ثم اختبر الخدمات المتأثرة.
+rules:
+  en:
+    e: The rule names the required sources, destinations and services, logs all sessions and carries suitable security profiles.
+    v: ["Check the rule on the device and compare it with the approved change.", "Test one permitted and one blocked connection.", "Confirm both in the traffic log.", "Run a new audit and check that this finding is resolved."]
+    o: Medium. Traffic that is not covered by the new conditions will be blocked. Review the traffic logs before the change.
+    r: Restore the previous rule from the backup or revision history, or enable the disabled original rule again.
+  ar:
+    e: تسمي القاعدة المصادر والوجهات والخدمات المطلوبة، وتسجل جميع الجلسات، وتحمل ملفات حماية مناسبة.
+    v: ["افحص القاعدة على الجهاز وقارنها بالتغيير المعتمد.", "اختبر اتصالاً مسموحاً وآخر محجوباً.", "تأكد من ظهورهما في سجل المرور.", "شغّل تدقيقاً جديداً وتأكد أن هذه النتيجة حُلت."]
+    o: متوسط. سيُحجب المرور الذي لا تشمله الشروط الجديدة، لذا راجع سجلات المرور قبل التغيير.
+    r: استعد القاعدة السابقة من النسخة الاحتياطية أو سجل المراجعات، أو أعد تفعيل القاعدة الأصلية المعطلة.
+relations:
+  en:
+    e: Each rule can match traffic that no earlier rule matches, and specific rules stand above general ones.
+    v: ["Check the new order on the device.", "Test a connection that belongs to the rule and check in the log which rule matched.", "Run a new audit and check that this finding is resolved."]
+    r: Move the rule back to its previous position or restore it from the backup.
+  ar:
+    e: يمكن لكل قاعدة أن تطابق مروراً لا تطابقه قاعدة سابقة، والقواعد المحددة أعلى القواعد العامة.
+    v: ["تحقق من الترتيب الجديد على الجهاز.", "اختبر اتصالاً يخص القاعدة وتأكد من السجل أي قاعدة طابقته.", "شغّل تدقيقاً جديداً وتأكد أن هذه النتيجة حُلت."]
+    r: أعد القاعدة إلى ترتيبها السابق أو استعدها من النسخة الاحتياطية.
+nat:
+  en:
+    e: Only required ports are translated, each translation is used by one specific rule, and no administration service is published.
+    v: ["Scan the external address from outside and compare the open ports with the approved list.", "Test the published service.", "Run a new audit and check that this finding is resolved."]
+    o: Medium. External users of the service are affected if a required port is missing.
+    r: Restore the previous translation and rule from the backup.
+  ar:
+    e: لا تُترجم سوى المنافذ المطلوبة، وتستخدم كل ترجمة قاعدة محددة واحدة، ولا تُنشر أي خدمة إدارة.
+    v: ["افحص العنوان الخارجي من الخارج وقارن المنافذ المفتوحة بالقائمة المعتمدة.", "اختبر الخدمة المنشورة.", "شغّل تدقيقاً جديداً وتأكد أن هذه النتيجة حُلت."]
+    o: متوسط. يتأثر مستخدمو الخدمة الخارجيون إذا نقص منفذ مطلوب.
+    r: استعد الترجمة والقاعدة السابقتين من النسخة الاحتياطية.
