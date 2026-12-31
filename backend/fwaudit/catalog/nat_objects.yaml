@@ -179,14 +179,14 @@ OBJ_UNUSED_ADDR:
   max: info
   map: ["800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
   en:
-    t: "{count} address objects or groups are not used"
+    t: "Unused address objects or groups: {count}"
     w: "No rule, NAT entry, VPN or other section of the uploaded file refers to {names}. Objects used only by unused groups are included."
     y: Old objects are reused by mistake and can carry an address that now belongs to a different system.
     b: Longer reviews and wrong object selection.
     f: Delete unused objects after confirming that a central manager does not own them.
     s: ["Check whether objects are managed centrally.", "Delete them in groups and keep a backup."]
   ar:
-    t: "{count} من كائنات أو مجموعات العناوين غير مستخدمة"
+    t: "كائنات أو مجموعات عناوين غير مستخدمة: {count}"
     w: "لا تشير أي قاعدة أو ترجمة أو VPN أو قسم آخر في الملف المرفوع إلى {names}. ويشمل ذلك الكائنات المستخدمة فقط في مجموعات غير مستخدمة."
     y: قد يُعاد استخدام الكائنات القديمة بالخطأ وتحمل عنواناً صار يخص نظاماً آخر.
     b: مراجعات أطول واختيار خاطئ للكائنات.
@@ -196,14 +196,14 @@ OBJ_UNUSED_SVC:
   max: info
   map: ["800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
   en:
-    t: "{count} custom services or service groups are not used"
+    t: "Unused custom services or service groups: {count}"
     w: "Nothing in the uploaded file refers to {names}. Predefined vendor services are not counted."
     y: Unused services make the correct one harder to find and invite wrong choices.
     b: Longer reviews.
     f: Delete unused custom services.
     s: ["Confirm that they are not managed centrally.", "Delete them."]
   ar:
-    t: "{count} من الخدمات المخصصة أو مجموعاتها غير مستخدمة"
+    t: "خدمات مخصصة أو مجموعات خدمات غير مستخدمة: {count}"
     w: "لا يشير أي جزء من الملف المرفوع إلى {names}. ولا تُحتسب الخدمات المعرّفة مسبقاً من المورّد."
     y: تجعل الخدمات غير المستخدمة العثور على الخدمة الصحيحة أصعب وتزيد الاختيارات الخاطئة.
     b: مراجعات أطول.
@@ -267,14 +267,14 @@ OBJ_EMPTY_GROUP:
   max: low
   map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
   en:
-    t: "{count} groups have no members"
+    t: "Groups without members: {count}"
     w: "Empty groups: {names}."
     y: A rule that uses an empty group does not match as intended, and a deny rule with an empty group blocks nothing.
     b: Rules that look active but have no effect.
     f: Add the intended members or delete the groups.
     s: ["Check where each group is used.", "Fill it or delete it."]
   ar:
-    t: "{count} من المجموعات بلا أعضاء"
+    t: "مجموعات بلا أعضاء: {count}"
     w: "المجموعات الفارغة: {names}."
     y: القاعدة التي تستخدم مجموعة فارغة لا تطابق كما هو مقصود، وقاعدة المنع ذات المجموعة الفارغة لا تحجب شيئاً.
     b: قواعد تبدو فعالة لكن لا أثر لها.
@@ -284,14 +284,14 @@ OBJ_NESTED:
   max: info
   map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
   en:
-    t: "{count} groups are nested deeper than {limit} levels"
+    t: "Groups nested deeper than {limit} levels: {count}"
     w: "The deepest group has {depth} levels. Affected groups: {names}."
     y: Reviewers cannot see from the rule which addresses are really permitted.
     b: Mistakes in reviews and changes.
     f: Flatten the groups to at most {limit} levels.
     s: ["Resolve the lowest groups into their members.", "Remove intermediate groups that are used only once."]
   ar:
-    t: "{count} من المجموعات متداخلة بعمق يتجاوز {limit} مستويات"
+    t: "مجموعات متداخلة بعمق يتجاوز {limit} مستويات: {count}"
     w: "أعمق مجموعة لها {depth} مستويات. المجموعات المعنية: {names}."
     y: لا يستطيع المراجعون معرفة العناوين المسموحة فعلياً من القاعدة.
     b: أخطاء في المراجعات والتغييرات.
@@ -301,14 +301,14 @@ OBJ_CYCLE:
   max: medium
   map: ["800-53:CM-6", "CSF:PR.PS-01"]
   en:
-    t: "{count} groups contain themselves"
+    t: "Groups that contain themselves: {count}"
     w: "These groups form a loop: {names}. Their real content cannot be determined, and rules that use them were evaluated without the looping part."
     y: The device may treat the loop differently from what is expected.
     b: Unpredictable access.
     f: Remove the loop.
     s: ["Follow the members of the listed groups.", "Remove the reference that closes the loop."]
   ar:
-    t: "{count} من المجموعات تحتوي نفسها"
+    t: "مجموعات تحتوي نفسها: {count}"
     w: "تشكل هذه المجموعات حلقة: {names}. لا يمكن تحديد محتواها الحقيقي، وقُيّمت القواعد التي تستخدمها دون الجزء المتكرر."
     y: قد يتعامل الجهاز مع الحلقة بشكل مختلف عن المتوقع.
     b: وصول غير متوقع.
@@ -352,14 +352,14 @@ OBJ_GROUP_REDUNDANT:
   max: info
   map: ["800-53:CM-6", "CSF:PR.PS-01"]
   en:
-    t: "{count} group members are already covered by another member"
+    t: "Group members already covered by another member: {count}"
     w: "Members without effect: {items}."
     y: The narrow entry suggests a restriction that does not exist.
     b: Harder reviews.
     f: Remove the covered members.
     s: ["Check that the broader member is intended.", "Remove the covered member."]
   ar:
-    t: "{count} من أعضاء المجموعات مشمولون بعضو آخر"
+    t: "أعضاء مجموعات مشمولون بعضو آخر: {count}"
     w: "أعضاء بلا أثر: {items}."
     y: يوحي المدخل الضيق بوجود قيد غير موجود.
     b: مراجعات أصعب.
@@ -557,7 +557,7 @@ SEG_UNCLASSIFIED:
   max: info
   map: ["800-53:CM-8", "CSF:ID.AM-03"]
   en:
-    t: The trust level of {count} zones could not be determined
+    t: "Zones without a clear trust level: {count}"
     w: "The configuration contains no reliable evidence, such as role, default route or public address, for {zones}. Exposure of rules that use them was scored as unknown."
     y: Severity depends on who can reach a rule. With an unknown zone, the score is an estimate.
     b: Findings for these zones may be rated too high or too low.
@@ -565,7 +565,7 @@ SEG_UNCLASSIFIED:
     s: ["Ask the network team about the purpose of each zone.", "Enter the type in the audit settings.", "Run the analysis again."]
     o: None. This changes only the audit, not the firewall.
   ar:
-    t: تعذر تحديد مستوى الثقة لعدد {count} من المناطق
+    t: "مناطق تعذر تحديد مستوى الثقة لها: {count}"
     w: "لا تحتوي الإعدادات على دليل موثوق، مثل الدور أو المسار الافتراضي أو عنوان عام، للمناطق {zones}. وقُيّم انكشاف القواعد التي تستخدمها على أنه غير معروف."
     y: تعتمد الخطورة على من يستطيع الوصول إلى القاعدة. ومع منطقة غير معروفة تكون الدرجة تقديرية.
     b: قد تكون خطورة نتائج هذه المناطق أعلى أو أقل من الواقع.

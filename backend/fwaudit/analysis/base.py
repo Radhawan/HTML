@@ -86,6 +86,7 @@ class AuditOptions(BaseModel):
     sensitive_networks: list[str] = Field(default_factory=list)
     custom_rules: list[dict[str, Any]] = Field(default_factory=list)
     now: datetime | None = None
+    strict: bool = False                 # tests: a failing module raises instead of being reported
 
 
 def short(items: Iterable[str], n: int = 12) -> str:

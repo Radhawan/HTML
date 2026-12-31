@@ -98,7 +98,7 @@ def conf(*policies: str, glob="", wan="", lan="", admin=ADMIN_OK, pre="", post="
 
 
 def audit(raw: bytes, **opts) -> AuditResult:
-    return run(raw, AuditOptions(environment="test", now=NOW, **opts))
+    return run(raw, AuditOptions(strict=True, now=NOW, **opts))
 
 
 def hits(res: AuditResult, check: str) -> list[str]:

@@ -94,7 +94,7 @@ def analyse(cfg: FirewallConfig, opts: AuditOptions, progress: Progress | None =
             del ctx.findings[before:]
             ctx.na(m.checks, "na_module_error", f"{type(e).__name__}: {e}"[:300])
             ctx.stats.setdefault("module_errors", []).append({"module": m.id, "error": f"{type(e).__name__}: {e}"[:300]})
-            if opts.environment == "test":
+            if opts.strict:
                 raise
     ctx._current = ("custom", "")
     run_custom(ctx)
@@ -173,6 +173,7 @@ def _stats(ctx: Context) -> dict[str, Any]:
         "by_zone": {z: dict(c) for z, c in sorted(zones.items(), key=lambda x: -sum(x[1].values()))[:25]},
         "top_rules": [worst[k] | {"key": k, "score": s} for k, s in rules.most_common(10)],
         "exposed_services": sorted(ports.values(), key=lambda p: (-p["risky"], -len(p["rules"])))[:15],
+        "wall": [[r.key, r.id, r.name, r.enabled, r.action] for r in cfg.rules],
         "checks": dict(Counter(o.status for o in ctx.outcomes.values())),
     }
 

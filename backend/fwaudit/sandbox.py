@@ -34,6 +34,16 @@ def deny_side_effects() -> None:
     sys.addaudithook(hook)
 
 
+def preview(raw: bytes, vendor: str | None) -> dict:
+    """Detection and parsing result without analysis, shown before the audit starts."""
+    from .engine import parse
+    cfg, src, _, found = parse(raw, vendor)
+    names = ("rules", "nat_rules", "addresses", "address_groups", "services", "service_groups", "interfaces", "zones", "tunnels", "admins")
+    return {"device": cfg.device.model_dump(), "parse": cfg.parse.model_dump(mode="json") | {"coverage_pct": cfg.parse.coverage_pct}, "encoding": src.encoding,
+            "detections": [d.__dict__ for d in found], "counts": {n: len(getattr(cfg, n)) for n in names}, "capabilities": cfg.capabilities,
+            "zones": [{"name": i.name, "scope": i.scope} for i in cfg.interfaces] + [{"name": z.name, "scope": z.scope} for z in cfg.zones]}
+
+
 def worker() -> int:
     head = sys.stdin.buffer.readline()
     o = json.loads(head)
@@ -48,8 +58,11 @@ def worker() -> int:
         sys.stderr.write(json.dumps({"stage": stage, "pct": pct}) + "\n")
         sys.stderr.flush()
     try:
-        res = run(raw, AuditOptions.model_validate(o.get("options", {})), o.get("vendor"), say)
-        out = {"ok": True, "result": res.model_dump(mode="json")}
+        if o.get("mode") == "inspect":
+            out = {"ok": True, "result": preview(raw, o.get("vendor"))}
+        else:
+            res = run(raw, AuditOptions.model_validate(o.get("options", {})), o.get("vendor"), say)
+            out = {"ok": True, "result": res.model_dump(mode="json")}
     except ParseError as e:
         out = {"ok": False, "code": e.code, "detail": e.detail[:300]}
     except MemoryError:

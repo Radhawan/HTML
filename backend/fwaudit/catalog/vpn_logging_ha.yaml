@@ -224,7 +224,7 @@ VPN_SSL_SOURCE:
 VPN_SSL_NO_MFA:
   map: ["800-53:IA-2(2)", "800-53:AC-17", "CSF:PR.AA-03", "CIS:6.4", "ATT:T1133", "ATT:T1078", "ATT:M1032"]
   en:
-    t: "{count} remote access users have no second factor"
+    t: "Remote access users without a second factor: {count}"
     w: "These local users can use {name} with a password only: {users}. Client certificates are not required."
     y: VPN logins with only a password are a leading entry point for intrusions.
     a: An attacker signs in with a leaked password and is inside the network.
@@ -233,7 +233,7 @@ VPN_SSL_NO_MFA:
     s: ["Choose the method, such as FortiToken, SAML or RADIUS with a second factor.", "Assign it to the listed users.", "Block accounts without a second factor."]
     o: Low to medium. Users need tokens before the change.
   ar:
-    t: "{count} من مستخدمي الوصول عن بعد دون عامل ثانٍ"
+    t: "مستخدمو وصول عن بعد دون عامل ثانٍ: {count}"
     w: "يستطيع هؤلاء المستخدمون المحليون استخدام {name} بكلمة مرور فقط: {users}. ولا تُشترط شهادات العميل."
     y: الدخول إلى VPN بكلمة مرور فقط من أبرز نقاط بدء الاختراقات.
     a: يسجل المهاجم الدخول بكلمة مرور مسربة فيصبح داخل الشبكة.

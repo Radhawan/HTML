@@ -1,0 +1,273 @@
+{%- set start = 'right' if rtl else 'left' -%}
+{%- set end = 'left' if rtl else 'right' -%}
+{%- set col = {'critical':'#9c1433','high':'#d4501e','medium':'#e0a81a','low':'#3a78ad','info':'#8a979c'} -%}
+{%- macro sev(x) %}<span class="sev"><i style="background:{{ col[x] }}"></i>{{ T(x) }}</span>{% endmacro -%}
+{%- macro bar(row, top, w=260) -%}
+<svg class="bar" width="{{ w }}" height="10" viewBox="0 0 {{ w }} 10" aria-hidden="true">
+{%- set ns = namespace(x=0) -%}
+{%- for s in sevs if row[s] -%}
+{%- set bw = [ (row[s] / top * (w - 10)) , 2 ]|max -%}
+<rect x="{{ '%.1f'|format(w - ns.x - bw if rtl else ns.x) }}" y="0" width="{{ '%.1f'|format(bw) }}" height="10" fill="{{ col[s] }}"/>
+{%- set ns.x = ns.x + bw + 2 -%}
+{%- endfor -%}
+</svg>
+{%- endmacro -%}
+{%- macro wall(cells, w, h, courses, bg='#ffffff') -%}
+{%- set per = ((cells|length + courses - 1) // courses) or 1 -%}
+{%- set bw = [w / (per + 0.5), 130]|min -%}
+<svg class="wall" width="{{ w }}" height="{{ courses * h }}" viewBox="0 0 {{ w }} {{ courses * h }}" role="img" aria-label="{{ S('wall') }}">
+{%- for c in cells -%}
+{%- set row = loop.index0 // per -%}{%- set i = loop.index0 % per -%}
+{%- set x = i * bw + (bw / 2 if row % 2 else 0) -%}
+<rect x="{{ '%.1f'|format(w - x - bw + 2 if rtl else x) }}" y="{{ row * h }}" width="{{ '%.1f'|format([bw - 2, 1]|max) }}" height="{{ h - 2 }}" rx="1" fill="{{ col[c.severity] if c.severity else ('#e6ebec' if c.disabled else '#c3ced1') }}"/>
+{%- endfor -%}
+</svg>
+{%- endmacro -%}
+{%- macro legend(extra=true) %}<p class="legend">{% for s in sevs %}{{ sev(s) }}{% endfor %}{% if extra %}<span class="sev"><i style="background:#c3ced1"></i>{{ S('no_finding') }}</span>{% endif %}</p>{% endmacro -%}
+{%- macro sevtable(rows, key, head) -%}
+{%- if rows -%}
+{%- set top = rows|map(attribute='total')|max -%}
+<table class="grid nums"><thead><tr><th>{{ head }}</th><th class="wide"></th>{% for s in sevs %}<th>{{ T(s) }}</th>{% endfor %}<th>{{ S('total') }}</th></tr></thead><tbody>
+{%- for r in rows %}<tr><td>{% if key == 'zone' %}{{ r[key]|code }}{% else %}{{ T('cat_' ~ r[key]) }}{% endif %}</td><td class="wide">{{ bar(r, top, 190) }}</td>{% for s in sevs %}<td>{{ r[s] or '' }}</td>{% endfor %}<td><b>{{ r.total }}</b></td></tr>{% endfor -%}
+</tbody></table>
+{%- endif -%}
+{%- endmacro -%}
+{%- macro flist(rows) -%}
+<table class="grid"><thead><tr><th>{{ S('id') }}</th><th>{{ S('finding') }}</th><th>{{ S('affected') }}</th><th>{{ S('line') }}</th><th>{{ S('score') }}</th><th>{{ S('priority') }}</th><th>{{ S('status') }}</th></tr></thead><tbody>
+{%- for f in rows %}
+<tr><td class="nw">{% if 'details' in d.sections %}<a href="#{{ f.number }}">{{ f.number|code }}</a>{% else %}{{ f.number|code }}{% endif %}</td><td>{{ f.text[L].title|rich }}{% if f.assurance == 'potential' %}<br><small>{{ T('potential') }}</small>{% endif %}</td>
+<td>{{ T('st_' ~ f.subject.type) }} {{ f.subject.id|code }}{% if f.subject.name and f.subject.name != f.subject.id %}<br><small>{{ f.subject.name|code }}</small>{% endif %}</td><td class="nw">{{ f.evidence[0].start if f.evidence else '' }}</td><td><b>{{ f.score }}</b></td><td>{{ f.priority }}</td><td class="nw">{{ T(f.status) }}</td></tr>
+{%- endfor %}</tbody></table>
+{%- endmacro -%}
+{%- macro catfindings(cats) -%}
+{%- set rows = d.findings|selectattr('category', 'in', cats)|list -%}
+<h3>{{ S('cat_findings') }}</h3>
+{% if rows %}<table class="grid"><thead><tr><th>{{ S('id') }}</th><th>{{ S('severity') }}</th><th>{{ S('finding') }}</th><th>{{ S('affected') }}</th><th>{{ S('score') }}</th></tr></thead><tbody>
+{%- for f in rows[:max_rows] %}<tr><td class="nw">{{ f.number|code }}</td><td class="nw">{{ sev(f.severity) }}</td><td>{{ f.text[L].title|rich }}</td><td>{{ T('st_' ~ f.subject.type) }} {{ f.subject.id|code }}</td><td>{{ f.score }}</td></tr>{% endfor -%}
+</tbody></table>{% else %}<p>{{ S('no_cat') }}</p>{% endif %}
+{%- endmacro -%}
+{%- macro kv(k, v) %}{% if v not in (None, '') %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endif %}{% endmacro -%}
+{%- macro para(v) %}{% if v is string %}<p>{{ v|rich }}</p>{% else %}<ul>{% for z in v %}<li>{{ z|rich }}</li>{% endfor %}</ul>{% endif %}{% endmacro -%}
+{%- macro yn(v) %}{{ S('unknown') if v is none else S('yes') if v else S('no') }}{% endmacro -%}
+<!doctype html>
+<html lang="{{ L }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+{% if not pdf %}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">{% endif %}
+<title>{{ S('k_' ~ d.kind) }} {{ d.firewall.name }}</title>
+<meta name="author" content="{{ d.organization }}">
+<style>
+{{ fonts }}
+:root{--ink:#1c2b31;--soft:#55666d;--line:#d5dcde;--wash:#f2f5f5;--cool:#0f5f66}
+*{box-sizing:border-box}
+html{font-family:{% if rtl %}"Soor Arabic","Soor Latin"{% else %}"Soor Latin","Soor Arabic"{% endif %},"DejaVu Sans",sans-serif;font-size:{{ '9.4pt' if pdf else '15px' }};line-height:{{ 1.7 if rtl else 1.5 }};color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0}
+h1,h2,h3,h4{line-height:1.3;margin:0;font-weight:700;break-after:avoid}
+h2{font-size:1.75em;margin:0 0 .7em;color:var(--cool)}h3{font-size:1.2em;margin:1.5em 0 .5em}h4{font-size:1em;margin:1em 0 .2em}
+p{margin:.35em 0 .7em;max-width:46em}small{color:var(--soft);font-size:.88em}a{color:var(--cool);text-decoration:none}
+ul,ol{margin:.3em 0 .8em;padding-inline-start:1.5em;padding-{{ start }}:1.5em;padding-{{ end }}:0}li{margin:.2em 0}
+.t{direction:ltr;font-family:"Soor Mono","Soor Arabic","DejaVu Sans Mono",monospace;font-size:.92em;overflow-wrap:break-word;unicode-bidi:isolate}
+pre{font-family:"Soor Mono","Soor Arabic","DejaVu Sans Mono",monospace;font-size:.84em;line-height:1.5;direction:ltr;text-align:left;background:var(--wash);border:1px solid var(--line);border-radius:3px;padding:.7em .9em;margin:.3em 0 .8em;white-space:pre-wrap;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:.3em 0 1em}
+th,td{text-align:{{ start }};vertical-align:top;padding:.36em .5em;border-bottom:1px solid var(--line)}
+thead{display:table-header-group}thead th{font-weight:600;color:var(--soft);font-size:.9em;border-bottom:1.5px solid var(--ink)}tr{break-inside:avoid}
+.grid td{overflow-wrap:break-word}.nums td:not(:first-child):not(.wide),.nums th:not(:first-child):not(.wide){text-align:{{ end }};font-variant-numeric:tabular-nums}
+.kv{width:auto;min-width:60%}.kv th{font-weight:600;color:var(--soft);width:14em;border-bottom:1px solid var(--line)}
+.nw{white-space:nowrap}.wide{width:200px}
+.sev{white-space:nowrap;margin-{{ end }}:1em}.sev i{display:inline-block;width:.72em;height:.72em;border-radius:2px;margin-{{ end }}:.4em;vertical-align:-.04em}.grid .sev{margin:0}
+.legend{margin:.5em 0 1em;font-size:.92em}
+.note{background:var(--wash);padding:.7em 1em;border-radius:3px;max-width:none}
+.dist td{border:0;padding:.2em .5em;vertical-align:middle}.dist td:first-child{width:9em}.dist td:last-child{width:4em;font-weight:700}
+.big{font-size:3.4em;font-weight:700;line-height:1.1}.big small{font-size:.36em;font-weight:400}
+.finding{border-top:2px solid var(--ink);padding-top:.7em;margin-top:2.2em}
+.finding h3{margin:.1em 0 .4em;font-size:1.32em}.finding .meta{font-size:.94em;color:var(--soft);margin:0 0 .6em;max-width:none}.finding .meta>span{margin-{{ end }}:1.3em;color:var(--ink)}
+.two td{width:50%}.facts th{width:11em;color:var(--soft);font-weight:600}.facts td,.facts th{padding:.22em .5em}
+section{margin-bottom:2.5em}
+{% if pdf %}
+@page{size:A4;margin:22mm 17mm 19mm;@bottom-{{ start }}{content:"{{ brand }}  {{ S(d.classification) }}";font:8pt {% if rtl %}"Soor Arabic","Soor Latin"{% else %}"Soor Latin","Soor Arabic"{% endif %};color:#55666d}
+@bottom-{{ end }}{content:"{{ S('page') }} " counter(page) " {{ S('of') }} " counter(pages);font:8pt {% if rtl %}"Soor Arabic","Soor Latin"{% else %}"Soor Latin","Soor Arabic"{% endif %};color:#55666d}
+@top-{{ start }}{content:string(sec);font:8pt {% if rtl %}"Soor Arabic","Soor Latin"{% else %}"Soor Latin","Soor Arabic"{% endif %};color:#55666d}}
+@page cover{margin:0;@bottom-left{content:none}@bottom-right{content:none}@top-left{content:none}@top-right{content:none}}
+.cover{page:cover;height:297mm;position:relative;padding:30mm 20mm 0;break-after:page}
+.cover .wall{position:absolute;bottom:0;left:0}
+section{break-before:page}section.flow{break-before:auto}
+h2{string-set:sec content()}
+.toc li a{position:relative}.toc a::after{content:target-counter(attr(href),page);position:absolute;{{ end }}:0;top:0;color:var(--soft)}
+.toc{break-after:page}
+{% else %}
+body{background:#e9edee}main,.cover,.toc{max-width:1080px;margin:0 auto;background:#fff;padding:3em 4em}
+.cover{padding-bottom:0}.cover .wall{display:block;width:100%;height:auto;margin-top:3em}
+@media(max-width:700px){main,.cover,.toc{padding:1.5em 1.1em}.grid{display:block;overflow-x:auto}}
+@media print{body{background:#fff}main,.cover,.toc{max-width:none;padding:0}}
+{% endif %}
+.cover h1{font-size:{{ '34pt' if pdf else '2.9em' }};margin:.15em 0 .2em;overflow-wrap:anywhere}
+.cover .brand{font-size:1.5em;font-weight:700;color:var(--cool);margin:0}.cover .sub{font-size:1.35em;color:var(--soft);margin:0 0 2em}
+.toc li{list-style:decimal;padding:.22em 0;border-bottom:1px solid var(--line);max-width:none}.toc li a{display:block}
+</style>
+</head>
+<body>
+<div class="cover">
+<p class="brand">{{ brand }}</p>
+<div style="margin-top:{{ '38mm' if pdf else '2em' }}">
+<h1><bdi>{{ d.firewall.name }}</bdi></h1>
+<p class="sub">{{ S('k_' ~ d.kind) }}</p>
+<table class="kv">
+{{ kv(S('organization'), d.organization) }}{{ kv(S('product'), (d.device.product ~ ' ' ~ d.device.model)|code) }}{{ kv(S('version'), d.device.version|code) }}
+{{ kv(S('audited_at'), d.audit.at.strftime('%Y-%m-%d')|code) }}{{ kv(S('report_date'), d.created_at.strftime('%Y-%m-%d')|code) }}{{ kv(S('prepared_by'), d.prepared_by) }}{{ kv(S('classification'), S(d.classification)) }}
+</table></div>
+{% if d.wall %}{% set n = d.wall|length %}{{ wall(d.wall, 794, 26 if n > 60 else 40, 6 if n > 60 else 4 if n > 16 else 2) }}{% endif %}
+</div>
+{% if d.sections|length > 3 %}
+<nav class="toc"><h2>{{ S('contents') }}</h2><ol>{% for x in d.sections %}<li><a href="#s-{{ x }}">{{ S('s_' ~ x) }}</a></li>{% endfor %}</ol></nav>
+{% endif %}
+<main>
+{% for x in d.sections %}
+{% set c = d.counts %}
+<section id="s-{{ x }}"{% if x in ('identification', 'metadata', 'methodology', 'posture', 'recommendations') or (x in ('high', 'medium', 'low', 'info') and d.sections[loop.index0 - 1] in sevs) %} class="flow"{% endif %}>
+<h2>{{ S('s_' ~ x) }}</h2>
+{% if x == 'executive_summary' %}
+<p>{{ S('sum_1', rules=c.rules, nat=c.nat, objects=c.objects, name=d.firewall.name, total=c.total, critical=c.critical, high=c.high, medium=c.medium, low=c.low, info=c.info)|rich }}</p>
+{% if not c.total %}<p class="note">{{ S('sum_none') }}</p>{% endif %}
+<p>{{ S('sum_cov', pct=d.parse.coverage_pct, na=d.outcomes|selectattr('status','equalto','not_assessable')|list|length, all=d.outcomes|length)|rich }}</p>
+{% if c.handled %}<p>{{ S('sum_handled', n=c.handled)|rich }}</p>{% endif %}
+{% set first = d.findings|selectattr('severity','in',('critical','high'))|list %}
+{% if first %}<h3>{{ S('sum_worst') }}</h3>{{ flist(first[:10]) }}{% endif %}
+{% if d.exposed_services %}<h3>{{ S('top_exposed') }}</h3><table class="grid"><thead><tr><th>{{ S('r_svc') }}</th><th>{{ S('o_rules') }}</th></tr></thead><tbody>{% for e in d.exposed_services[:8] %}<tr><td>{{ e.service|code }}</td><td>{{ e.rules[:12]|code }}{% if e.rules|length > 12 %} {{ S('more_n', n=e.rules|length - 12)|rich }}{% endif %}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% elif x == 'scope' %}
+<p>{{ S('scope_1') }}</p><p>{{ S('scope_2') }}</p>
+<table class="kv">
+<tr><th>{{ S('severity') }}</th><td>{% for s in d.filters.severities %}{{ sev(s) }}{% endfor %}</td></tr>
+<tr><th>{{ S('status') }}</th><td>{% for s in d.filters.statuses %}{{ T(s) }}{{ '، ' if rtl and not loop.last else ', ' if not loop.last else '' }}{% endfor %}</td></tr>
+{{ kv(S('scopes'), d.device.scopes|code) }}</table>
+{% elif x == 'identification' %}
+<table class="kv">{{ kv(S('firewall'), d.firewall.name|code) }}{{ kv(S('hostname'), d.device.hostname|code) }}{{ kv(S('product'), d.device.product|code) }}{{ kv(S('model'), d.device.model|code) }}{{ kv(S('version'), d.device.version|code) }}{{ kv(S('build'), d.device.build|code) }}
+{{ kv(S('environment'), d.firewall.environment) }}{{ kv(S('criticality'), T(d.firewall.criticality)) }}{{ kv(S('detection'), S('det_forced') if d.forced_vendor else (S('det_conf', n=d.device.detection_confidence)|rich ~ ' ' ~ (d.device.detection_evidence[:3]|code))) }}</table>
+{% elif x == 'metadata' %}
+<table class="kv">{{ kv(S('file'), d.config.filename|code) }}{{ kv(S('sha256'), d.config.sha256|code) }}{{ kv(S('size'), ('{:,}'.format(d.config.size) ~ ' B')|code) }}{{ kv(S('lines'), '{:,}'.format(d.parse.total_lines)|code) }}{{ kv(S('encoding'), d.config.encoding|code) }}
+{{ kv(S('engine'), d.audit.engine_version|code) }}{{ kv(S('duration'), ('%.2f s'|format(d.timings.parse_s + d.timings.analyse_s))|code) }}{{ kv(S('audit'), d.audit.name) }}</table>
+{% elif x == 'methodology' %}
+<ul>{% for m in meth %}<li>{{ m }}</li>{% endfor %}</ul>
+{% set p = d.risk_policy %}<p>{{ S('scoring', wi=(p.w_impact*100)|round|int, we=(p.w_exploitability*100)|round|int, wx=(p.w_exposure*100)|round|int, c=p.critical_at, h=p.high_at, m=p.medium_at, l=p.low_at)|rich }}</p>
+{% elif x == 'coverage' %}
+<p class="note">{{ S('cov_note') }}</p>
+{% set P = d.parse %}
+<table class="kv nums">{% for k, v in (('cov_analyzed', P.analyzed), ('cov_not_evaluated', P.not_evaluated), ('cov_unsupported', P.unsupported), ('cov_errors', P.errors), ('cov_irrelevant', P.irrelevant), ('cov_structural', P.structural + P.blank_or_comment)) %}<tr><th>{{ S(k) }}</th><td>{{ '{:,}'.format(v) }}</td></tr>{% endfor %}<tr><th>{{ S('total') }}</th><td><b>{{ '{:,}'.format(P.total_lines) }}</b></td></tr></table>
+{% set bad = P.sections|selectattr('status','in',('partial','not_analyzed','unknown'))|list %}
+{% if bad %}<h3>{{ S('cov_sections') }}</h3><table class="grid"><thead><tr><th>{{ S('section') }}</th><th>{{ S('status') }}</th><th>{{ S('line') }}</th><th>{{ S('lines_n') }}</th></tr></thead><tbody>
+{% for s in bad[:60] %}<tr><td>{{ s.path|code }}{% if s.unread_keys %}<br><small>{{ s.unread_keys[:10]|code }}</small>{% endif %}</td><td>{{ S('sec_unknown') if s.status == 'unknown' else S(s.status) }}</td><td>{{ s.start }}</td><td>{{ s.lines }}</td></tr>{% endfor %}</tbody></table>
+{% if bad|length > 60 %}<p>{{ S('cap_rows', shown=60, all=bad|length)|rich }}</p>{% endif %}{% endif %}
+{% set na = d.outcomes|selectattr('status','equalto','not_assessable')|list %}
+{% if na %}<h3>{{ S('cov_na') }}</h3><table class="grid"><thead><tr><th>{{ S('check') }}</th><th>{{ S('reason') }}</th></tr></thead><tbody>{% for o in na %}<tr><td>{{ o.check_id|code }}</td><td>{{ T(o.reason) }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if P.issues %}<h3>{{ S('cov_issues') }}</h3><table class="grid"><thead><tr><th>{{ S('line') }}</th><th>{{ S('message') }}</th></tr></thead><tbody>{% for i in P.issues[:60] %}<tr><td>{{ i.line or '' }}</td><td>{{ T(i.code) }}{% if i.detail %} {{ i.detail|code }}{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% if P.issues|length > 60 %}<p>{{ S('cap_rows', shown=60, all=P.issues|length)|rich }}</p>{% endif %}{% endif %}
+{% elif x == 'posture' %}
+{% if d.posture is not none %}<p class="big">{{ d.posture }} <small>/ 100, {{ S('posture_score') }}</small></p>{% endif %}
+<p>{{ S('posture_note') }}</p>
+{% if d.wall %}<h3>{{ S('wall') }}</h3>{% set n = d.wall|length %}{{ wall(d.wall, 660, 22, 5 if n > 80 else 3 if n > 24 else 1) }}{{ legend() }}<p><small>{{ S('wall_note') }}</small></p>{% endif %}
+<h3>{{ S('top_rules') }}</h3>{% if d.top_rules %}<table class="grid"><thead><tr><th>{{ S('r_id') }}</th><th>{{ S('r_name') }}</th><th>{{ S('severity') }}</th><th>{{ S('r_findings') }}</th></tr></thead><tbody>{% for r in d.top_rules[:8] %}<tr><td>{{ r.id|code }}</td><td>{{ r.name|code }}</td><td>{{ sev(r.severity) }}</td><td>{{ r.findings }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>{{ S('no_affected') }}</p>{% endif %}
+{% elif x == 'distribution' %}
+<h3>{{ S('by_severity') }}</h3>
+{% set top = [c.critical, c.high, c.medium, c.low, c.info, 1]|max %}
+<table class="dist">{% for s in sevs %}<tr><td>{{ T(s) }}</td><td><svg width="430" height="16" viewBox="0 0 430 16" aria-hidden="true">{% set bw = c[s] / top * 430 %}{% if c[s] %}<rect x="{{ '%.1f'|format(430 - bw if rtl else 0) }}" width="{{ '%.1f'|format(bw) }}" height="16" fill="{{ col[s] }}"/>{% endif %}</svg></td><td>{{ c[s] }}</td></tr>{% endfor %}</table>
+<h3>{{ S('by_category') }}</h3>{{ sevtable(d.by_category, 'category', S('category')) }}
+<h3>{{ S('by_zone') }}</h3>{{ sevtable(d.by_zone, 'zone', S('zone')) }}{{ legend(false) }}
+{% elif x in sevs %}
+{% set rows = d.findings|selectattr('severity','equalto',x)|list %}
+{% if rows %}{{ flist(rows[:max_rows]) }}{% if rows|length > max_rows %}<p>{{ S('cap_rows', shown=max_rows, all=rows|length)|rich }}</p>{% endif %}{% else %}<p>{{ S('none_here') }}</p>{% endif %}
+{% elif x == 'details' %}
+{% if d.findings|length > max_details %}<p class="note">{{ S('cap_details', shown=max_details, all=d.findings|length)|rich }}</p>{% endif %}
+{% set seen = {} %}
+{% for f in d.findings[:max_details] %}{% set t = f.text[L] %}{% set first = seen.get(f.check_id) if f.check_id != 'CUSTOM' else none %}{% if not first %}{% set _ = seen.update({f.check_id: f.number}) %}{% endif %}
+<article class="finding" id="{{ f.number }}">
+<p class="meta"><span>{{ f.number|code }}</span><span>{{ sev(f.severity) }}</span><span>{{ S('score') }} <b>{{ f.score }}</b></span><span>{{ S('business') }} <b>{{ f.business_score }}</b></span><span>{{ S('confidence') }} {{ f.confidence }}%</span><span>{{ T(f.assurance) }}</span><span>{{ S('priority') }} {{ f.priority }}</span></p>
+<h3>{{ t.title|rich }}</h3>
+<table class="facts">
+<tr><th>{{ S('affected') }}</th><td>{{ T('st_' ~ f.subject.type) }} {{ f.subject.id|code }}{% if f.subject.name and f.subject.name != f.subject.id %} ({{ f.subject.name|code }}){% endif %}{% if f.subject.position %}{{ '، ' if rtl else ', ' }}{{ S('r_pos') }} {{ f.subject.position }}{% endif %}</td></tr>
+{% if f.evidence %}<tr><th>{{ S('location') }}</th><td>{{ S('line') }} {{ (f.evidence[0].start ~ ('-' ~ f.evidence[0].end if f.evidence[0].end != f.evidence[0].start else ''))|code }}{{ '، ' if rtl else ', ' }}{{ f.evidence[0].path|code }}</td></tr>{% endif %}
+{% if f.rule %}{% set r = f.rule %}
+<tr><th>{{ S('r_from') }} / {{ S('r_to') }}</th><td>{{ r.src_zones|code }} / {{ r.dst_zones|code }}</td></tr>
+<tr><th>{{ S('r_src') }}</th><td>{{ r.src|code }}</td></tr><tr><th>{{ S('r_dst') }}</th><td>{{ r.dst|code }}</td></tr>
+<tr><th>{{ S('r_svc') }}</th><td>{{ r.services|code }}{% if r.service_ports %} <small>{{ r.service_ports|code }}</small>{% endif %}</td></tr>
+{% if r.applications %}<tr><th>{{ T('application') }}</th><td>{{ r.applications|code }}</td></tr>{% endif %}
+<tr><th>{{ S('r_action') }} / {{ S('r_log') }}</th><td>{{ r.action|code }} / {{ S('log_' ~ r.log) }}</td></tr>
+{% if r.nat or r.dnat %}<tr><th>NAT</th><td>{{ r.nat|code }} {% for v in r.dnat %}{{ (v if v is string else v.get('name', '') ~ ' ' ~ v.get('external', '') ~ ' > ' ~ v.get('mapped', ''))|code }} {% endfor %}</td></tr>{% endif %}
+<tr><th>{{ S('r_profiles') }}</th><td>{{ r.profiles.values()|list|code if r.profiles else T('none') }}</td></tr>{% endif %}
+</table>
+<h4>{{ S('f_what') }}</h4><p>{{ t.what|rich }}</p>
+{% if first %}<p class="note"><a href="#{{ first }}">{{ S('f_same', n=first)|rich }}</a></p>{% else %}
+<h4>{{ S('f_why') }}</h4>{{ para(t.why) }}
+{% if t.get('attack') %}<h4>{{ S('f_attack') }}</h4>{{ para(t.attack) }}{% endif %}
+{% if t.get('business_impact') %}<h4>{{ S('f_impact') }}</h4>{{ para(t.business_impact) }}{% endif %}
+{% endif %}
+<h4>{{ S('f_evidence') }}</h4>
+{% for e in f.evidence[:4] %}{% if e.role != 'primary' %}<small>{{ S('f_related_rule') }}, {{ S('line') }} {{ e.start }}</small>{% endif %}<pre>{{ e.snippet }}{% if e.truncated %}
+
+[{{ S('excerpt') }}]{% endif %}</pre>{% endfor %}
+<h4>{{ S('f_fix') }}</h4><p>{{ t.recommendation|rich }}</p>
+{% if t.get('steps') and not first %}<ol>{% for z in t.steps %}<li>{{ z|rich }}</li>{% endfor %}</ol>{% endif %}
+{% set m = f.remediation %}
+<h4>{{ S('f_commands') }}</h4>
+{% if m.basis == 'vendor' %}<p><small>{{ S('f_commands_vendor', ref=d.device.product)|rich }}</small></p><pre>{{ m.commands }}</pre>{% else %}<p>{{ S('f_commands_generic') }}</p>{% endif %}
+{% if not first %}
+{% if t.get('expected') %}<h4>{{ S('f_expected') }}</h4>{{ para(t.expected) }}{% endif %}
+<h4>{{ S('f_verify') }}</h4>{% if t.get('verification') %}{{ para(t.verification) }}{% endif %}{% if m.verify %}<pre>{{ m.verify }}</pre>{% endif %}
+{% if t.get('operational_impact') %}<h4>{{ S('f_opimpact') }}</h4>{{ para(t.operational_impact) }}{% endif %}
+<h4>{{ S('f_rollback') }}</h4>{% if t.get('rollback') %}{{ para(t.rollback) }}{% endif %}{% if m.rollback %}<pre>{{ m.rollback }}</pre>{% endif %}
+{% elif m.verify or m.rollback %}{% if m.verify %}<h4>{{ S('f_verify') }}</h4><pre>{{ m.verify }}</pre>{% endif %}{% if m.rollback %}<h4>{{ S('f_rollback') }}</h4><pre>{{ m.rollback }}</pre>{% endif %}{% endif %}
+<h4>{{ S('f_score_why') }}</h4><p>{% for k in f.factors %}{{ T(k.reason) }} ({{ k.points }}){{ '، ' if rtl and not loop.last else ', ' if not loop.last else '' }}{% endfor %}</p>
+{% if f.related_findings %}<h4>{{ S('f_related') }}</h4><p>{{ f.related_findings|code }}</p>{% endif %}
+{% if f.controls[L] and not first %}<h4>{{ S('f_refs') }}</h4><table class="grid"><tbody>{% for k in f.controls[L] %}<tr><td class="nw"><a href="{{ k.url }}">{{ (k.framework_name ~ ' ' ~ k.control_id)|code }}</a></td><td>{{ k.title|code }}<br><small>{{ k.relevance }} ({{ S('confidence') }}: {{ T(k.confidence) }})</small></td></tr>{% endfor %}</tbody></table>{% endif %}
+</article>
+{% endfor %}
+{% elif x == 'rules' %}
+<p>{{ S('rule_intro') }}</p>{% set R = d.model.rules %}
+<table class="grid" style="font-size:.86em"><thead><tr><th>{{ S('r_pos') }}</th><th>{{ S('r_id') }}</th><th>{{ S('r_from') }} / {{ S('r_to') }}</th><th>{{ S('r_src') }}</th><th>{{ S('r_dst') }}</th><th>{{ S('r_svc') }}</th><th>{{ S('r_action') }}</th><th>{{ S('r_log') }}</th><th>{{ S('r_findings') }}</th></tr></thead><tbody>
+{% for r in R[:max_rows] %}<tr><td>{{ r.position }}</td><td>{{ r.id|code }}{% if r.name %}<br><small>{{ r.name|code }}</small>{% endif %}{% if d.device.scopes|length > 1 %}<br><small>{{ r.scope|code }}</small>{% endif %}</td><td>{{ r.src_zones|code }}<br>{{ r.dst_zones|code }}</td>
+<td>{{ '! ' if r.src_negate else '' }}{{ r.src[:6]|code }}{% if r.src|length > 6 %} {{ S('more_n', n=r.src|length - 6)|rich }}{% endif %}</td><td>{{ '! ' if r.dst_negate else '' }}{{ r.dst[:6]|code }}{% if r.dst|length > 6 %} {{ S('more_n', n=r.dst|length - 6)|rich }}{% endif %}</td>
+<td>{{ r.services[:6]|code }}{% if r.services|length > 6 %} {{ S('more_n', n=r.services|length - 6)|rich }}{% endif %}</td><td>{{ S(r.action) }}{% if not r.enabled %}<br><small>{{ S('r_disabled') }}</small>{% endif %}</td><td>{{ S('log_' ~ r.log) }}</td>
+<td>{% for f in d.rule_findings.get(r.key, [])[:8] %}<span class="sev"><i style="background:{{ col[f.severity] }}"></i>{{ f.number|code }}</span><br>{% endfor %}</td></tr>{% endfor %}</tbody></table>{{ legend(false) }}
+{% if R|length > max_rows %}<p>{{ S('cap_rows', shown=max_rows, all=R|length)|rich }}</p>{% endif %}
+{% elif x == 'nat' %}
+{% set N = d.model.nat_rules %}{% if N %}<table class="grid"><thead><tr><th>{{ S('r_id') }}</th><th>{{ S('n_kind') }}</th><th>{{ S('n_ext') }}</th><th>{{ S('n_int') }}</th><th>{{ S('n_ports') }}</th><th>{{ S('line') }}</th></tr></thead><tbody>
+{% for n in N[:max_rows] %}<tr><td>{{ (n.name or n.id)|code }}{% if not n.enabled %}<br><small>{{ S('r_disabled') }}</small>{% endif %}</td><td>{{ S(n.kind) }}</td><td>{{ n.src_zones|code }} {{ (n.external or n.orig_dst)|code }}</td><td>{{ n.mapped|code }}</td><td>{% if n.ext_ports %}{% for a in n.ext_ports %}{{ (a[0] if a[0] == a[1] else a[0] ~ '-' ~ a[1])|code }} {% endfor %}{% if n.mapped_ports %}/ {% for a in n.mapped_ports %}{{ (a[0] if a[0] == a[1] else a[0] ~ '-' ~ a[1])|code }} {% endfor %}{% endif %}{% elif n.kind != 'snat' %}{{ S('log_all') }}{% endif %}</td><td>{{ n.ref.start if n.ref else '' }}</td></tr>{% endfor %}</tbody></table>
+{% if N|length > max_rows %}<p>{{ S('cap_rows', shown=max_rows, all=N|length)|rich }}</p>{% endif %}{% else %}<p>{{ S('no_nat') }}</p>{% endif %}
+{{ catfindings(['nat']) }}
+{% elif x == 'objects' %}
+<table class="kv nums"><thead><tr><th>{{ S('o_type') }}</th><th>{{ S('o_count') }}</th></tr></thead><tbody>{% for k in ('addresses','address_groups','services','service_groups') %}<tr><th>{{ S(k) }}</th><td>{{ d.stats[k] }}</td></tr>{% endfor %}</tbody></table>
+{% if d.top_objects %}<h3>{{ S('o_used') }}</h3><table class="grid"><thead><tr><th>{{ S('r_name') }}</th><th>{{ S('o_rules') }}</th></tr></thead><tbody>
+{% for o in d.top_objects %}<tr><td>{{ o.name|code }}</td><td>{{ o.rules[:14]|code }}{% if o.rules|length > 14 %} {{ S('more_n', n=o.rules|length - 14)|rich }}{% endif %}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{{ catfindings(['objects', 'services']) }}
+{% elif x == 'management' %}
+{% if d.model.mgmt_access %}<h3>{{ S('m_access') }}</h3><table class="grid"><thead><tr><th>{{ S('m_iface') }}</th><th>{{ S('m_proto') }}</th><th>{{ S('m_sources') }}</th></tr></thead><tbody>{% for m in d.model.mgmt_access %}<tr><td>{{ m.interface|code }}</td><td>{{ (m.protocol ~ (' ' ~ m.port if m.port else ''))|code }}</td><td>{{ S('m_any') if m.sources is none else m.sources|code }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if d.model.admins %}<h3>{{ S('m_admins') }}</h3><table class="grid"><thead><tr><th>{{ S('r_name') }}</th><th>{{ S('m_profile') }}</th><th>{{ S('m_mfa') }}</th><th>{{ S('m_hosts') }}</th></tr></thead><tbody>{% for a in d.model.admins %}<tr><td>{{ a.name|code }}{% if a.api %} <small>API</small>{% endif %}</td><td>{{ a.profile|code }}</td><td>{{ yn(a.mfa) }}</td><td>{{ a.trusted_hosts|code if a.trusted_hosts else S('m_any') }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{{ catfindings(['management', 'system']) }}
+{% elif x == 'vpn' %}
+{% if d.model.tunnels or d.model.remote_access %}
+{% if d.model.tunnels %}<h3>{{ S('v_tunnels') }}</h3><table class="grid"><thead><tr><th>{{ S('r_name') }}</th><th>{{ S('v_phase') }}</th><th>{{ S('v_peer') }}</th><th>{{ S('v_ike') }}</th><th>{{ S('v_prop') }}</th><th>{{ S('v_dh') }}</th></tr></thead><tbody>{% for t in d.model.tunnels %}<tr><td>{{ t.name|code }}</td><td>{{ t.phase }}</td><td>{{ t.peer|code }}</td><td>{{ t.ike_version.value or '' }}</td><td>{% for p in t.proposals %}{{ (p.encryption ~ ('-' ~ p.hash if p.hash else ''))|code }} {% endfor %}</td><td>{{ t.dh_groups|code if t.dh_groups else S('unknown') if not t.dh_known else '' }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% else %}<p>{{ S('v_none') }}</p>{% endif %}
+{{ catfindings(['vpn']) }}
+{% elif x == 'logging' %}
+<h3>{{ S('l_targets') }}</h3>{% if d.model.log_targets %}<table class="grid"><thead><tr><th>{{ S('n_kind') }}</th><th>{{ S('r_dst') }}</th><th>{{ S('l_transport') }}</th></tr></thead><tbody>{% for g in d.model.log_targets %}<tr><td>{{ g.kind|code }}{% if not g.enabled %} <small>{{ S('r_disabled') }}</small>{% endif %}</td><td>{{ g.address|code }}</td><td>{{ S('unknown') if g.transport == 'unknown' else g.transport|code }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>{{ S('l_none') }}</p>{% endif %}
+<h3>{{ S('l_rules') }}</h3><table class="kv nums">{% for g in ('all','security','vendor','none','unknown') %}{% set k = d.model.rules|selectattr('action','equalto','allow')|selectattr('enabled')|selectattr('log','equalto',g)|list|length %}{% if k %}<tr><th>{{ S('log_' ~ g) }}</th><td>{{ k }}</td></tr>{% endif %}{% endfor %}</table>
+<h3>{{ S('l_ha') }}</h3><p>{% if d.model.ha and d.model.ha.enabled %}{{ d.model.ha.mode|code }}{% else %}{{ S('l_ha_none') }}{% endif %}</p>
+{{ catfindings(['logging', 'ha']) }}
+{% elif x == 'compliance' %}
+<p class="note">{{ S('comp_note') }}</p>
+{% for w in d.compliance %}<h3>{{ w.name|code }}</h3><table class="grid"><thead><tr><th>{{ S('control') }}</th><th>{{ S('title') }}</th><th>{{ S('status') }}</th></tr></thead><tbody>{% for k in w.controls %}<tr><td class="nw"><a href="{{ k.url }}">{{ k.id|code }}</a></td><td>{{ k.title|code }}<br><small>{{ k.relevance[L] }}</small></td><td>{% if k.status == 'findings' %}<b>{{ k.findings }}</b> {{ S('c_findings') }}{% else %}{{ S('c_' ~ k.status) }}{% endif %}</td></tr>{% endfor %}</tbody></table>{% endfor %}
+{% elif x == 'roadmap' %}
+<p>{{ S('road_note') }}</p>
+{% for p in ('P1','P2','P3','P4') %}{% set G = d.roadmap|selectattr('priority','equalto',p)|list %}{% if G %}<h3>{{ S(p|lower) }}</h3><table class="grid"><thead><tr><th>{{ S('severity') }}</th><th>{{ S('action') }}</th><th>{{ S('elements') }}</th></tr></thead><tbody>
+{% for g in G %}<tr><td class="nw">{{ sev(g.severity) }}</td><td>{% if g.elements|length == 1 %}<b>{{ g.text[L].title|rich }}</b><br>{% endif %}{{ g.text[L].recommendation|rich }}</td><td>{{ g.elements[:8]|code }}{% if g.elements|length > 8 %} {{ S('more_n', n=g.elements|length - 8)|rich }}{% endif %}<br><small>{{ g.numbers[:8]|code }}</small></td></tr>{% endfor %}</tbody></table>{% endif %}{% endfor %}
+{% if not d.roadmap %}<p>{{ S('none_here') }}</p>{% endif %}
+{% elif x == 'recommendations' %}
+<ul>{% for k in ('rec_1','rec_2','rec_3','rec_4') %}<li>{{ S(k) }}</li>{% endfor %}</ul>
+{% set G = d.roadmap[:6] %}{% if G %}<h3>{{ S('rec_main') }}</h3><ol>{% for g in G %}<li>{{ g.text[L].recommendation|rich }} <small>({{ g.numbers[:4]|code }}{% if g.numbers|length > 4 %} {{ S('more_n', n=g.numbers|length - 4)|rich }}{% endif %})</small></li>{% endfor %}</ol>{% endif %}
+{% elif x == 'appendix' %}
+<h3>{{ S('app_zones') }}</h3><table class="grid"><thead><tr><th>{{ S('zone') }}</th><th>{{ S('z_class') }}</th><th>{{ S('confidence') }}</th><th>{{ S('z_evidence') }}</th></tr></thead><tbody>{% for z in d.stats.get('zones', []) %}<tr><td>{{ z.name|code }}</td><td>{{ T(z.kind) }}</td><td>{{ z.confidence }}%</td><td>{% for e in z.evidence %}{{ T(e.code) }} {{ e.detail|code }}{{ '، ' if rtl and not loop.last else ', ' if not loop.last else '' }}{% endfor %}</td></tr>{% endfor %}</tbody></table>
+<h3>{{ S('app_checks') }}</h3><table class="grid"><thead><tr><th>{{ S('check') }}</th><th>{{ S('status') }}</th><th>{{ S('reason') }}</th></tr></thead><tbody>{% for o in d.outcomes %}<tr><td>{{ o.check_id|code }}</td><td>{{ S(o.status) }}{% if o.findings %} ({{ o.findings }}){% endif %}</td><td>{{ T(o.reason) if o.reason else '' }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+</section>
+{% endfor %}
+</main>
+</body></html>

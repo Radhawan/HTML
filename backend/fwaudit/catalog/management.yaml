@@ -100,7 +100,7 @@ MGMT_FMG_WAN:
 MGMT_NO_TRUSTED_HOSTS:
   map: ["800-53:AC-17", "800-53:AC-6", "CSF:PR.AA-05", "CIS:12.3", "CIS:12.8", "ATT:T1078", "ATT:T1110", "ATT:M1035"]
   en:
-    t: "{count} administrator accounts can sign in from any address"
+    t: "Administrator accounts that can sign in from any address: {count}"
     w: "Accounts without trusted hosts: {admins}."
     y: A password is then the only barrier. As long as one account is unrestricted, the login page answers every address that can reach it.
     a: An attacker uses a stolen or guessed password from any network that reaches the administration service.
@@ -109,7 +109,7 @@ MGMT_NO_TRUSTED_HOSTS:
     s: ["List the addresses administrators work from.", "Enter them as trusted hosts on each account.", "Keep one tested emergency path such as the console."]
     o: Medium. A wrong entry locks administrators out, so test with a second session open.
   ar:
-    t: "{count} من حسابات المسؤولين يمكنها الدخول من أي عنوان"
+    t: "حسابات مسؤولين يمكنها الدخول من أي عنوان: {count}"
     w: "حسابات دون عناوين موثوقة: {admins}."
     y: تصبح كلمة المرور هي الحاجز الوحيد. وما دام حساب واحد غير مقيد فإن صفحة الدخول تستجيب لكل عنوان يصل إليها.
     a: يستخدم المهاجم كلمة مرور مسروقة أو مخمنة من أي شبكة تصل إلى خدمة الإدارة.
@@ -120,7 +120,7 @@ MGMT_NO_TRUSTED_HOSTS:
 MGMT_NO_MFA:
   map: ["800-53:IA-2(1)", "CSF:PR.AA-03", "CIS:6.5", "ATT:T1078", "ATT:T1110", "ATT:M1032"]
   en:
-    t: "{count} administrator accounts have no multi-factor authentication"
+    t: "Administrator accounts without multi-factor authentication: {count}"
     w: "The configuration shows no second factor for {admins}. Accounts that authenticate through a remote server were not judged, because the second factor may be enforced there ({remote})."
     y: A single leaked or reused password is enough to control the firewall.
     a: An attacker signs in with a password taken from a phishing message or an old leak.
@@ -129,7 +129,7 @@ MGMT_NO_MFA:
     s: ["Choose the method, such as FortiToken, SAML single sign-on or RADIUS with a second factor.", "Enable it for one account and test.", "Extend it to all accounts.", "Keep one emergency account with a long random password in a safe."]
     o: Low to medium. Administrators need tokens before the change.
   ar:
-    t: "{count} من حسابات المسؤولين دون مصادقة متعددة العوامل"
+    t: "حسابات مسؤولين دون مصادقة متعددة العوامل: {count}"
     w: "لا تُظهر الإعدادات عاملاً ثانياً للحسابات {admins}. ولم يُحكم على الحسابات التي تتحقق عبر خادم بعيد لأن العامل الثاني قد يُفرض هناك ({remote})."
     y: تكفي كلمة مرور واحدة مسربة أو معاد استخدامها للسيطرة على الجدار الناري.
     a: يسجل المهاجم الدخول بكلمة مرور حصل عليها من رسالة تصيد أو تسريب قديم.
@@ -141,7 +141,7 @@ MGMT_SUPERUSERS:
   max: medium
   map: ["800-53:AC-6(5)", "CSF:PR.AA-05", "CIS:5.4", "ATT:T1078", "ATT:M1026"]
   en:
-    t: "{count} accounts have full administrator rights"
+    t: "Accounts with full administrator rights: {count}"
     w: "Accounts with a full-access profile: {admins}. The configured limit is {limit}."
     y: Each full-access account is another way to take over the device.
     a: The weakest of these accounts is compromised and used.
@@ -149,7 +149,7 @@ MGMT_SUPERUSERS:
     f: Give full rights only to those who need them. Use limited profiles for others.
     s: ["Review the tasks of each administrator.", "Create read-only or function-based profiles.", "Assign them and remove unused accounts."]
   ar:
-    t: "{count} من الحسابات لها صلاحيات إدارة كاملة"
+    t: "حسابات لها صلاحيات إدارة كاملة: {count}"
     w: "حسابات بملف صلاحيات كامل: {admins}. والحد المضبوط هو {limit}."
     y: كل حساب كامل الصلاحيات طريق إضافي للاستيلاء على الجهاز.
     a: يُخترق أضعف هذه الحسابات ويُستخدم.
@@ -178,7 +178,7 @@ MGMT_DEFAULT_ADMIN:
 MGMT_API_UNRESTRICTED:
   map: ["800-53:AC-17", "800-53:IA-5", "CSF:PR.AA-05", "CIS:12.3", "ATT:T1078", "ATT:M1035"]
   en:
-    t: "{count} API accounts accept requests from any address"
+    t: "API accounts that accept requests from any address: {count}"
     w: "API accounts without trusted hosts: {admins}."
     y: An API key is a permanent secret without a second factor. If it leaks from a script, it works from everywhere.
     a: A key found in a source repository is used to change the policy.
@@ -186,7 +186,7 @@ MGMT_API_UNRESTRICTED:
     f: Restrict each API account to the address of its automation system and to the smallest profile.
     s: ["Identify the system behind each API account.", "Set its address as trusted host.", "Limit the profile and renew the key."]
   ar:
-    t: "{count} من حسابات API تقبل الطلبات من أي عنوان"
+    t: "حسابات API تقبل الطلبات من أي عنوان: {count}"
     w: "حسابات API دون عناوين موثوقة: {admins}."
     y: مفتاح API سر دائم دون عامل ثانٍ، وإذا تسرب من برنامج نصي فسيعمل من أي مكان.
     a: يُستخدم مفتاح عُثر عليه في مستودع شيفرة لتغيير السياسة.

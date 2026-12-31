@@ -145,6 +145,9 @@ _UNSUPPORTED: list[tuple[str, str, list[re.Pattern]]] = [
 ]
 
 
+KNOWN: dict[str, str] = {"fortios": "Fortinet FortiGate (FortiOS)", "cisco_asa": "Cisco ASA", "panos": "Palo Alto Networks PAN-OS", **{v: p for v, p, _ in _UNSUPPORTED}}
+
+
 def detect(src: SourceText) -> list[Detection]:
     """All plausible vendors, best first."""
     found = [d for p in registry() if (d := p.detect(src))]

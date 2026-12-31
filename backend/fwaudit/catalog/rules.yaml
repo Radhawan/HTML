@@ -276,7 +276,7 @@ RULE_LOG_PARTIAL:
   max: low
   map: ["800-53:AU-2", "800-53:AU-12", "CSF:PR.PS-04", "CIS:8.2", "CIS:13.6", "800-41:5.2.3"]
   en:
-    t: "{count} allow rules log only security events"
+    t: "Allow rules that log only security events: {count}"
     w: "These rules record a session only when a security profile raises an event: {rules}. Ordinary permitted sessions are not logged. On FortiOS this is also the default when logtraffic is not set."
     y: Normal-looking sessions are missing from the record, so a successful intrusion that triggers no profile cannot be reconstructed.
     a: An attacker who uses valid credentials triggers no security event, and the connection does not appear in the traffic log.
@@ -284,7 +284,7 @@ RULE_LOG_PARTIAL:
     f: Log all sessions on rules that cross a trust boundary or reach sensitive systems.
     s: ["Select the rules that involve external, DMZ, VPN or sensitive zones.", "Set session logging to all on them.", "Document the rules where security-event logging is accepted."]
   ar:
-    t: "{count} من قواعد السماح تسجل الأحداث الأمنية فقط"
+    t: "قواعد سماح تسجل الأحداث الأمنية فقط: {count}"
     w: "تسجل هذه القواعد الجلسة فقط عندما يولّد ملف حماية حدثاً: {rules}. ولا تُسجل الجلسات العادية المسموحة. وهذا هو السلوك الافتراضي في FortiOS عند عدم ضبط logtraffic."
     y: تغيب الجلسات التي تبدو طبيعية عن السجل، فلا يمكن إعادة بناء اختراق ناجح لم يثر أي ملف حماية.
     a: المهاجم الذي يستخدم بيانات دخول صحيحة لا يثير حدثاً أمنياً، ولا يظهر اتصاله في سجل المرور.
@@ -295,7 +295,7 @@ RULE_DENY_NO_LOG:
   max: low
   map: ["800-53:AU-12", "800-53:SI-4(4)", "CSF:DE.CM-01", "CIS:8.2", "CIS:13.6", "800-41:5.2.3"]
   en:
-    t: "{count} deny rules do not log blocked traffic"
+    t: "Deny rules that do not log blocked traffic: {count}"
     w: "Blocked connections are not recorded by these rules: {rules}."
     y: Denied attempts are an early sign of scanning, infection or misconfiguration. Without them the monitoring team loses that signal.
     a: An infected host tries many blocked destinations for days and nobody notices.
@@ -303,7 +303,7 @@ RULE_DENY_NO_LOG:
     f: Enable violation logging on the deny rules.
     s: ["Enable logging on the listed rules.", "Send the logs to the central platform and alert on repeated denies from one source."]
   ar:
-    t: "{count} من قواعد المنع لا تسجل المرور المحجوب"
+    t: "قواعد منع لا تسجل المرور المحجوب: {count}"
     w: "لا تسجل هذه القواعد الاتصالات المحجوبة: {rules}."
     y: المحاولات الممنوعة إشارة مبكرة على الفحص أو الإصابة أو خطأ الإعداد. وبدونها يفقد فريق المراقبة هذه الإشارة.
     a: جهاز مصاب يحاول الاتصال بوجهات محجوبة كثيرة لأيام دون أن يلاحظه أحد.
@@ -447,14 +447,14 @@ RULE_NO_NAME:
   max: info
   map: ["800-53:CM-6", "CSF:PR.PS-01", "800-41:5.5"]
   en:
-    t: "{count} rules have neither a name nor a comment"
+    t: "Rules without a name or comment: {count}"
     w: "Rules without any description: {rules}."
     y: Nobody can tell the purpose or owner of these rules, so they are rarely removed.
     b: Slower reviews and risky changes.
     f: Add a name, the owner and the change reference to each rule.
     s: ["Agree on a naming convention.", "Document each listed rule, starting with those that cross the external boundary."]
   ar:
-    t: "{count} من القواعد بلا اسم ولا تعليق"
+    t: "قواعد بلا اسم ولا تعليق: {count}"
     w: "القواعد التي لا تحمل أي وصف: {rules}."
     y: لا يستطيع أحد معرفة غرض هذه القواعد أو مالكها، فنادراً ما تُحذف.
     b: مراجعات أبطأ وتغييرات محفوفة بالمخاطر.
@@ -464,14 +464,14 @@ RULE_DISABLED:
   max: info
   map: ["800-53:CM-7(1)", "CSF:PR.PS-01", "800-41:5.5"]
   en:
-    t: "{count} rules are disabled"
+    t: "Disabled rules: {count}"
     w: "Disabled rules that remain in the policy: {rules}. They were not included in the access analysis."
     y: A disabled rule can be enabled again with one click, without review.
     b: Policy clutter and accidental reactivation.
     f: Delete disabled rules after a defined retention period.
     s: ["Record why each rule was disabled.", "Delete those older than your retention period."]
   ar:
-    t: "{count} من القواعد معطلة"
+    t: "قواعد معطلة: {count}"
     w: "القواعد المعطلة التي ما زالت في السياسة: {rules}. ولم تدخل في تحليل الوصول."
     y: يمكن إعادة تفعيل القاعدة المعطلة بنقرة واحدة ودون مراجعة.
     b: ازدحام في السياسة واحتمال إعادة تفعيل بالخطأ.
