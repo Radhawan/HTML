@@ -1,0 +1,39 @@
+{
+	admin off
+	skip_install_trust
+	servers {
+		timeouts {
+			read_body 2m
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+# SOOR_TLS: "internal" (own certificate authority, works offline), "/certs/cert.pem /certs/key.pem",
+# or an e-mail address (public certificate through ACME)
+{$SOOR_HOST} {
+	tls {$SOOR_TLS} {
+		protocols tls1.2 tls1.3
+	}
+	# access log with the real client address; request headers (cookies, tokens) are left out
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				resp_headers delete
+			}
+		}
+	}
+	# API answers contain tokens and are not compressed (BREACH)
+	@static path /assets/* /icon.svg
+	encode @static zstd gzip
+	reverse_proxy web:8000 {
+		transport http {
+			response_header_timeout 2m
+		}
+	}
+	header -Server
+	header -Via
+}

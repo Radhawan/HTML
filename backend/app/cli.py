@@ -101,7 +101,7 @@ def rotate_keys(_: argparse.Namespace) -> int:
             pk = m.local_table.c.get("id")
             for col in cols:
                 for ident in list(db.scalars(select(pk).where(col.is_not(None)))):
-                    val = db.scalar(select(col).where(pk == ident))
+                    val = db.scalar(select(col).where(pk == ident).with_for_update())
                     db.execute(m.local_table.update().where(pk == ident).values({col.name: val}))
                     n += 1
                 db.commit()

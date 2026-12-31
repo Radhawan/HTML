@@ -24,7 +24,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from .config import settings
-from .db import get_db
+from .db import get_db, maker
 from .models import User, UserSession, now
 
 ROLES = ("viewer", "analyst", "auditor", "admin")
@@ -109,7 +109,7 @@ def redis_client():
     if not settings().redis_url:
         return None
     import redis
-    return redis.Redis.from_url(settings().redis_url, socket_timeout=3)
+    return redis.Redis.from_url(settings().redis(), socket_timeout=3)
 
 
 class Limiter:
@@ -177,6 +177,15 @@ def close_sessions(db: Session, user_id: str, keep: str | None = None) -> None:
 
 
 DB = Annotated[Session, Depends(get_db)]
+
+
+def has_session(req: Request) -> bool:
+    """Used before a large body is accepted. The full checks follow in current_session."""
+    token = req.cookies.get(cookie_name())
+    if not token:
+        return False
+    with maker()() as db:
+        return db.scalar(select(UserSession.id).where(UserSession.token_hash == _h(token), UserSession.expires_at > now())) is not None
 
 
 def current_session(req: Request, db: DB) -> UserSession:

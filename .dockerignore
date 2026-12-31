@@ -1,0 +1,12 @@
+*
+!backend/requirements.lock
+!backend/alembic.ini
+!backend/migrations
+!backend/fwaudit
+!backend/app
+!frontend
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+**/__pycache__

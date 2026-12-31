@@ -1,0 +1,127 @@
+# Soor: HTTPS proxy, web server, worker, PostgreSQL and Redis. See docs/installation.md.
+#   ./deploy/setup.sh && docker compose up -d --build
+# Only the proxy can be reached from outside. The networks "app" and "data" have no route to the
+# internet, so the servers that hold configurations cannot send them anywhere.
+name: soor
+
+x-app: &app
+  image: soor:1.0.0
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:size=512m,mode=1777"]
+  pids_limit: 256
+  logging: &logging
+    driver: json-file
+    options: {max-size: 10m, max-file: "5"}
+  secrets: [db_password, redis_password, master_key]
+  environment: &env
+    FWA_DATABASE_URL: postgresql+psycopg://soor@db:5432/soor
+    FWA_DATABASE_PASSWORD_FILE: /run/secrets/db_password
+    FWA_REDIS_URL: redis://redis:6379/0
+    FWA_REDIS_PASSWORD_FILE: /run/secrets/redis_password
+    FWA_MASTER_KEY_FILE: /run/secrets/master_key
+    FWA_ALLOWED_HOSTS: ${SOOR_HOST:?run deploy/setup.sh first},localhost
+    FWA_TRUSTED_PROXIES: "1"
+    FWA_REQUIRE_MFA_FOR_ADMINS: ${FWA_REQUIRE_MFA_FOR_ADMINS:-true}
+    FWA_SESSION_HOURS: ${FWA_SESSION_HOURS:-10}
+    FWA_SESSION_IDLE_MINUTES: ${FWA_SESSION_IDLE_MINUTES:-30}
+    FWA_MAX_UPLOAD_MB: ${FWA_MAX_UPLOAD_MB:-25}
+    FWA_MAX_PARALLEL_JOBS: ${FWA_MAX_PARALLEL_JOBS:-2}
+    FWA_ANALYSIS_TIMEOUT_S: ${FWA_ANALYSIS_TIMEOUT_S:-300}
+    FWA_ANALYSIS_MEMORY_MB: ${FWA_ANALYSIS_MEMORY_MB:-1536}
+    FWA_REPORT_RETENTION_DAYS: ${FWA_REPORT_RETENTION_DAYS:-90}
+    FWA_CLAMAV_HOST: ${FWA_CLAMAV_HOST:-}
+
+services:
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["${SOOR_HTTPS_PORT:-443}:443", "${SOOR_HTTP_PORT:-80}:80"]
+    environment:
+      SOOR_HOST: ${SOOR_HOST:?run deploy/setup.sh first}
+      SOOR_TLS: ${SOOR_TLS:-internal}
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "./deploy/secrets/tls:/certs:ro", "proxy_data:/data", "proxy_config:/config"]
+    networks: [edge, app]
+    depends_on: {web: {condition: service_healthy}}
+    logging: *logging
+
+  migrate:
+    <<: *app
+    build: .
+    restart: "no"
+    command: ["python", "-m", "app.cli", "migrate"]
+    healthcheck: {disable: true}
+    networks: [data]
+    depends_on: {db: {condition: service_healthy}}
+
+  web:
+    <<: *app
+    networks: [app, data]
+    mem_limit: 1g
+    depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
+
+  worker:
+    <<: *app
+    command: ["sh", "-c", "exec celery -A app.worker worker --beat -s /tmp/beat -c \"$$FWA_MAX_PARALLEL_JOBS\" -l warning"]
+    networks: [data]
+    mem_limit: ${SOOR_WORKER_MEMORY:-4g}
+    stop_grace_period: 2m
+    healthcheck: {test: ["CMD", "celery", "-A", "app.worker", "inspect", "ping", "-t", "10"], interval: 60s, timeout: 30s, start_period: 30s, retries: 3}
+    depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: {POSTGRES_USER: soor, POSTGRES_DB: soor, POSTGRES_PASSWORD_FILE: /run/secrets/db_password, POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --data-checksums"}
+    secrets: [db_password]
+    volumes: ["db:/var/lib/postgresql/data"]
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "soor", "-d", "soor"], interval: 5s, timeout: 3s, retries: 20}
+    logging: *logging
+
+  redis:                                 # job identifiers and rate-limit counters only; nothing is stored on disk
+    image: redis:8-alpine
+    restart: unless-stopped
+    user: redis
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["sh", "-c", "exec redis-server --save '' --appendonly no --dir /tmp --requirepass \"$$(cat /run/secrets/redis_password)\""]
+    tmpfs: ["/tmp:size=16m"]
+    secrets: [redis_password]
+    networks: [data]
+    healthcheck: {test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/secrets/redis_password) redis-cli ping | grep -q PONG"], interval: 5s, timeout: 3s, retries: 20}
+    logging: *logging
+
+  clamav:                                # optional: COMPOSE_PROFILES=scanner and FWA_CLAMAV_HOST=clamav
+    image: clamav/clamav:stable
+    profiles: [scanner]
+    restart: unless-stopped
+    volumes: ["clamav:/var/lib/clamav"]
+    networks: [app, updates]             # "updates" is for virus signatures; the container never sees the database
+    mem_limit: 4g
+    logging: *logging
+
+networks:
+  edge: {}
+  updates: {}
+  app: {internal: true}
+  data: {internal: true}
+
+volumes:
+  db:
+  proxy_data:
+  proxy_config:
+  clamav:
+
+secrets:
+  db_password: {file: ./deploy/secrets/db_password}
+  redis_password: {file: ./deploy/secrets/redis_password}
+  master_key: {file: ./deploy/secrets/master_key}

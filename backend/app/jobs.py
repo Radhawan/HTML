@@ -190,7 +190,7 @@ def cleanup() -> dict[str, int]:
 @lru_cache
 def celery():
     from celery import Celery
-    app = Celery("fwaudit", broker=settings().redis_url)
+    app = Celery("fwaudit", broker=settings().redis())
     app.conf.update(task_acks_late=True, worker_prefetch_multiplier=1, task_ignore_result=True, task_serializer="json", accept_content=["json"], broker_connection_retry_on_startup=True,
                     task_time_limit=settings().analysis_timeout_s * 2 + 120, beat_schedule={"cleanup": {"task": "fwaudit.cleanup", "schedule": 3600.0}}, worker_hijack_root_logger=False)
     app.task(name="fwaudit.audit")(process_audit)

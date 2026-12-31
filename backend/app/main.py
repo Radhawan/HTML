@@ -10,6 +10,7 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import text
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from fwaudit import ENGINE_VERSION
@@ -19,7 +20,7 @@ from . import jobs
 from .api import admin, audits, auth, findings, reports
 from .config import settings
 from .db import maker
-from .security import DB, Viewer, redis_client
+from .security import DB, Viewer, has_session, redis_client
 
 log = logging.getLogger("fwaudit")
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
@@ -60,8 +61,13 @@ def create_app() -> FastAPI:
             size = int(req.headers.get("content-length") or 0)
         except ValueError:
             size = body_limit + 1
+        # the framework stores a form in temporary files before any other check, so the size must be known and large bodies need a session
         if size > body_limit:
             res = JSONResponse({"detail": {"code": "file_too_large", "limit_mb": c.max_upload_mb}}, 413)
+        elif "transfer-encoding" in req.headers:
+            res = JSONResponse({"detail": {"code": "length_required"}}, 411)
+        elif size > 1 << 20 and not await run_in_threadpool(has_session, req):
+            res = JSONResponse({"detail": {"code": "not_authenticated"}}, 401)
         else:
             try:
                 res = await call_next(req)

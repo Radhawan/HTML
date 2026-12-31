@@ -7,9 +7,10 @@ from sqlalchemy import select, text
 
 from app import models as M
 from app.jobs import cleanup, run_engine
+from app.main import app
 from app.models import now
 
-from .conftest import SAMPLES
+from .conftest import SAMPLES, Client
 from .test_auth import code
 
 
@@ -63,6 +64,15 @@ def test_upload_limits_and_hostile_names(client, monkeypatch, db):
     assert c.audit(raw=b"#" * (1 << 20) + b"xx").status_code == 413
     r = c.post("/api/audits", files={"file": ("../../etc/<b>pass\u202ewd.conf", (SAMPLES / "fortios/hq-hardened.conf").read_bytes())})
     assert r.status_code == 201 and db.scalar(select(M.ConfigVersion)).filename == "bpasswd.conf"
+
+
+def test_large_or_unsized_bodies_need_a_session(client):
+    big = {"file": ("a.conf", b"#" * (2 << 20))}
+    r = Client(app).post("/api/audits", files=big)
+    assert r.status_code == 401 and code(r) == "not_authenticated"
+    r = client().post("/api/audits", content=(b"x" for _ in range(3)), headers={"content-type": "multipart/form-data; boundary=b"})
+    assert r.status_code == 411 and code(r) == "length_required"
+    assert client().post("/api/audits", files=big).status_code != 401
 
 
 def test_scanner_is_used_and_required(client, monkeypatch):

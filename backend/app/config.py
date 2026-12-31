@@ -7,6 +7,7 @@ import secrets
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import quote, urlsplit
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,8 +21,9 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///data/fwaudit.sqlite3"
     database_password_file: str = ""
     redis_url: str = ""                       # empty: in-process jobs and rate limits (one web process only)
+    redis_password_file: str = ""
     data_dir: Path = Path("data")
-    master_key: str = ""                      # base64, 32 bytes
+    master_key: str = ""                      # base64, 32 bytes. The file may hold more keys, one per line: the first is current, the others are read only
     master_key_file: str = ""
     old_master_keys: str = ""                 # comma separated, for key rotation
     cookie_secure: bool = True
@@ -57,6 +59,12 @@ class Settings(BaseSettings):
             return make_url(self.database_url).set(password=Path(self.database_password_file).read_text().strip()).render_as_string(hide_password=False)
         return self.database_url
 
+    def redis(self) -> str:
+        if self.redis_url and self.redis_password_file:
+            u = urlsplit(self.redis_url)
+            return u._replace(netloc=f":{quote(Path(self.redis_password_file).read_text().strip(), safe='')}@{u.netloc.rpartition('@')[2]}").geturl()
+        return self.redis_url
+
     def keys(self) -> list[bytes]:
         """Current key first, then old keys that are still accepted for reading."""
         raw = Path(self.master_key_file).read_text().strip() if self.master_key_file else self.master_key
@@ -70,7 +78,7 @@ class Settings(BaseSettings):
                 with os.fdopen(fd, "w") as h:
                     h.write(base64.b64encode(secrets.token_bytes(32)).decode())
             raw = f.read_text().strip()
-        out = [base64.b64decode(k) for k in [raw, *[x for x in self.old_master_keys.split(",") if x.strip()]]]
+        out = [base64.b64decode(k) for k in [*raw.split(), *[x for x in self.old_master_keys.split(",") if x.strip()]]]
         if any(len(k) != 32 for k in out):
             raise RuntimeError("the master key must be 32 bytes, base64 encoded")
         return out
