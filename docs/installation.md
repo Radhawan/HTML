@@ -2,8 +2,8 @@
 
 ## Requirements
 
-- Linux server with Docker and Docker Compose 2.24 or later
-- 4 CPU cores and 8 GB of memory are comfortable for two parallel jobs; 2 cores and 4 GB work for small rulebases with `FWA_MAX_PARALLEL_JOBS=1`
+- Linux server with Docker and the Compose plugin. Tested with Docker 29; older versions were not tested
+- Suggested: 4 CPU cores and 8 GB of memory for two parallel jobs, or 2 cores and 4 GB with `FWA_MAX_PARALLEL_JOBS=1` for small rulebases. This is an estimate from the [measurements](testing.md#results-on-31-december-2026), not a load test
 - A host name that points to the server
 
 ## Install
@@ -70,7 +70,7 @@ The certificate is used during the build only.
 
 ### Malware scanner
 
-Remove the comment signs in front of `COMPOSE_PROFILES=scanner` and `FWA_CLAMAV_HOST=clamav` in `.env` and run `docker compose up -d`. ClamAV needs about 2 GB of memory. Uploads and evidence files are then scanned, and refused while the scanner cannot be reached. The scanner container has internet access for signature updates; it has no access to the database.
+Remove the comment signs in front of `COMPOSE_PROFILES=scanner` and `FWA_CLAMAV_HOST=clamav` in `.env` and run `docker compose up -d`. Plan extra memory for ClamAV, which keeps its signatures in memory (estimate: 2 GB). Uploads and evidence files are then scanned, and refused while the scanner cannot be reached. The scanner container has internet access for signature updates; it has no access to the database.
 
 ### AI explanations (optional)
 
