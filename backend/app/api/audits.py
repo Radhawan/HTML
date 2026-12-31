@@ -26,7 +26,7 @@ from ..security import DB, Auditor, Viewer, client_ip, fail, rate, read_upload, 
 
 router = APIRouter(tags=["audits"])
 SEV = ("critical", "high", "medium", "low", "info")
-VENDORS = {"", "fortios", "cisco_asa", "panos"}
+VENDORS = {"", "fortios", "cisco_asa"}
 Crit = Literal["low", "medium", "high", "critical"]
 
 

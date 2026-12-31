@@ -17,7 +17,7 @@ build-backend = "setuptools.build_meta"
 include = ["fwaudit*", "app*"]
 [tool.setuptools.package-data]
 fwaudit = ["catalog/*.yaml", "remediation/*.json"]
-app = ["reporting/templates/*", "reporting/fonts/*"]
+app = ["reporting/*.html", "reporting/*.yaml", "reporting/fonts/*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"

@@ -82,7 +82,7 @@ def main() -> int:
     from .parsers.base import ParseError
     ap = argparse.ArgumentParser(prog="python -m fwaudit.sandbox", description="Audit one firewall configuration offline.")
     ap.add_argument("file", type=Path)
-    ap.add_argument("--vendor", help="fortios, cisco_asa or panos; detected automatically when omitted")
+    ap.add_argument("--vendor", help="fortios or cisco_asa; detected automatically when omitted")
     ap.add_argument("--lang", choices=LANGS, default="en")
     ap.add_argument("--json", action="store_true", help="full result as JSON")
     ap.add_argument("--fail-on", choices=["critical", "high", "medium", "low"], help="exit code 2 when a finding of this severity or higher exists")

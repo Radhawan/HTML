@@ -26,7 +26,8 @@ def logging(ctx: Context) -> None:
     i = s("log.implicit_deny")
     if i.known:
         if i.value in ("disable", False):
-            explicit = [v for v in ctx.active if v.r.action == "deny" and v.src.is_any and v.dst.is_any and v.svc.is_any and v.r.src_zones == ["any"] and v.r.dst_zones == ["any"] and v.r.log == "all"]
+            explicit = [v for v in ctx.active if v.r.action == "deny" and v.src.is_any and v.dst.is_any and v.svc.is_any and v.r.src_zones == ["any"] and v.r.dst_zones == ["any"] and v.r.log == "all"
+                        and v.apps.any and v.users.any]
             if not explicit:
                 asa = ctx.vendor == "cisco_asa"                    # Cisco's guide says that the implicit deny is not logged; some releases do log it
                 device(ctx, "LOG_IMPLICIT_DENY", i, impact=.45, exploit=.15, reasons=why("imp_visibility", "xpl_none", "exp_device"), params={"lists": short(s("log.implicit_deny_lists").value or []) or "-"},

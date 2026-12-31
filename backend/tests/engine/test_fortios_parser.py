@@ -66,7 +66,8 @@ def test_unusable_files_are_refused_with_a_reason(raw, code):
 
 def test_recognised_but_unsupported_vendors():
     for text, vendor in ((b"# jan/01/2024 by RouterOS 7.12\n/ip firewall filter\nadd action=accept\n", "mikrotik"), (b'<Configuration APIVersion="2000.1"><FirewallRule/></Configuration>', "sophos"),
-                         (b"access-list CSM_FW_ACL_ advanced permit ip any any\n: end\n", "cisco_ftd"), (b'{"rulebase": [{"type": "access-rule"}]}', "checkpoint"), (b"set version 21.4R3\nset security zones security-zone trust\n", "juniper_srx")):
+                         (b"access-list CSM_FW_ACL_ advanced permit ip any any\n: end\n", "cisco_ftd"), (b'{"rulebase": [{"type": "access-rule"}]}', "checkpoint"), (b"set version 21.4R3\nset security zones security-zone trust\n", "juniper_srx"),
+                         (b'<config version="11.1.0" urldb="paloaltonetworks">\n<devices><entry name="localhost.localdomain"/></devices>\n</config>', "panos")):
         d = inspect(text)[0]
         assert d.vendor == vendor and not d.supported
 

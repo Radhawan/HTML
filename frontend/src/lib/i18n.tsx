@@ -13,7 +13,7 @@ const Ctx = createContext<I18n | null>(null)
 export const fill = (s: string, v?: Vars) => (v ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? `\u2068${v[k]}\u2069` : m)) : s)
 /** Isolates a name inside plain text, for example in a list box. */
 export const iso = (s: string) => `\u2068${s}\u2069`
-const PRODUCT: Record<string, string> = { fortios: 'FortiOS', panos: 'PAN-OS', cisco_asa: 'Cisco ASA' }
+const PRODUCT: Record<string, string> = { fortios: 'FortiOS', cisco_asa: 'Cisco ASA' }
 const product = (id: string) => PRODUCT[id] ?? id
 /** The server sends UTC without a suffix. */
 export const parseDate = (s: string) => new Date(/Z|[+-]\d\d:\d\d$/.test(s) ? s : s + 'Z')

@@ -81,7 +81,6 @@ na_asa_inspection: ["ASA access rules have no security profiles. Inspection by a
 na_asa_conn_log: ["This platform logs connections by message, not by rule. The log level check covers it.", "تسجل هذه المنصة الاتصالات برسائل وليس لكل قاعدة، ويغطي ذلك فحص مستوى التسجيل."]
 na_asa_conn_limits: [Connection limits in service policies are not analysed, حدود الاتصالات في سياسات الخدمة غير محللة]
 na_asa_control_plane: [A control plane access list may restrict access and is not analysed, قد تقيد قائمة وصول لمستوى التحكم الوصول وهي غير محللة]
-na_decryption_policy: ["Decryption is a separate policy on this platform and is not analysed yet", "فك التشفير سياسة منفصلة على هذه المنصة ولم تُحلل بعد"]
 na_no_nat: [The configuration has no NAT rules, لا توجد قواعد NAT في الإعدادات]
 na_refs_incomplete: [The file is incomplete so unused objects cannot be determined, الملف غير مكتمل فلا يمكن تحديد الكائنات غير المستخدمة]
 na_no_interfaces: [The file has no interface section, لا يحتوي الملف على قسم الواجهات]
@@ -148,7 +147,6 @@ log_list: [The log level is set by a message list that is not analysed, يحدد
 missing_reference: [A referenced element does not exist in the file, عنصر مشار إليه غير موجود في الملف]
 unused_acl: [Access list is not applied to any interface, قائمة الوصول غير مطبقة على أي واجهة]
 pre_83_nat: [NAT syntax before version 8.3 is not analysed, صيغة NAT قبل الإصدار 8.3 غير محللة]
-panorama_scope: [Panorama device groups are analysed without their inheritance, تُحلل مجموعات أجهزة Panorama دون الوراثة بينها]
 # --- fatal upload errors
 empty_file: [The file is empty, الملف فارغ]
 binary_file: [The file is not a text configuration, الملف ليس إعدادات نصية]

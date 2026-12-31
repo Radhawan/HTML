@@ -202,14 +202,12 @@ def visibility(ctx: Context) -> None:
                    params={"profiles": short(f"{k}: {n}" for k, n, _ in weak)},
                    context=[SourceRef(start=i["line"], end=i["end"], path=n) for _, n, i in weak])
         tls = v.svc.is_any or bool(v.svc.get(6)) and any(a <= 443 <= b for a, b in v.svc.dst_ports(6))
-        if tls and ctx.vendor == "fortios" and have - {"dnsfilter"}:
+        if tls and have - {"dnsfilter"}:
             sp = r.ssl_inspection
             deep = ctx.cfg.profiles.get(f"ssl:{sp}", {}).get("deep")
             if sp in (None, "", "no-inspection", "certificate-inspection") or deep is False:
                 report(ctx, "RULE_NO_TLS_INSPECTION", v, .35, .35, why("imp_threat_pass", "xpl_chain", ""),
                        params={"ssl_profile": sp or "no-inspection"}, assurance="potential")
-    if ctx.vendor != "fortios":
-        ctx.na(["RULE_NO_TLS_INSPECTION"], "na_decryption_policy")
 
 
 _TEMP = re.compile(r"(?:^|[^a-z])(?:temp|tmp|temporary|test|testing|poc|trial|todo|remove|delete[-_ ]?me|quick[-_ ]?fix)(?:[^a-z]|$)|مؤقت|تجرب|اختبار", re.I)

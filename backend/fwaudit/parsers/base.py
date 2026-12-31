@@ -130,6 +130,9 @@ _UNSUPPORTED: list[tuple[str, str, list[re.Pattern]]] = [
     ("cisco_ftd", "Cisco Firepower Threat Defense", [
         re.compile(r"^NGFW Version \d", re.M), re.compile(r"^access-list CSM_FW_ACL_ ", re.M),
         re.compile(r"Firepower Threat Defense")]),
+    ("panos", "Palo Alto Networks PAN-OS", [
+        re.compile(r"<config\s[^>]*\burldb=\"paloaltonetworks\""), re.compile(r'<entry name="localhost\.localdomain"'),
+        re.compile(r"^set (?:deviceconfig system|rulebase security rules|mgt-config users) ", re.M)]),
     ("checkpoint", "Check Point", [
         re.compile(r'"type"\s*:\s*"access-(?:rule|section)"'), re.compile(r"^:rule \(", re.M),
         re.compile(r"^\(\s*\n?\s*:\w+ \(", re.M), re.compile(r"^set (?:clienv|installer policy) ", re.M),
@@ -146,7 +149,7 @@ _UNSUPPORTED: list[tuple[str, str, list[re.Pattern]]] = [
 ]
 
 
-KNOWN: dict[str, str] = {"fortios": "Fortinet FortiGate (FortiOS)", "cisco_asa": "Cisco ASA", "panos": "Palo Alto Networks PAN-OS", **{v: p for v, p, _ in _UNSUPPORTED}}
+KNOWN: dict[str, str] = {"fortios": "Fortinet FortiGate (FortiOS)", "cisco_asa": "Cisco ASA", **{v: p for v, p, _ in _UNSUPPORTED}}
 
 
 def detect(src: SourceText) -> list[Detection]:

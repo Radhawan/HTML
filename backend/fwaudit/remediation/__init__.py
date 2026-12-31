@@ -17,8 +17,6 @@ def build(ctx: Context, f: Finding) -> Remediation:
         from . import fortios as mod
     elif ctx.vendor == "cisco_asa":
         from . import cisco_asa as mod
-    elif ctx.vendor == "panos":
-        from . import panos as mod
     else:
         return Remediation()
     fn = mod.COMMANDS.get(f.check_id)

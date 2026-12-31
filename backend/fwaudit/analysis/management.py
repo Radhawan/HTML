@@ -12,8 +12,6 @@ DEVICE = Subject(type="device", id="device", key="device")
 # Vendor end-of-support dates. Source: endoflife.date, checked 2026-12-31. Branches older than the
 # table are reported with the oldest known date as an upper bound.
 EOS: dict[str, dict[str, str]] = {
-    "panos": {"9.0": "2022-03-01", "9.1": "2024-06-30", "10.0": "2022-07-16", "10.1": "2024-12-01", "10.2": "2025-08-27", "11.0": "2024-11-17", "11.1": "2027-05-03", "11.2": "2027-05-02",
-              "12.1": "2028-08-28", "12.2": "2029-07-30"},
     "fortios": {"6.0": "2022-09-29", "6.2": "2023-09-28", "6.4": "2024-09-30", "7.0": "2025-09-30", "7.2": "2026-09-30", "7.4": "2028-11-11",
                 "7.6": "2030-01-25", "8.0": "2030-10-21"},
 }
