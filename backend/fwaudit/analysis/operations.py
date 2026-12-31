@@ -16,7 +16,8 @@ def logging(ctx: Context) -> None:
     remote = [t for t in cfg.log_targets if t.enabled]
     if not remote:
         g = s("log.enabled")
-        ctx.add("LOG_NO_REMOTE", DEVICE, impact=.65, exploit=.3, exposure=.4, refs=[g.ref] if g.ref else [], reasons=why("imp_visibility", "xpl_none", "exp_device"), exposure_kind="exp_device", confidence=88)
+        ctx.add("LOG_NO_REMOTE", DEVICE, impact=.65, exploit=.3, exposure=.4, refs=[g.ref] if g.ref else [], reasons=why("imp_visibility", "xpl_none", "exp_device"), exposure_kind="exp_device", confidence=88,
+                params={"state": "log_off" if g.known and not g.value else "log_inactive" if cfg.log_targets else "log_none"})
         ctx.na(["LOG_PLAINTEXT"], "na_no_target", status="not_applicable")
     else:
         plain = [t for t in remote if t.kind == "syslog" and t.transport in ("udp", "tcp")]
@@ -27,13 +28,15 @@ def logging(ctx: Context) -> None:
         if i.value in ("disable", False):
             explicit = [v for v in ctx.active if v.r.action == "deny" and v.src.is_any and v.dst.is_any and v.svc.is_any and v.r.src_zones == ["any"] and v.r.dst_zones == ["any"] and v.r.log == "all"]
             if not explicit:
-                device(ctx, "LOG_IMPLICIT_DENY", i, impact=.45, exploit=.15, reasons=why("imp_visibility", "xpl_none", "exp_device"))
+                asa = ctx.vendor == "cisco_asa"                    # Cisco's guide says that the implicit deny is not logged; some releases do log it
+                device(ctx, "LOG_IMPLICIT_DENY", i, impact=.45, exploit=.15, reasons=why("imp_visibility", "xpl_none", "exp_device"), params={"lists": short(s("log.implicit_deny_lists").value or []) or "-"},
+                       **({"assurance": "potential", "confidence": 70} if asa else {}))
     else:
         ctx.na(["LOG_IMPLICIT_DENY"], "na_setting", "implicit deny logging")
-    off = [(k, s(f"log.event.{k}")) for k in ("event", "system", "user", "vpn", "ha") if s(f"log.event.{k}").value == "disable"]
+    off = [(k, s(f"log.event.{k}")) for k in ("event", "system", "user", "vpn", "ha", "traffic", "deny", "admin") if s(f"log.event.{k}").value == "disable"]
     if off:
         device(ctx, "LOG_EVENTS_OFF", off[0][1], impact=.6, exploit=.25, params={"events": [k for k, _ in off]}, reasons=why("imp_visibility", "xpl_none", "exp_device"))
-    elif not s("log.event.event").known:
+    elif not s("log.event.event").known and not s("log.event.admin").known:
         ctx.na(["LOG_EVENTS_OFF"], "na_vendor", status="not_applicable")
     d, on = s("log.disk_days"), s("log.disk")
     if remote:

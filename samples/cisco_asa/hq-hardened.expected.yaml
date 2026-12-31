@@ -1,0 +1,2 @@
+# Hardened configuration. The one entry is a potential risk that the file alone cannot settle.
+SEG_DMZ_DATA: ["DMZ_IN:1"]

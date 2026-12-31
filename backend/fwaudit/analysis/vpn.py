@@ -33,13 +33,13 @@ def ipsec(ctx: Context) -> None:
                 strong = any(p.encryption not in WEAK_ENC and p.hash not in WEAK_HASH for p in t.proposals)
                 add("VPN_WEAK_CRYPTO", weak[0][1] * (.85 if strong else 1), .45 if weak[0][1] >= .7 else .25, params={"algorithms": short(w[0].upper() for w in weak), "strong_also": strong,
                     "proposals": short("-".join(x for x in (p.encryption, p.hash) if x) for p in t.proposals)})
-        else:
+        elif not t.extra.get("negotiation_only"):
             unk_prop.append(t.name)
         if t.dh_known:
             weak = [g for g in t.dh_groups if g in WEAK_DH]
             if weak and not (t.phase == 2 and t.pfs.known and not t.pfs.value):
                 add("VPN_WEAK_DH", max(WEAK_DH[g] for g in weak), .35, params={"groups": short(str(g) for g in weak), "all_groups": short(str(g) for g in t.dh_groups)})
-        else:
+        elif not t.extra.get("negotiation_only"):
             unk_dh.append(t.name)
         if t.phase == 1:
             if t.ike_version.value == 1:
@@ -62,8 +62,16 @@ def ipsec(ctx: Context) -> None:
         ctx.na(["VPN_WEAK_CRYPTO"], "na_vpn_proposal", short(unk_prop))
 
 
-@module("vpn", "VPN_SSL_TLS", "VPN_SSL_CERT", "VPN_SSL_SPLIT", "VPN_SSL_SOURCE", "VPN_SSL_NO_MFA")
+@module("vpn", "VPN_SSL_TLS", "VPN_SSL_CERT", "VPN_SSL_SPLIT", "VPN_SSL_SOURCE", "VPN_SSL_NO_MFA", "VPN_BYPASS_ACL")
 def remote(ctx: Context) -> None:
+    by = ctx.cfg.setting("vpn.bypass_acl")
+    free = ctx.cfg.setting("vpn.unfiltered_policies").value or []
+    if not by.known:
+        ctx.na(["VPN_BYPASS_ACL"], "na_vendor", status="not_applicable")
+    elif by.value and free:
+        first = next((t for t in ctx.cfg.tunnels if t.phase == 2), None) or next(iter(ctx.cfg.remote_access), None)
+        ctx.add("VPN_BYPASS_ACL", Subject(type="device", id="device", key="device"), impact=.55, exploit=.35, exposure=.55, refs=[by.ref or (first.ref if first else None)], params={"policies": short(free, 20), "origin": by.origin.value},
+                reasons=why("imp_lateral", "xpl_creds", "exp_vpn"), exposure_kind="exp_vpn", confidence=90)
     checks = ["VPN_SSL_TLS", "VPN_SSL_CERT", "VPN_SSL_SPLIT", "VPN_SSL_SOURCE", "VPN_SSL_NO_MFA"]
     if not ctx.cfg.remote_access:
         ctx.na(checks, "na_no_ra_vpn", status="not_applicable")
@@ -88,7 +96,9 @@ def remote(ctx: Context) -> None:
         if sp:
             add("VPN_SSL_SPLIT", .35, .25, exposure=.5, params={"portals": short(x["name"] for x in sp)}, refs=[SourceRef(start=x["line"], end=x["end"], path=x["name"]) for x in sp[:5] if x.get("line")],
                 reasons=why("imp_egress", "xpl_chain", "exp_vpn"), assurance="potential", confidence=85)
-        if not v.sources or v.sources in (["all"], ["any"]):
+        if ctx.vendor == "cisco_asa":                                # only a control plane access list could restrict it
+            ctx.na(["VPN_SSL_SOURCE"], "na_asa_control_plane" if v.extra.get("control_plane") else "na_vendor", status="not_assessable" if v.extra.get("control_plane") else "not_applicable")
+        elif not v.sources or v.sources in (["all"], ["any"]):
             add("VPN_SSL_SOURCE", .15, .15, exposure=.25, reasons=why("imp_attack_surface", "xpl_creds", "exp_internet"), assurance="potential")
         nm = v.extra.get("local_users_no_mfa")
         if nm and not v.extra.get("reqclientcert"):

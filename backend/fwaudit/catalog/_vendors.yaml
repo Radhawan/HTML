@@ -1,0 +1,81 @@
+# Wording for one vendor. A category name replaces the category default, a check id replaces single
+# parts of that check. Keys as in the check files.
+cisco_asa:
+  rules:
+    en: {e: "The entry names the required source, destination and service, and denied traffic is logged."}
+    ar: {e: "تسمي القاعدة المصدر والوجهة والخدمة المطلوبة، ويُسجل المرور المرفوض."}
+  MGMT_EXPOSED:
+    en:
+      w: "Interface {interface} accepts {protocols}. It is classified as external because of this evidence: {evidence_code:t} ({evidence}). Permitted sources are {sources}."
+      s: ["Make sure that administration from the inside or by VPN works.", "Remove the ssh and http permits for {interface}.", "Permit only the management network on the inside interface.", "Review the login log for unknown addresses."]
+      e: No ssh, http or telnet permit exists for an external interface. Internal permits name only the management network.
+    ar:
+      w: "تقبل الواجهة {interface} البروتوكولات {protocols}، وصُنفت خارجية بناءً على: {evidence_code:t} ({evidence}). المصادر المسموحة هي {sources}."
+      s: ["تأكد أن الإدارة من الداخل أو عبر VPN تعمل.", "أزل أوامر السماح ssh وhttp للواجهة {interface}.", "اسمح لشبكة الإدارة فقط على الواجهة الداخلية.", "راجع سجل الدخول بحثاً عن عناوين غير معروفة."]
+      e: لا يوجد أمر سماح ssh أو http أو telnet لواجهة خارجية، وتذكر أوامر السماح الداخلية شبكة الإدارة فقط.
+  MGMT_PING_WAN:
+    en:
+      w: "External interface {interface} answers ping. The appliance does this by default unless an icmp list exists for the interface."
+      f: Restrict ICMP to the interface with an icmp list if no external monitoring needs ping. Keep the unreachable type, because path MTU discovery needs it.
+    ar:
+      w: "تستجيب الواجهة الخارجية {interface} لـ ping. وهذا هو السلوك الافتراضي للجهاز ما لم توجد قائمة icmp للواجهة."
+      f: قيّد ICMP على الواجهة بقائمة icmp إذا لم تحتج مراقبة خارجية إلى ping، وأبقِ النوع unreachable لأن اكتشاف MTU على المسار يحتاجه.
+  MGMT_NO_MFA:
+    en:
+      s: ["Select an identity server that supports a second factor, such as RADIUS or TACACS+.", "Define it as server group and test it.", "Use it for ssh, http and enable, with the local accounts only as fallback.", "Keep one tested emergency account."]
+    ar:
+      s: ["اختر خادم هوية يدعم العامل الثاني مثل RADIUS أو TACACS+.", "عرّفه كمجموعة خوادم واختبره.", "استخدمه لـ ssh وhttp وenable مع الحسابات المحلية كبديل فقط.", "احتفظ بحساب طوارئ مجرب واحد."]
+  LOG_IMPLICIT_DENY:
+    en:
+      w: "These access lists have no logged deny entry at the end: {lists}. Traffic that no entry permits is dropped by the implicit deny. The vendor guide states that the implicit deny writes no log message, although some releases do write one."
+      f: Add an explicit deny entry with logging at the end of each access list.
+      s: ["Check the capacity of the log server.", "Add the entry to each list.", "Check that message 106100 arrives at the log server for a blocked test connection."]
+    ar:
+      w: "لا تنتهي قوائم الوصول التالية بقاعدة منع مع التسجيل: {lists}. يُسقط المنع الضمني كل مرور لا تسمح به أي قاعدة. ويذكر دليل المورّد أن المنع الضمني لا يكتب رسالة سجل، مع أن بعض الإصدارات تكتبها."
+      f: أضف قاعدة منع صريحة مع التسجيل في نهاية كل قائمة وصول.
+      s: ["تحقق من سعة خادم السجلات.", "أضف القاعدة إلى كل قائمة.", "تأكد من وصول الرسالة 106100 إلى خادم السجلات عند اتصال تجريبي محجوب."]
+  LOG_EVENTS_OFF:
+    en:
+      w: "Log messages of these categories are switched off: {events:t}."
+      y: These messages show connections, denied traffic, administrator logins and configuration changes.
+      f: Enable the messages again. Filter unwanted messages on the log platform instead.
+      s: ["Enable the messages.", "Check that they reach the central log platform."]
+    ar:
+      w: "رسائل السجل لهذه الفئات متوقفة: {events:t}."
+      y: تُظهر هذه الرسائل الاتصالات والمرور المرفوض ودخول المسؤولين وتغييرات الإعدادات.
+      f: أعد تفعيل الرسائل، ورشّح غير المرغوب منها على منصة السجلات.
+      s: ["فعّل الرسائل.", "تأكد من وصولها إلى منصة السجلات المركزية."]
+  SYS_ANTISPOOF:
+    en:
+      w: "Interface {interface} accepts packets without checking that the source address belongs to that side ({origin:t}). Unicast reverse path forwarding is not enabled for it."
+    ar:
+      w: "تقبل الواجهة {interface} الحزم دون التحقق أن عنوان المصدر ينتمي إلى تلك الجهة ({origin:t})، فالتحقق من المسار العكسي غير مفعّل لها."
+  RULE_DENY_NO_LOG:
+    en:
+      w: "These deny entries carry the option log disable: {rules}. The appliance would otherwise log denied packets by default."
+      f: Remove log disable from the entries, or use log to count the hits.
+    ar:
+      w: "تحمل قواعد المنع التالية الخيار log disable: ‏{rules}. ولولا ذلك لسجل الجهاز الحزم المرفوضة افتراضياً."
+      f: أزل log disable من القواعد، أو استخدم log لعدّ المطابقات.
+  NAT_NO_PORT_RESTRICTION:
+    en:
+      f: Limit the translation to the published service, or publish through a port translation of the interface address.
+    ar:
+      f: اقصر الترجمة على الخدمة المنشورة، أو انشر عبر ترجمة منفذ على عنوان الواجهة.
+  VPN_SSL_CERT:
+    en:
+      t: Remote access VPN {name} uses a self-signed certificate
+      w: "No certificate of a trusted authority is assigned to {name} on {interfaces}. The appliance presents a certificate that it signed itself."
+    ar:
+      t: الوصول عن بعد {name} يستخدم شهادة موقعة ذاتياً
+      w: "لا توجد شهادة من جهة موثوقة معيّنة لـ {name} على {interfaces}. يقدم الجهاز شهادة وقّعها بنفسه."
+  VPN_IKEV1:
+    en:
+      w: "IKE version 1 is enabled on {interface}. Every peer and client can use it there."
+    ar:
+      w: "الإصدار الأول من IKE مفعّل على {interface}، ويمكن لكل طرف وعميل استخدامه هناك."
+  VPN_SSL_SPLIT:
+    en:
+      s: ["Decide by policy whether clients may reach the Internet directly.", "Set the split tunnel policy to tunnelall.", "Provide Internet access for clients through the firewall."]
+    ar:
+      s: ["حدد في السياسة هل يجوز للعملاء الوصول المباشر إلى الإنترنت.", "اضبط سياسة تقسيم النفق على tunnelall.", "وفّر الوصول إلى الإنترنت للعملاء عبر الجدار الناري."]

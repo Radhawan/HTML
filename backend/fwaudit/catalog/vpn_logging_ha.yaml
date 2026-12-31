@@ -245,7 +245,7 @@ LOG_NO_REMOTE:
   map: ["800-53:AU-4(1)", "800-53:AU-9(2)", "800-53:AU-6", "CSF:PR.PS-04", "CSF:DE.CM-01", "CIS:8.9", "800-41:5.2.3", "ATT:T1685", "ATT:M1029"]
   en:
     t: Logs are not sent to a central system
-    w: "The configuration has no active syslog server, log analyser or cloud log target."
+    w: "The configuration has no active syslog server, log analyser or cloud log target{state:t}."
     y: Local logs are small and are lost with the device. An intruder with administrator rights can delete them.
     a: After taking over the device, the attacker clears the local log.
     b: No reliable evidence after an incident and no central alerting.
@@ -255,7 +255,7 @@ LOG_NO_REMOTE:
     o: Low.
   ar:
     t: السجلات لا تُرسل إلى نظام مركزي
-    w: "لا تحتوي الإعدادات على خادم syslog أو محلل سجلات أو وجهة سجلات سحابية فعالة."
+    w: "لا تحتوي الإعدادات على خادم syslog أو محلل سجلات أو وجهة سجلات سحابية فعالة{state:t}."
     y: السجلات المحلية صغيرة وتضيع مع الجهاز، ويستطيع متسلل بصلاحيات مسؤول حذفها.
     a: بعد الاستيلاء على الجهاز يمسح المهاجم السجل المحلي.
     b: لا أدلة موثوقة بعد الحادث ولا تنبيهات مركزية.

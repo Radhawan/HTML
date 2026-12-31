@@ -108,7 +108,7 @@ class ZoneModel:
     def kinds(self, scope: str, names: list[str]) -> set[str]:
         """Classes reached by a rule side. 'any' expands to every zone class seen on the device."""
         if ANY in names:
-            all_names = [i.name for i in self.cfg.interfaces if i.scope == scope and i.enabled] + \
+            all_names = [i.name for i in self.cfg.interfaces if i.scope == scope and i.enabled and not i.extra.get("no_transit")] + \
                         [z.name for z in self.cfg.zones if z.scope == scope]
             return {self.classify(scope, n).kind for n in all_names} or {"unknown"}
         return {self.classify(scope, n).kind for n in names} or {"unknown"}

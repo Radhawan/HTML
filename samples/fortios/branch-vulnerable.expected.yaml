@@ -19,7 +19,7 @@ RULE_OUTBOUND_ANY: ["7"]
 RULE_LOG_PARTIAL: ["rules"]         # 5, 7, 10 keep the default
 REL_INSPECTION_BYPASS: ["8"]        # rule 7 above it has no profiles
 RULE_PARTIAL_INSPECTION: ["8"]      # no web filter
-SEG_DMZ_INTERNAL: ["9"]
+SEG_DMZ_DATA: ["9"]           # one web server to one database: potential risk
 SEG_GUEST_INTERNAL: ["10"]
 RULE_TEMPORARY: ["10"]              # "temp" in the name
 SEG_VPN_BROAD: ["11"]

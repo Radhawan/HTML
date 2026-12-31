@@ -1,0 +1,185 @@
+SEG_IMPLICIT_ALLOW:
+  map: ["800-53:SC-7(5)", "800-53:AC-4", "CSF:PR.IR-01", "CIS:13.4", "800-41:4.1", "ATT:T1570", "ATT:M1030"]
+  en:
+    t: Interface {interface} has no access list and permits traffic by default
+    w: "{missing_acl?The access list bound to interface {interface} does not exist in the file.|No inbound access list is bound to interface {interface}.} The appliance then permits all traffic from it to interfaces with a lower security level. Interface {interface} has level {level}. Reachable without any rule are {targets}."
+    y: Nobody decided or documented which connections are needed. The behaviour follows only from the security level numbers.
+    a: Malware on a device behind {interface} connects to any address and any port on {targets}. No rule blocks it.
+    b: Unrestricted movement of an intruder, and data can leave the network over any port.
+    f: Bind an inbound access list to {interface} that permits only the required connections.
+    s: ["Collect the connections used today from the connection log.", "Write an access list that permits them by source, destination and service.", "End the list with a logged deny entry.", "Bind the list to {interface} during a maintenance window."]
+    e: Every interface has an inbound access list. No traffic depends on the default permit between security levels.
+    v: ["Check that the access list is bound with show running-config access-group.", "Use packet-tracer with one permitted and one blocked connection.", "Run a new audit and check that this finding is resolved."]
+    o: High if the list is incomplete. As soon as the list is bound, everything that it does not name is blocked.
+    r: Remove the binding of the new access list. The default behaviour returns at once.
+  ar:
+    t: لا توجد قائمة وصول على الواجهة {interface} والمرور مسموح افتراضياً
+    w: "{missing_acl?قائمة الوصول المرتبطة بالواجهة {interface} غير موجودة في الملف.|لا توجد قائمة وصول واردة مرتبطة بالواجهة {interface}.} في هذه الحالة يسمح الجهاز بكل المرور منها إلى الواجهات ذات مستوى الأمان الأدنى. مستوى الواجهة {interface} هو {level}، والواجهات المتاحة دون أي قاعدة هي {targets}."
+    y: لم يقرر أحد ولم يوثق الاتصالات المطلوبة، ويعتمد السلوك على أرقام مستويات الأمان فقط.
+    a: يتصل برنامج خبيث على جهاز خلف {interface} بأي عنوان وأي منفذ على {targets} دون أن تمنعه أي قاعدة.
+    b: تنقل غير مقيد للمتسلل، ويمكن أن تخرج البيانات من الشبكة عبر أي منفذ.
+    f: اربط بالواجهة {interface} قائمة وصول واردة تسمح بالاتصالات المطلوبة فقط.
+    s: ["اجمع الاتصالات المستخدمة حالياً من سجل الاتصالات.", "اكتب قائمة وصول تسمح بها حسب المصدر والوجهة والخدمة.", "أنهِ القائمة بقاعدة منع مع التسجيل.", "اربط القائمة بالواجهة {interface} خلال نافذة صيانة."]
+    e: لكل واجهة قائمة وصول واردة، ولا يعتمد أي مرور على السماح الافتراضي بين مستويات الأمان.
+    v: ["تأكد من ربط القائمة بالأمر show running-config access-group.", "استخدم packet-tracer لاتصال مسموح وآخر محجوب.", "شغّل تدقيقاً جديداً وتأكد أن هذه النتيجة حُلت."]
+    o: مرتفع إذا كانت القائمة ناقصة، فبمجرد ربطها يُحجب كل ما لا تذكره.
+    r: أزل ربط قائمة الوصول الجديدة، فيعود السلوك الافتراضي فوراً.
+NAT_WRONG_ADDRESS:
+  map: ["800-53:CM-6", "800-53:SC-7", "CSF:PR.PS-01", "800-41:4.1"]
+  en:
+    t: Rule {rule} names an address that this firewall never compares
+    w: "Rule {rule} uses {used} as destination. NAT rule {nat} translates between {used} and {needed}, and security rules on this platform are compared with {needed}. The rule therefore does not match the published traffic. {deny?It is a deny rule, so the traffic it should block is not blocked by it.|It is a permit rule, so it opens nothing.}"
+    y: "{deny?Administrators believe that a block is active, but the traffic is judged by the following rules.|The rule gives a wrong picture of what is published. Such rules are often followed by a wider rule that was added to make the service work.}"
+    a: "{deny?An outside host that should be blocked reaches the server because the block compares the wrong address.|There is no direct attack through this rule alone.}"
+    b: "{deny?A block that exists on paper does not protect the system.|Wrong documentation of the exposure and longer troubleshooting.}"
+    f: Use {needed} as destination of the rule, or delete the rule if it is not needed.
+    s: ["Confirm which system the rule was written for.", "Replace the destination with {needed}.", "Check whether a wider rule was added as a workaround and remove it."]
+    e: Security rules name the address that the platform compares, and every rule matches the traffic it was written for.
+  ar:
+    t: القاعدة {rule} تذكر عنواناً لا يقارنه هذا الجدار أبداً
+    w: "تستخدم القاعدة {rule} الوجهة {used}. تترجم قاعدة NAT ‏{nat} بين {used} و{needed}، وتُقارن قواعد الأمان على هذه المنصة مع {needed}. لذلك لا تطابق القاعدة المرور المنشور. {deny?وهي قاعدة منع، فلا تمنع المرور الذي كُتبت لمنعه.|وهي قاعدة سماح، فلا تفتح شيئاً.}"
+    y: "{deny?يظن المسؤولون أن المنع فعال، بينما تحكم القواعد التالية على المرور.|تعطي القاعدة صورة خاطئة عما هو منشور، وغالباً ما تتبعها قاعدة أوسع أُضيفت لتشغيل الخدمة.}"
+    a: "{deny?يصل جهاز خارجي يفترض حجبه إلى الخادم لأن المنع يقارن العنوان الخطأ.|لا يوجد هجوم مباشر عبر هذه القاعدة وحدها.}"
+    b: "{deny?منع موجود على الورق لا يحمي النظام.|توثيق خاطئ للانكشاف ووقت أطول لحل المشكلات.}"
+    f: استخدم {needed} وجهةً للقاعدة، أو احذفها إذا لم تكن مطلوبة.
+    s: ["تأكد من النظام الذي كُتبت القاعدة لأجله.", "استبدل الوجهة بـ {needed}.", "تحقق إن أُضيفت قاعدة أوسع كحل بديل وأزلها."]
+    e: تذكر قواعد الأمان العنوان الذي تقارنه المنصة، وتطابق كل قاعدة المرور الذي كُتبت لأجله.
+VPN_BYPASS_ACL:
+  map: ["800-53:AC-17", "800-53:AC-4", "CSF:PR.AA-05", "CIS:12.7", "ATT:T1133", "ATT:M1035"]
+  max: medium
+  en:
+    t: Traffic from VPN tunnels bypasses the interface access lists
+    w: "The appliance accepts decrypted VPN traffic without checking the interface access lists ({origin:t}). These group policies have no VPN filter: {policies}."
+    y: The access lists look complete but do not limit VPN users or remote sites. Only the encryption domain or the routing decides what they can reach.
+    a: An attacker with a stolen VPN account or control of a partner site reaches every internal system behind the tunnel.
+    b: One compromised account or partner can affect the whole internal network.
+    f: Assign a VPN filter with only the required connections to every group policy, or turn the bypass off and add rules for VPN traffic to the interface access list.
+    s: ["List what each group of VPN users and each remote site needs.", "Write one filter access list per group. The source is the remote side.", "Assign it to the group policy and test with one user.", "Extend it to the other groups."]
+    e: Every group policy has a VPN filter, or VPN traffic is checked by the interface access lists.
+    v: ["Connect with a test account.", "Test one permitted and one blocked destination.", "Check the assigned filter with show vpn-sessiondb detail anyconnect.", "Run a new audit and check that this finding is resolved."]
+    o: Medium. Missing entries block VPN users.
+  ar:
+    t: مرور أنفاق VPN يتجاوز قوائم الوصول على الواجهات
+    w: "يقبل الجهاز مرور VPN بعد فك تشفيره دون فحص قوائم الوصول على الواجهات ({origin:t}). وسياسات المجموعات التالية بلا مرشح VPN: ‏{policies}."
+    y: تبدو قوائم الوصول كاملة لكنها لا تقيّد مستخدمي VPN أو المواقع البعيدة، ولا يحدد ما يصلون إليه سوى نطاق التشفير أو التوجيه.
+    a: يصل مهاجم يملك حساب VPN مسروقاً أو يسيطر على موقع شريك إلى كل نظام داخلي خلف النفق.
+    b: حساب واحد مخترق أو شريك واحد قد يؤثر في الشبكة الداخلية كلها.
+    f: عيّن لكل سياسة مجموعة مرشح VPN يضم الاتصالات المطلوبة فقط، أو أوقف التجاوز وأضف قواعد لمرور VPN إلى قائمة الوصول على الواجهة.
+    s: ["حدد ما تحتاجه كل مجموعة من مستخدمي VPN وكل موقع بعيد.", "اكتب قائمة ترشيح لكل مجموعة، ويكون المصدر هو الطرف البعيد.", "عيّنها في سياسة المجموعة واختبرها بمستخدم واحد.", "عمّمها على بقية المجموعات."]
+    e: لكل سياسة مجموعة مرشح VPN، أو تفحص قوائم الوصول على الواجهات مرور VPN.
+    v: ["اتصل بحساب اختبار.", "اختبر وجهة مسموحة وأخرى محجوبة.", "تحقق من المرشح المعيّن بالأمر show vpn-sessiondb detail anyconnect.", "شغّل تدقيقاً جديداً وتأكد أن هذه النتيجة حُلت."]
+    o: متوسط. نقص أي إدخال يحجب مستخدمي VPN.
+MGMT_SHARED_LOGIN:
+  map: ["800-53:IA-5", "800-53:AC-2", "CSF:PR.AA-01", "CIS:5.2", "ATT:T1078", "ATT:M1027"]
+  en:
+    t: Administration without personal accounts is possible
+    w: "User authentication is not configured for {methods:t} ({origin:t}). These methods accept a password shared by all administrators instead of a user name and personal password."
+    y: A shared password cannot be traced to a person, is seldom changed and stays known to people who left.
+    a: A former employee who knows the shared password signs in, and the log shows no name.
+    b: Changes cannot be assigned to a person, and access cannot be withdrawn from one person.
+    f: Require a personal account for every method of administration.
+    s: ["Create a personal account for every administrator, or connect a central identity server.", "Keep a second session open.", "Enable user authentication for each method.", "Test the login before closing the second session.", "Change the shared passwords."]
+    e: Every method of administration asks for a personal user name and password.
+    v: ["Sign in with a personal account by each method.", "Check that the login log shows the user name.", "Run a new audit and check that this finding is resolved."]
+    o: Medium. Administrators without an account lose access. Test before saving the configuration.
+    r: Remove the authentication commands in the session that is still open, or restart the device if the change was not saved.
+  ar:
+    t: يمكن إدارة الجهاز دون حسابات شخصية
+    w: "لم تُضبط مصادقة المستخدم للطرق التالية ({origin:t}): {methods:t}. تقبل هذه الطرق كلمة مرور مشتركة بين جميع المسؤولين بدلاً من اسم مستخدم وكلمة مرور شخصية."
+    y: لا يمكن نسبة كلمة المرور المشتركة إلى شخص، ونادراً ما تُغيّر، وتبقى معروفة لمن ترك العمل.
+    a: يسجل موظف سابق يعرف كلمة المرور المشتركة الدخول، ولا يظهر أي اسم في السجل.
+    b: لا يمكن نسبة التغييرات إلى شخص، ولا سحب الوصول من شخص واحد.
+    f: اشترط حساباً شخصياً لكل طريقة إدارة.
+    s: ["أنشئ حساباً شخصياً لكل مسؤول أو اربط خادم هوية مركزياً.", "أبقِ جلسة ثانية مفتوحة.", "فعّل مصادقة المستخدم لكل طريقة.", "اختبر الدخول قبل إغلاق الجلسة الثانية.", "غيّر كلمات المرور المشتركة."]
+    e: تطلب كل طريقة إدارة اسم مستخدم وكلمة مرور شخصيين.
+    v: ["سجّل الدخول بحساب شخصي عبر كل طريقة.", "تأكد أن سجل الدخول يُظهر اسم المستخدم.", "شغّل تدقيقاً جديداً وتأكد أن هذه النتيجة حُلت."]
+    o: متوسط. يفقد المسؤول الذي لا يملك حساباً الوصول، فاختبر قبل حفظ الإعدادات.
+    r: أزل أوامر المصادقة من الجلسة المفتوحة، أو أعد تشغيل الجهاز إذا لم يُحفظ التغيير.
+MGMT_NO_PASSWORD:
+  map: ["800-53:IA-5(1)", "800-53:IA-5", "CSF:PR.AA-01", "CIS:5.2", "ATT:T1078", "ATT:M1027"]
+  en:
+    t: "Administrator accounts that accept any password: {count}"
+    w: "These accounts are configured without a password: {admins}. The device accepts any text as password for them."
+    y: Knowing the account name is enough to sign in.
+    a: An attacker who can reach the administration service guesses the account name and has full access.
+    b: Takeover of the firewall without any technical attack.
+    f: Set a strong password on the accounts or delete them.
+    s: ["Find out who uses the accounts.", "Delete accounts that are not needed.", "Set a strong personal password on the others.", "Review the login log for unknown sessions."]
+    e: Every local account has a strong password.
+    o: Low. Scripts that use the account need the new password.
+  ar:
+    t: "حسابات مسؤولين تقبل أي كلمة مرور: {count}"
+    w: "هذه الحسابات مضبوطة دون كلمة مرور: {admins}. ويقبل الجهاز أي نص ككلمة مرور لها."
+    y: معرفة اسم الحساب تكفي لتسجيل الدخول.
+    a: يخمن مهاجم يستطيع الوصول إلى خدمة الإدارة اسم الحساب فيحصل على وصول كامل.
+    b: الاستيلاء على الجدار الناري دون أي هجوم تقني.
+    f: ضع كلمة مرور قوية لهذه الحسابات أو احذفها.
+    s: ["حدد من يستخدم هذه الحسابات.", "احذف الحسابات غير المطلوبة.", "ضع كلمة مرور شخصية قوية للبقية.", "راجع سجل الدخول بحثاً عن جلسات غير معروفة."]
+    e: لكل حساب محلي كلمة مرور قوية.
+    o: منخفض. تحتاج البرامج النصية التي تستخدم الحساب إلى كلمة المرور الجديدة.
+SYS_THREAT_DETECTION:
+  max: low
+  map: ["800-53:SI-4", "CSF:DE.CM-01", "CIS:13.3", "ATT:T1595", "ATT:M1031"]
+  en:
+    t: Basic threat detection is switched off
+    w: "Basic threat detection is enabled at the factory, but this configuration disables it."
+    y: The function reports unusual rates of dropped packets, scans and incomplete connections. Without it, these patterns appear only as single log messages.
+    a: A long scan of the address range is not reported as a pattern.
+    b: Later detection of attacks.
+    f: Enable basic threat detection again.
+    s: ["Check why it was switched off.", "Enable it.", "Send the messages to the central log platform and create an alert."]
+    o: Low. According to the vendor, performance is affected only while packets are dropped or threats are detected.
+  ar:
+    t: كشف التهديدات الأساسي متوقف
+    w: "كشف التهديدات الأساسي مفعّل من المصنع، لكن هذه الإعدادات توقفه."
+    y: تبلّغ هذه الوظيفة عن المعدلات غير المعتادة للحزم المحجوبة وعمليات الفحص والاتصالات غير المكتملة، ودونها تظهر هذه الأنماط كرسائل منفردة فقط.
+    a: لا يُبلَّغ عن فحص طويل لنطاق العناوين كنمط.
+    b: تأخر اكتشاف الهجمات.
+    f: أعد تفعيل كشف التهديدات الأساسي.
+    s: ["تحقق من سبب إيقافه.", "فعّله.", "أرسل رسائله إلى منصة السجلات المركزية وأنشئ تنبيهاً."]
+    o: منخفض. يذكر المورّد أن الأداء لا يتأثر إلا أثناء حجب الحزم أو اكتشاف تهديدات.
+MGMT_FACTORY_PASSWORD:
+  map: ["800-53:IA-5", "CSF:PR.AA-01", "CIS:4.7", "CIS:5.2", "ATT:T1078.001", "ATT:M1027"]
+  en:
+    t: A factory password is still in use
+    w: "The stored password hash for {methods:t} is the hash of the factory value. The value is published in the vendor documentation."
+    y: Everybody knows this password. It is the first one that is tried.
+    a: An attacker who reaches the administration service or the console signs in with the published password.
+    b: Takeover of the firewall without any technical attack.
+    f: Replace the factory password at once and require personal accounts.
+    s: ["Set a new strong password.", "Enable user authentication for every method of administration.", "Review the login log for unknown sessions."]
+    e: No stored hash belongs to a factory password.
+    o: Low. Administrators need the new password.
+  ar:
+    t: ما زالت كلمة مرور المصنع مستخدمة
+    w: "قيمة التجزئة المحفوظة لـ {methods:t} هي تجزئة كلمة مرور المصنع، وهذه الكلمة منشورة في وثائق المورّد."
+    y: الجميع يعرف كلمة المرور هذه، وهي أول ما يُجرَّب.
+    a: يسجل مهاجم يصل إلى خدمة الإدارة أو وحدة التحكم الدخول بكلمة المرور المنشورة.
+    b: الاستيلاء على الجدار الناري دون أي هجوم تقني.
+    f: استبدل كلمة مرور المصنع فوراً واشترط حسابات شخصية.
+    s: ["ضع كلمة مرور قوية جديدة.", "فعّل مصادقة المستخدم لكل طريقة إدارة.", "راجع سجل الدخول بحثاً عن جلسات غير معروفة."]
+    e: لا تعود أي تجزئة محفوظة إلى كلمة مرور مصنع.
+    o: منخفض. يحتاج المسؤولون إلى كلمة المرور الجديدة.
+SEG_DMZ_DATA:
+  max: medium
+  map: ["800-53:SC-7(22)", "800-53:AC-4", "CSF:PR.IR-01", "CIS:12.2", "CIS:13.4", "800-41:3.1", "ATT:T1190", "ATT:M1030"]
+  en:
+    t: Rule {rule} connects DMZ servers directly with an internal data service
+    w: "Rule {rule} ({rule_name}) permits {service} from {src} in {src_zone} to {dst} in {dst_zone}. The service is {risky}. Hosts and port are limited, so the rule itself follows least privilege."
+    y: The rule is a normal design for a web application. It still gives an attacker who controls the DMZ server a direct path to the data. The configuration does not show whether the database stands in its own segment and what the account may do.
+    a: An attacker exploits the public application, reads the database credentials on the server and queries the database through this rule.
+    b: Data of the application, and other data on the same database server, can be read or changed.
+    f: Confirm that the database server is in its own server segment and that the application account has only the rights it needs.
+    s: ["Check that no user devices share the segment of {dst}.", "Limit the database account to the tables and actions of the application.", "Send the logs of rule {rule} and of the database to central monitoring.", "Where possible, put an application tier between the DMZ and the database."]
+    e: Rule {rule} stays limited to named hosts and one port, and the destination is a dedicated server segment.
+    o: None for the review. Moving a database to another segment needs a maintenance window.
+  ar:
+    t: القاعدة {rule} تصل خوادم المنطقة المعزولة مباشرة بخدمة بيانات داخلية
+    w: "القاعدة {rule} ({rule_name}) تسمح بـ {service} من {src} في {src_zone} إلى {dst} في {dst_zone}. الخدمة هي {risky}. الخوادم والمنفذ محددة، فالقاعدة نفسها تتبع مبدأ أقل الصلاحيات."
+    y: هذا تصميم معتاد لتطبيقات الويب، لكنه يمنح من يسيطر على خادم المنطقة المعزولة مساراً مباشراً إلى البيانات. ولا يبيّن الإعداد هل قاعدة البيانات في مقطع مستقل ولا ما يُسمح به لحسابها.
+    a: يستغل مهاجم التطبيق العام، ويقرأ بيانات دخول قاعدة البيانات من الخادم، ثم يستعلم من قاعدة البيانات عبر هذه القاعدة.
+    b: يمكن قراءة بيانات التطبيق وبيانات أخرى على خادم قاعدة البيانات نفسه أو تغييرها.
+    f: تأكد من أن خادم قاعدة البيانات في مقطع خوادم مستقل وأن حساب التطبيق يملك الصلاحيات اللازمة فقط.
+    s: ["تحقق من عدم وجود أجهزة مستخدمين في مقطع {dst}.", "اقصر حساب قاعدة البيانات على جداول التطبيق وعملياته.", "أرسل سجلات القاعدة {rule} وسجلات قاعدة البيانات إلى المراقبة المركزية.", "ضع عند الإمكان طبقة تطبيق بين المنطقة المعزولة وقاعدة البيانات."]
+    e: تبقى القاعدة {rule} مقصورة على خوادم محددة ومنفذ واحد، والوجهة مقطع خوادم مخصص.
+    o: لا أثر للمراجعة. نقل قاعدة بيانات إلى مقطع آخر يحتاج نافذة صيانة.

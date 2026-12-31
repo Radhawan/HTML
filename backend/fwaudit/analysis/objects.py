@@ -178,7 +178,8 @@ def objects(ctx: Context) -> None:
 
 
 def _ids(ctx: Context, keys: list[str]) -> list[str]:
-    return [k.rsplit("/", 1)[-1] for k in keys]
+    ids = ctx.rule_ids
+    return [ids.get(k) or k.rsplit("/", 1)[-1] for k in keys]
 
 
 def _fortios_factory_service(o) -> bool:

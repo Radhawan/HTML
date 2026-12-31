@@ -1,0 +1,311 @@
+{
+ "source": "Cisco ASA Series Command Reference",
+ "base": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/",
+ "checked": "2026-12-31",
+ "lines": [
+  {
+   "re": "(?:no )?access-list \\S+ (?:line \\d+ )?extended (?:permit|deny) .+",
+   "ref": "A-H/asa-command-ref-A-H/aa-ac-commands.html"
+  },
+  {
+   "re": "(?:no )?access-group \\S+ in interface \\S+",
+   "ref": "A-H/asa-command-ref-A-H/aa-ac-commands.html"
+  },
+  {
+   "re": "(?:no )?aaa authentication (?:serial|enable|telnet|ssh|http) console (?:LOCAL|\\S+ LOCAL)",
+   "ref": "A-H/asa-command-ref-A-H/aa-ac-commands.html"
+  },
+  {
+   "re": "(?:no )?aaa local authentication attempts max-fail \\d+",
+   "ref": "A-H/asa-command-ref-A-H/aa-ac-commands.html"
+  },
+  {
+   "re": "aaa-server \\S+ protocol radius",
+   "ref": "A-H/asa-command-ref-A-H/aa-ac-commands.html"
+  },
+  {
+   "re": "aaa-server \\S+ \\(\\S+\\) host \\S+",
+   "ref": "A-H/asa-command-ref-A-H/aa-ac-commands.html"
+  },
+  {
+   "re": " key \\S+",
+   "ref": "I-R/asa-command-ref-I-R/m_j-k.html"
+  },
+  {
+   "re": " absolute end \\S+ \\S+ \\S+ \\S+",
+   "ref": "A-H/asa-command-ref-A-H/aa-ac-commands.html"
+  },
+  {
+   "re": "time-range \\S+",
+   "ref": "T-Z/asa-command-ref-T-Z/m_ta-tk.html"
+  },
+  {
+   "re": "(?:no )?banner login .+",
+   "ref": "A-H/asa-command-ref-A-H/b-commands.html"
+  },
+  {
+   "re": "(?:no )?crypto ikev1 am-disable",
+   "ref": "A-H/asa-command-ref-A-H/crypto-a-to-crypto-ir-commands.html"
+  },
+  {
+   "re": "(?:no )?crypto ikev[12] enable \\S+",
+   "ref": "A-H/asa-command-ref-A-H/crypto-a-to-crypto-ir-commands.html"
+  },
+  {
+   "re": "(?:no )?crypto ikev2 policy \\S+",
+   "ref": "A-H/asa-command-ref-A-H/crypto-a-to-crypto-ir-commands.html"
+  },
+  {
+   "re": "no crypto ikev1 policy \\S+",
+   "ref": "A-H/asa-command-ref-A-H/crypto-a-to-crypto-ir-commands.html"
+  },
+  {
+   "re": " encryption aes-256",
+   "ref": "A-H/asa-command-ref-A-H/e-commands.html"
+  },
+  {
+   "re": " integrity sha256",
+   "ref": "I-R/asa-command-ref-I-R/int-ipu-commands.html"
+  },
+  {
+   "re": " group 14",
+   "ref": "A-H/asa-command-ref-A-H/m_g-h.html"
+  },
+  {
+   "re": " prf sha256",
+   "ref": "I-R/asa-command-ref-I-R/pr-pz-commands.html"
+  },
+  {
+   "re": " lifetime seconds 86400",
+   "ref": "I-R/asa-command-ref-I-R/m_l2-lof.html"
+  },
+  {
+   "re": "(?:no )?crypto ipsec ikev2 ipsec-proposal \\S+",
+   "ref": "A-H/asa-command-ref-A-H/crypto-a-to-crypto-ir-commands.html"
+  },
+  {
+   "re": " protocol esp (?:encryption aes-256|integrity sha-256)",
+   "ref": "I-R/asa-command-ref-I-R/pr-pz-commands.html"
+  },
+  {
+   "re": "(?:no )?crypto map \\S+ \\d+ set ikev2 ipsec-proposal \\S+",
+   "ref": "A-H/asa-command-ref-A-H/crypto-is-cz-commands.html"
+  },
+  {
+   "re": "(?:no )?crypto (?:map|dynamic-map) \\S+ \\d+ set pfs group14",
+   "ref": "A-H/asa-command-ref-A-H/crypto-is-cz-commands.html"
+  },
+  {
+   "re": "(?:no )?crypto (?:map|dynamic-map) \\S+ \\d+ set security-association lifetime seconds \\d+",
+   "ref": "A-H/asa-command-ref-A-H/crypto-is-cz-commands.html"
+  },
+  {
+   "re": "(?:no )?failover ipsec pre-shared-key(?: \\S+)?",
+   "ref": "A-H/asa-command-ref-A-H/m_fa-fd.html"
+  },
+  {
+   "re": "(?:no )?failover key(?: \\S+)?",
+   "ref": "A-H/asa-command-ref-A-H/m_fa-fd.html"
+  },
+  {
+   "re": "(?:no )?failover link(?: \\S+ \\S+)?",
+   "ref": "A-H/asa-command-ref-A-H/m_fa-fd.html"
+  },
+  {
+   "re": "failover interface ip \\S+ \\S+ \\S+ standby \\S+",
+   "ref": "A-H/asa-command-ref-A-H/m_fa-fd.html"
+  },
+  {
+   "re": "group-policy \\S+ attributes",
+   "ref": "A-H/asa-command-ref-A-H/m_g-h.html"
+  },
+  {
+   "re": "(?:no )?(?:http|telnet|ssh) \\S+ \\d+\\.\\d+\\.\\d+\\.\\d+ \\S+",
+   "ref": "A-H/asa-command-ref-A-H/m_g-h.html"
+  },
+  {
+   "re": "(?:no )?(?:http|telnet|ssh) [0-9a-f:]+/\\d+ \\S+",
+   "ref": "A-H/asa-command-ref-A-H/m_g-h.html"
+  },
+  {
+   "re": "http server idle-timeout \\d+",
+   "ref": "A-H/asa-command-ref-A-H/m_g-h.html"
+  },
+  {
+   "re": "(?:no )?icmp (?:permit|deny) any (?:unreachable )?\\S+",
+   "ref": "I-R/asa-command-ref-I-R/ia-inr-commands.html"
+  },
+  {
+   "re": "(?:no )?ip verify reverse-path interface \\S+",
+   "ref": "I-R/asa-command-ref-I-R/m_ipv-ir.html"
+  },
+  {
+   "re": "(?:no )?logging (?:enable|timestamp)",
+   "ref": "I-R/asa-command-ref-I-R/m_l2-lof.html"
+  },
+  {
+   "re": "(?:no )?logging host \\S+ \\S+ tcp/\\S+ secure",
+   "ref": "I-R/asa-command-ref-I-R/m_log-lz.html"
+  },
+  {
+   "re": "(?:no )?logging trap(?: \\w+)?",
+   "ref": "I-R/asa-command-ref-I-R/m_log-lz.html"
+  },
+  {
+   "re": "(?:no )?logging message \\d+",
+   "ref": "I-R/asa-command-ref-I-R/m_log-lz.html"
+  },
+  {
+   "re": "(?:no )?monitor-interface \\S+",
+   "ref": "I-R/asa-command-ref-I-R/m_mf-mz.html"
+  },
+  {
+   "re": "(?: (?:no )?|no )?nat (?:\\(\\S+(?: \\S+)?\\) )?(?:static|dynamic|source|after-auto|\\d+) .+",
+   "ref": "I-R/asa-command-ref-I-R/n-commands.html"
+  },
+  {
+   "re": "(?:no )?ntp server \\S+ source \\S+ prefer",
+   "ref": "I-R/asa-command-ref-I-R/n-commands.html"
+  },
+  {
+   "re": "(?:no )?object network \\S+",
+   "ref": "I-R/asa-command-ref-I-R/o-commands.html"
+  },
+  {
+   "re": "no object service \\S+",
+   "ref": "I-R/asa-command-ref-I-R/o-commands.html"
+  },
+  {
+   "re": "no object-group (?:network|service|icmp-type|protocol) \\S+",
+   "ref": "I-R/asa-command-ref-I-R/o-commands.html"
+  },
+  {
+   "re": "packet-tracer input \\S+ tcp \\S+ \\d+ \\S+ \\S+",
+   "ref": "I-R/asa-command-ref-I-R/pa-pn-commands.html"
+  },
+  {
+   "re": "(?:no )?password-policy minimum-(?:length|uppercase|lowercase|numeric|special) \\d+",
+   "ref": "I-R/asa-command-ref-I-R/pa-pn-commands.html"
+  },
+  {
+   "re": " (?:no )?secondary-authentication-server-group(?: \\S+)?",
+   "ref": "S/asa-command-ref-S/sa-shov-commands.html"
+  },
+  {
+   "re": "no snmp-server community \\S+",
+   "ref": "S/asa-command-ref-S/m_shox-sn.html"
+  },
+  {
+   "re": "snmp-server group \\S+ v3 priv",
+   "ref": "S/asa-command-ref-S/m_shox-sn.html"
+  },
+  {
+   "re": "snmp-server host \\S+ \\S+ version 3 \\S+",
+   "ref": "S/asa-command-ref-S/m_shox-sn.html"
+  },
+  {
+   "re": "(?:no )?snmp-server user \\S+ \\S+ v3(?: auth sha(?:256)? \\S+ priv aes 256 \\S+)?",
+   "ref": "S/asa-command-ref-S/m_shox-sn.html"
+  },
+  {
+   "re": " split-tunnel-policy (?:tunnelall|tunnelspecified)",
+   "ref": "S/asa-command-ref-S/so-st-commands.html"
+  },
+  {
+   "re": "(?:no )?ssh cipher encryption high",
+   "ref": "S/asa-command-ref-S/so-st-commands.html"
+  },
+  {
+   "re": "(?:no )?ssh key-exchange group(?: dh-group14-sha(?:1|256))?",
+   "ref": "S/asa-command-ref-S/so-st-commands.html"
+  },
+  {
+   "re": "(?:no )?ssh version 2",
+   "ref": "S/asa-command-ref-S/so-st-commands.html"
+  },
+  {
+   "re": "ssh timeout \\d+",
+   "ref": "S/asa-command-ref-S/so-st-commands.html"
+  },
+  {
+   "re": "(?:no )?ssl cipher tlsv1\\.2 high",
+   "ref": "S/asa-command-ref-S/so-st-commands.html"
+  },
+  {
+   "re": "(?:no )?ssl server-version tlsv1(?:\\.[12])?",
+   "ref": "S/asa-command-ref-S/so-st-commands.html"
+  },
+  {
+   "re": "(?:no )?ssl trust-point \\S+ \\S+",
+   "ref": "S/asa-command-ref-S/so-st-commands.html"
+  },
+  {
+   "re": "telnet timeout \\d+",
+   "ref": "T-Z/asa-command-ref-T-Z/m_ta-tk.html"
+  },
+  {
+   "re": "(?:no )?threat-detection basic-threat",
+   "ref": "T-Z/asa-command-ref-T-Z/m_ta-tk.html"
+  },
+  {
+   "re": "test aaa-server authentication \\S+ host \\S+ username \\S+ password \\S+",
+   "ref": "T-Z/asa-command-ref-T-Z/m_ta-tk.html"
+  },
+  {
+   "re": "tunnel-group \\S+ general-attributes",
+   "ref": "T-Z/asa-command-ref-T-Z/m_tl-tz.html"
+  },
+  {
+   "re": "username \\S+ password \\S+ privilege \\d+",
+   "ref": "T-Z/asa-command-ref-T-Z/u-commands.html"
+  },
+  {
+   "re": " (?:no )?vpn-filter value \\S+",
+   "ref": "T-Z/asa-command-ref-T-Z/v-commands.html"
+  },
+  {
+   "re": "show (?:access-list \\S+|aaa local user)",
+   "ref": "S/asa-command-ref-S/show-aa-to-show-asr-commands.html"
+  },
+  {
+   "re": "show crypto (?:ikev2 sa|ipsec sa)",
+   "ref": "S/asa-command-ref-S/show-cr-to-show-cz-commands.html"
+  },
+  {
+   "re": "show (?:failover|ip verify statistics)",
+   "ref": "S/asa-command-ref-S/show-f-to-show-ipu-commands.html"
+  },
+  {
+   "re": "show (?:logging|monitor-interface)",
+   "ref": "S/asa-command-ref-S/m_show_is-show_m.html"
+  },
+  {
+   "re": "show (?:nat|nat object \\S+|ntp associations)",
+   "ref": "S/asa-command-ref-S/m_show_n-show_o.html"
+  },
+  {
+   "re": "show running-config(?: [a-z0-9-]+){1,2}",
+   "ref": "S/asa-command-ref-S/m_show_p-show_r.html"
+  },
+  {
+   "re": "show (?:ssl|snmp-server user)",
+   "ref": "S/asa-command-ref-S/show-s-commands.html"
+  },
+  {
+   "re": "show threat-detection rate",
+   "ref": "S/asa-command-ref-S/show-t-commands.html"
+  },
+  {
+   "re": "show vpn-sessiondb detail anyconnect",
+   "ref": "S/asa-command-ref-S/m_show_u-show_z.html"
+  },
+  {
+   "re": "enable password \\S+",
+   "ref": "A-H/asa-command-ref-A-H/e-commands.html"
+  },
+  {
+   "re": "passwd \\S+",
+   "ref": "I-R/asa-command-ref-I-R/pa-pn-commands.html"
+  }
+ ]
+}

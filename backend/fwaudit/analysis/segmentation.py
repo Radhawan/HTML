@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from . import riskdb
 from .base import Context, Subject, module, short
-from .rules import SENSITIVE, is_any_any, report, why
+from .rules import SENSITIVE, icmp_only, is_any_any, report, why
 
 
-@module("segmentation", "SEG_INTERNAL_ANY", "SEG_DMZ_INTERNAL", "SEG_GUEST_INTERNAL", "SEG_MGMT_ACCESS", "SEG_VPN_BROAD", "SEG_INTRAZONE", "SEG_FLAT", "SEG_UNCLASSIFIED")
+@module("segmentation", "SEG_INTERNAL_ANY", "SEG_DMZ_INTERNAL", "SEG_GUEST_INTERNAL", "SEG_MGMT_ACCESS", "SEG_VPN_BROAD", "SEG_INTRAZONE", "SEG_FLAT", "SEG_UNCLASSIFIED", "SEG_IMPLICIT_ALLOW", "SEG_DMZ_DATA")
 def segmentation(ctx: Context) -> None:
     matrix: dict[tuple[str, str], dict] = {}
     for v in ctx.allow:
@@ -19,7 +19,7 @@ def segmentation(ctx: Context) -> None:
                 c["rules"].append(r.id)
                 c["any_service"] |= v.svc.is_any and not r.applications
                 c["any_any"] |= is_any_any(v)
-        if not v.internal or is_any_any(v):
+        if not v.internal or is_any_any(v) or icmp_only(v):
             continue                                       # any/any/any is reported by RULE_ANY_ANY
         sk, dk = v.src_kinds, v.dst_kinds - {"external"}
         limited = bool(r.applications)
@@ -27,6 +27,8 @@ def segmentation(ctx: Context) -> None:
         risky = riskdb.match(v.svc, {"admin"} | SENSITIVE)
         if "guest" in sk and dk & {"internal", "mgmt", "dmz"}:
             report(ctx, "SEG_GUEST_INTERNAL", v, .8 if wide or risky else .5, .7 if wide or risky else .4, why("imp_lateral", "xpl_direct", ""))
+        elif "dmz" in sk and dk & {"internal", "mgmt"} and risky and not wide and _app_link(v, risky):
+            report(ctx, "SEG_DMZ_DATA", v, .4, .3, why("imp_data_store", "xpl_chain", ""), params={"risky": short(f"{h.name} ({h.lo})" for h in risky)}, assurance="potential")
         elif "dmz" in sk and dk & {"internal", "mgmt"} and (wide or risky):
             report(ctx, "SEG_DMZ_INTERNAL", v, .8 if wide else .6, .6, why("imp_lateral", "xpl_chain", ""), params={"risky": short(f"{h.name} ({h.lo})" for h in risky) or "any"})
         elif "vpn" in sk and dk & {"internal", "mgmt", "dmz"} and (wide or v.dst.is_any):
@@ -36,7 +38,8 @@ def segmentation(ctx: Context) -> None:
                 report(ctx, "SEG_MGMT_ACCESS", v, .75, .45, why("imp_mgmt_takeover", "xpl_creds", ""))
         elif wide and "internal" in sk | dk:
             report(ctx, "SEG_INTERNAL_ANY", v, .6, .45, why("imp_lateral", "xpl_position", ""))
-    ctx.stats["zone_matrix"] = [{"src": s, "dst": d, "rules": c["rules"][:100], "count": len(c["rules"]), "any_service": c["any_service"], "any_any": c["any_any"]} for (s, d), c in matrix.items()]
+    implicit_allow(ctx, matrix)
+    ctx.stats["zone_matrix"] = [{"src": s, "dst": d, "rules": c["rules"][:100], "count": len(c["rules"]), "any_service": c["any_service"], "any_any": c["any_any"], "implicit": c.get("implicit", False)} for (s, d), c in matrix.items()]
     seen = {}
     names = [(i.scope, i.name) for i in ctx.cfg.interfaces if i.enabled] + [(z.scope, z.name) for z in ctx.cfg.zones]
     names += [(v.r.scope, z) for v in ctx.active for z in v.r.src_zones + v.r.dst_zones if z != "any"]
@@ -66,3 +69,29 @@ def segmentation(ctx: Context) -> None:
                     reasons=why("imp_lateral", "xpl_position", "exp_internal"), exposure_kind="exp_internal", assurance="potential", confidence=65)
     else:
         ctx.na(["SEG_FLAT"], "na_no_interfaces")
+
+
+def _app_link(v, risky) -> bool:
+    """A few servers that reach a few data servers on the data port: this is what a segmented application looks like."""
+    few = not v.src.is_any and not v.dst.is_any and v.src.size4 <= 16 and v.dst.size4 <= 16 and not v.src.atoms and not v.dst.atoms
+    return few and all("admin" not in h.cats and h.cats & {"database"} for h in risky) and v.svc.port_count(6) + v.svc.port_count(17) <= 4
+
+
+def implicit_allow(ctx: Context, matrix: dict) -> None:
+    """ASA: an interface without an access list permits everything towards lower security levels."""
+    if ctx.vendor != "cisco_asa":
+        ctx.na(["SEG_IMPLICIT_ALLOW"], "na_vendor", status="not_applicable")
+        return
+    for i in ctx.cfg.interfaces:
+        to = i.extra.get("implicit_to")
+        if not to:
+            continue
+        for d in to:
+            matrix.setdefault((i.name, d), {"rules": [], "any_service": True, "any_any": True})["implicit"] = True
+        kinds = {ctx.zones.classify(i.scope, d).kind for d in to}
+        src = ctx.zones.classify(i.scope, i.name).kind
+        inner = bool(kinds & {"internal", "mgmt", "dmz"})
+        ctx.add("SEG_IMPLICIT_ALLOW", Subject(type="interface", id=i.name, name=i.name, scope=i.scope, key=f"{i.scope}/{i.name}"), impact=.65 if inner else .5, exploit=.5 if src in ("guest", "dmz", "vpn") else .35,
+                exposure=.6 if src in ("guest", "dmz", "vpn") else .4, refs=[i.ref], params={"interface": i.name, "level": i.security_level, "targets": short(to, 20), "missing_acl": "acl_in" in i.extra},
+                reasons=why("imp_lateral" if inner else "imp_egress", "xpl_position", f"exp_{src}" if src in ("guest", "dmz", "vpn", "mgmt") else "exp_internal"),
+                exposure_kind=f"exp_{src}" if src in ("guest", "dmz", "vpn", "mgmt") else "exp_internal", src_zones=[i.name], dst_zones=to, confidence=93)

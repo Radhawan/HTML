@@ -28,6 +28,9 @@ def grp(name, *m):
 
 # (check, positive config, expected subject, negative config)
 CASES = [
+    ("SEG_DMZ_INTERNAL", conf(pol(1, "dmz", "lan", "web", "h1", "SSH")), "1", conf(pol(1, "dmz", "lan", "web", "h1", "MYSQL"))),
+    ("SEG_DMZ_DATA", conf(pol(1, "dmz", "lan", "web", "h1", "MYSQL")), "1", conf(pol(1, "dmz", "lan", "web", "lan-net", "MYSQL"))),
+    ("RULE_BROAD_ADDR", conf(pol(1, "lan", "dmz", "big", "web", "SSH")), "1", conf(pol(1, "lan", "dmz", "big", "web", "HTTPS"))),
     ("RULE_SVC_ANY", conf(pol(1, "wan1", "dmz", "all", "web", "ALL")), "1", conf(pol(1, "wan1", "dmz", "all", "web", "HTTPS"))),
     ("RULE_SRC_ANY", conf(pol(1, "lan", "dmz", "all", "web")), "1", conf(pol(1, "lan", "dmz", "lan-net", "web"))),
     ("RULE_DST_ANY", conf(pol(1, "lan", "dmz", "lan-net", "all")), "1", conf(pol(1, "lan", "wan1", "lan-net", "all"))),
@@ -103,6 +106,13 @@ def test_positive_and_negative(check, pos, subject, neg):
     if subject:
         assert subject in got
     assert not hits(audit(neg), check), "false positive"
+
+
+def test_database_access_from_a_whole_dmz_is_not_called_a_normal_design():
+    r = audit(conf(pol(1, "dmz", "lan", "all", "h1", "MYSQL"), pol(2, "dmz", "lan", "web", "h1", "MYSQL SSH")))
+    assert hits(r, "SEG_DMZ_INTERNAL") == ["1", "2"] and not hits(r, "SEG_DMZ_DATA")
+    r = audit(conf(pol(1, "dmz", "lan", "web", "h1", "MYSQL")))
+    assert next(f for f in r.findings if f.check_id == "SEG_DMZ_DATA").assurance == "potential"
 
 
 def test_overlap_with_weaker_inspection():

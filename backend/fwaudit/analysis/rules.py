@@ -50,6 +50,10 @@ def report(ctx: Context, check: str, v: RuleView, impact: float, exploit: float,
                    reasons=why_, exposure_kind=kind or code, confidence=conf, sensitivity=sensitivity(ctx, v), **kw)
 
 
+def icmp_only(v: RuleView) -> bool:
+    return v.svc.icmp_only
+
+
 def is_any_any(v: RuleView) -> bool:
     return v.src.is_any and v.dst.is_any and v.svc.is_any and not v.r.applications and not v.r.users
 
@@ -64,6 +68,11 @@ def access(ctx: Context) -> None:
         anyany = is_any_any(v)
         inbound, outbound = v.inbound, v.outbound
         limited = bool(r.applications or r.users)
+        if icmp_only(v):
+            # ping to many addresses is reconnaissance, not access: one finding describes it completely
+            if inbound and any(s == (0, 65535) for p in (1, 58) for s, _ in v.svc.get(p) or ()):
+                report(ctx, "RULE_ICMP_INBOUND", v, .25, .4, why("imp_recon", "xpl_direct", ""))
+            continue
         if anyany and not (outbound and r.dst_zones != ["any"]):
             inb = inbound
             report(ctx, "RULE_ANY_ANY", v, 1.0 if inb else .85, .95 if inb else .7, why("imp_full_access", "xpl_direct", ""))
@@ -73,11 +82,13 @@ def access(ctx: Context) -> None:
             report(ctx, "RULE_SVC_ANY", v, .9, .8, why("imp_full_access", "xpl_direct", ""))
         if not anyany and v.dst.is_any and not outbound:
             report(ctx, "RULE_DST_ANY", v, .75 if inbound else .5, .6 if inbound else .4, why("imp_lateral", "xpl_direct" if inbound else "xpl_position", ""))
-        if not anyany and v.src.is_any and not inbound and not limited:
+        if not anyany and v.src.is_any and not inbound and not limited and v.src_kinds != {"external"}:
             report(ctx, "RULE_SRC_ANY", v, .3, .25, why("imp_policy_loose", "xpl_position", ""))
         broad = []
         lim = ctx.p.broad_addresses
-        if not v.src.is_any and v.src.size4 > lim and not outbound:
+        # many users of an ordinary service on a few servers is normal; administration or data ports are not ordinary
+        few = not inbound and not v.dst.is_any and v.dst.size4 <= 16 and not v.svc.is_any and not riskdb.is_wide(v.svc, 16) and not riskdb.match(v.svc, {"admin", "cleartext"} | SENSITIVE)
+        if not v.src.is_any and v.src.size4 > lim and not outbound and not few:
             broad.append(("src", v.src.size4))
         if not v.dst.is_any and v.dst.size4 > lim and not outbound:
             broad.append(("dst", v.dst.size4))
@@ -109,7 +120,7 @@ def access(ctx: Context) -> None:
             imp = max(h.impact for h in clear)
             report(ctx, "RULE_CLEARTEXT", v, imp * (.8 if not inbound else 1), .35, why("imp_traffic_exposure", "xpl_position", ""),
                    params={"risky": short(f"{h.name} ({h.lo})" for h in clear)}, zone_based=False)
-        if inbound and not v.svc.is_any:
+        if inbound and not v.svc.is_any:                       # mixed service with an ICMP part
             icmp = v.svc.get(1)
             if icmp and any(s == (0, 65535) for s, _ in icmp):
                 report(ctx, "RULE_ICMP_INBOUND", v, .25, .4, why("imp_recon", "xpl_direct", ""))
@@ -155,7 +166,7 @@ def visibility(ctx: Context) -> None:
                     params={"count": len(vs), "rules": short((v.r.id for v in vs), 40)}, reasons=why("imp_visibility", "xpl_none", "exp_device"),
                     exposure_kind="exp_device", confidence=90 if all(v.r.log_origin.value == "explicit" for v in vs) else 80)
     if ctx.vendor == "cisco_asa":
-        ctx.na(["RULE_LOG_PARTIAL", "RULE_DENY_NO_LOG"], "na_vendor", status="not_applicable")
+        ctx.na(["RULE_NO_LOG", "RULE_LOG_PARTIAL"], "na_asa_conn_log", status="not_applicable")
         ctx.na(["RULE_NO_INSPECTION", "RULE_PARTIAL_INSPECTION", "RULE_WEAK_PROFILE", "RULE_NO_TLS_INSPECTION"], "na_asa_inspection")
         return
     for v in ctx.allow:
@@ -216,7 +227,7 @@ def hygiene(ctx: Context) -> None:
         if not r.enabled:
             disabled.append(v)
             continue
-        if not r.name and not r.comment:
+        if not r.name and not r.comment and ctx.vendor != "cisco_asa":
             unnamed.append(v)
         s = ctx.schedule(r)
         if ctx.schedule_expired(r):
@@ -247,6 +258,8 @@ def hygiene(ctx: Context) -> None:
         if r.action == "allow" and (r.src_negate or r.dst_negate or r.service_negate):
             sides = [n for n, x in (("src", r.src_negate), ("dst", r.dst_negate), ("service", r.service_negate)) if x]
             report(ctx, "RULE_NEGATED", v, .35, .3, why("imp_policy_loose", "xpl_position", ""), params={"sides": sides}, assurance="potential", zone_based=False)
+    if ctx.vendor == "cisco_asa":
+        ctx.na(["RULE_NO_NAME"], "na_vendor", status="not_applicable")
     if unnamed:
         ctx.add("RULE_NO_NAME", ruleset, impact=.1, exploit=0, exposure=.1, refs=[v.r.ref for v in unnamed[:10]], related=[(ctx.rule_subject(v.r), None) for v in unnamed],
                 params={"count": len(unnamed), "rules": short((v.r.id for v in unnamed), 40)}, reasons=why("imp_hygiene", "xpl_none", "exp_none"), exposure_kind="exp_none")

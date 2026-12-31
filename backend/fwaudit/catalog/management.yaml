@@ -2,7 +2,7 @@ MGMT_EXPOSED:
   map: ["800-53:AC-17", "800-53:SC-7(5)", "800-53:AC-6", "CSF:PR.AA-05", "CIS:12.3", "CIS:4.6", "ATT:T1133", "ATT:T1190", "ATT:T1110", "ATT:M1035"]
   en:
     t: Firewall administration is reachable on external interface {interface}
-    w: "Interface {interface} accepts {protocols}. It is classified as external because of {evidence}. Permitted sources are {sources}. {restricted?Access is limited to listed addresses.|No source restriction applies to every administrator account.} Administrators without a source restriction: {admins}. Local-in policies that may reduce the exposure: {local_in}."
+    w: "Interface {interface} accepts {protocols}. It is classified as external because of this evidence: {evidence_code:t} ({evidence}). Permitted sources are {sources}. {restricted?Access is limited to listed addresses.|No source restriction applies to every administrator account.} Administrators without a source restriction: {admins}. Local-in policies that may reduce the exposure: {local_in}."
     y: The administration interface controls every rule on the device. Login pages of firewalls are scanned constantly, and flaws in them have been used for mass attacks.
     a: An attacker finds the login page, uses a leaked password or a new vulnerability, creates an administrator account and opens the network.
     b: Full loss of the perimeter, and of every network that relies on it.
@@ -12,7 +12,7 @@ MGMT_EXPOSED:
     o: High if you are connected through this interface, because you will lose access. Prepare a second path before the change.
   ar:
     t: إدارة الجدار الناري متاحة على الواجهة الخارجية {interface}
-    w: "تقبل الواجهة {interface} البروتوكولات {protocols}، وصُنفت خارجية بناءً على {evidence}. المصادر المسموحة هي {sources}. {restricted?الوصول مقصور على عناوين محددة.|لا يوجد تقييد للمصدر يشمل كل حسابات الإدارة.} المسؤولون دون تقييد للمصدر: {admins}. سياسات local-in التي قد تقلل الانكشاف: {local_in}."
+    w: "تقبل الواجهة {interface} البروتوكولات {protocols}، وصُنفت خارجية بناءً على: {evidence_code:t} ({evidence}). المصادر المسموحة هي {sources}. {restricted?الوصول مقصور على عناوين محددة.|لا يوجد تقييد للمصدر يشمل كل حسابات الإدارة.} المسؤولون دون تقييد للمصدر: {admins}. سياسات local-in التي قد تقلل الانكشاف: {local_in}."
     y: تتحكم واجهة الإدارة بكل قاعدة على الجهاز. وصفحات دخول الجدران النارية تُفحص باستمرار، واستُخدمت ثغراتها في هجمات واسعة.
     a: يعثر المهاجم على صفحة الدخول، ويستخدم كلمة مرور مسربة أو ثغرة جديدة، ثم ينشئ حساب مسؤول ويفتح الشبكة.
     b: فقدان كامل للحماية الطرفية ولكل شبكة تعتمد عليها.
@@ -238,7 +238,7 @@ MGMT_LOCKOUT:
   map: ["800-53:AC-7", "CSF:PR.AA-03", "ATT:T1110", "ATT:M1036"]
   en:
     t: Protection against password guessing is weak
-    w: "The device locks an account after {threshold} failed logins (0 means never) for {seconds} seconds."
+    w: "The device locks an account after {threshold} failed logins (0 means never).{has_seconds? The lockout lasts {seconds} seconds.|}"
     y: Many attempts are possible in a short time.
     a: An automated tool tries thousands of passwords per hour.
     b: Higher chance of a successful guess.
@@ -247,7 +247,7 @@ MGMT_LOCKOUT:
     o: Low.
   ar:
     t: الحماية من تخمين كلمات المرور ضعيفة
-    w: "يقفل الجهاز الحساب بعد {threshold} محاولات فاشلة (صفر يعني أبداً) لمدة {seconds} ثانية."
+    w: "يقفل الجهاز الحساب بعد {threshold} محاولات فاشلة (صفر يعني أبداً).{has_seconds? مدة القفل {seconds} ثانية.|}"
     y: يمكن إجراء محاولات كثيرة في وقت قصير.
     a: تجرب أداة آلية آلاف كلمات المرور في الساعة.
     b: احتمال أكبر لنجاح التخمين.
@@ -337,7 +337,7 @@ MGMT_SNMP:
   map: ["800-53:SC-8", "800-53:IA-5", "800-53:CM-7", "CSF:PR.DS-02", "CIS:4.6", "CIS:12.3", "ATT:T1602.001", "ATT:T1040", "ATT:M1041"]
   en:
     t: SNMP access {name} is weakly protected
-    w: "{name} uses SNMP {version}. Permitted managers: {hosts}. {weak_name?The community string is a well-known default value.|} {write?Write access is enabled.|} Security level for version 3: {level}."
+    w: "{name} uses SNMP {version}. Permitted managers: {hosts}. {weak_name?The community string is a well-known default value.|} {write?Write access is enabled.|}{v3? Security level for version 3: {level}.|}"
     y: SNMP versions 1 and 2c send the community string in clear text. Version 3 protects data only with authentication and privacy enabled.
     a: An attacker reads routes, interfaces and connections of the firewall and plans the next steps with them.
     b: Disclosure of network structure, and possible configuration change when write access exists.
@@ -346,7 +346,7 @@ MGMT_SNMP:
     o: Low to medium. Monitoring needs the new settings.
   ar:
     t: وصول SNMP باسم {name} ضعيف الحماية
-    w: "يستخدم {name} بروتوكول SNMP {version}. خوادم الإدارة المسموحة: {hosts}. {weak_name?نص المجتمع قيمة افتراضية معروفة.|} {write?صلاحية الكتابة مفعّلة.|} مستوى الأمان للإصدار الثالث: {level}."
+    w: "يستخدم {name} بروتوكول SNMP {version}. خوادم الإدارة المسموحة: {hosts}. {weak_name?نص المجتمع قيمة افتراضية معروفة.|} {write?صلاحية الكتابة مفعّلة.|}{v3? مستوى الأمان للإصدار الثالث: {level}.|}"
     y: يرسل SNMP بإصداريه 1 و2c نص المجتمع كنص واضح، ولا يحمي الإصدار الثالث البيانات إلا مع تفعيل المصادقة والتشفير.
     a: يقرأ المهاجم مسارات الجدار الناري وواجهاته واتصالاته ويخطط بها للخطوات التالية.
     b: كشف بنية الشبكة، واحتمال تغيير الإعدادات عند وجود صلاحية الكتابة.

@@ -7,7 +7,7 @@ PAN-OS  : security rules use the pre-NAT address and the post-NAT zone.
 from __future__ import annotations
 
 from ..model import NatRule
-from ..sets import ServiceSet, cidr_range, fmt_ports, iv_overlap, iv_size, norm
+from ..sets import ServiceSet, cidr_range, fmt_ports, iv_overlap, iv_size, iv_subset, norm
 from . import riskdb
 from .base import Context, RuleView, Subject, module, short
 from .rules import SENSITIVE, base_params, sensitivity, why
@@ -37,6 +37,9 @@ def link_policies(ctx: Context) -> dict[str, list[tuple[RuleView, ServiceSet]]]:
         for v in ctx.allow:
             if v.r.scope != n.scope or v.empty:
                 continue
+            # tables that name interfaces or zones: the rule must accept traffic from the side that uses the translation
+            if not n.referenced_as_object and "any" not in n.src_zones + v.r.src_zones and not set(n.src_zones) & set(v.r.src_zones):
+                continue
             if n.referenced_as_object:
                 if n not in v.vips:
                     continue
@@ -55,14 +58,14 @@ def link_policies(ctx: Context) -> dict[str, list[tuple[RuleView, ServiceSet]]]:
                     continue
                 ps = port_set(n, True)
                 eff = v.svc if ps is None else v.svc.intersect(ps)
-            if not eff.empty:
+            if not eff.empty and not eff.icmp_only:
                 got.append((v, eff))
         out[n.key] = got
     return out
 
 
 @module("nat", "NAT_FULL_HOST", "NAT_EXPOSED_ADMIN", "NAT_EXPOSED_SENSITIVE", "NAT_NO_PORT_RESTRICTION", "NAT_FIREWALL_SELF", "NAT_INBOUND_SNAT",
-        "NAT_UNUSED", "NAT_OVERLAP", "NAT_SHADOWED")
+        "NAT_UNUSED", "NAT_OVERLAP", "NAT_SHADOWED", "NAT_WRONG_ADDRESS")
 def nat(ctx: Context) -> None:
     dn = [n for n in ctx.cfg.nat_rules if n.kind in ("dnat", "static") and n.enabled]
     own_ips = {}
@@ -80,7 +83,7 @@ def nat(ctx: Context) -> None:
         P = {"nat": n.name or n.id, "external": n.external or "-", "mapped": n.mapped or "-", "ext_ports": fmt_ports(n.ext_ports) or "any",
              "mapped_ports": fmt_ports(n.mapped_ports) or "any", "ext_if": short(n.src_zones)}
         if not pol:
-            if n.kind == "dnat" and n.name not in ctx.cfg.other_refs and ctx.cfg.refs_complete:
+            if n.kind == "dnat" and (n.referenced_as_object and n.name not in ctx.cfg.other_refs or not n.referenced_as_object and n.mapped_v4 and not _implicit(ctx, n)) and ctx.cfg.refs_complete:
                 unused.append(n)
         for v, eff in pol:
             if "external" not in v.src_kinds:
@@ -143,6 +146,8 @@ def nat(ctx: Context) -> None:
         sets = [(n, ctx.res.addresses(n.scope, n.orig_src), ctx.res.addresses(n.scope, n.orig_dst), ctx.res.services(n.scope, n.orig_service)) for n in lst]
         for j, (n, s, d, sv) in enumerate(sets):
             for a, s2, d2, sv2 in sets[:j]:
+                if a.kind == n.kind == "static" and not iv_subset(norm(n.mapped_v4), norm(a.mapped_v4)):
+                    continue                               # works in the other direction for its own real address
                 if ("any" in a.src_zones or set(n.src_zones) <= set(a.src_zones)) and ("any" in a.dst_zones or set(n.dst_zones) <= set(a.dst_zones)) \
                         and s2.covers(s) and d2.covers(d) and sv2.covers(sv) and not s.empty:
                     ctx.add("NAT_SHADOWED", subject(n), impact=.35, exploit=.1, exposure=.3, refs=[n.ref], related=[(subject(a), a.ref)], exposure_kind="exp_unknown",
@@ -152,4 +157,45 @@ def nat(ctx: Context) -> None:
     if not ctx.cfg.nat_rules:
         ctx.na(["NAT_FULL_HOST", "NAT_EXPOSED_ADMIN", "NAT_EXPOSED_SENSITIVE", "NAT_NO_PORT_RESTRICTION", "NAT_FIREWALL_SELF", "NAT_INBOUND_SNAT", "NAT_UNUSED", "NAT_OVERLAP",
                 "NAT_SHADOWED"], "na_no_nat", status="not_applicable")
+    if ctx.vendor in ("cisco_asa", "panos"):
+        wrong_address(ctx, dn)
+    else:
+        ctx.na(["NAT_WRONG_ADDRESS"], "na_vendor", status="not_applicable")
+
+
+def _implicit(ctx: Context, n: NatRule) -> bool:
+    """ASA: traffic towards a lower security level is allowed without any rule."""
+    return any(i.extra.get("implicit_to") for i in ctx.cfg.interfaces if i.name in n.src_zones or "any" in n.src_zones)
+
+
+def wrong_address(ctx: Context, dn: list[NatRule]) -> None:
+    """A rule that names the side of a translation which the vendor does not use in security rules never matches.
+    ASA wants the real address, PAN-OS the address before NAT."""
+    asa = ctx.vendor == "cisco_asa"
+    pairs = [(n, norm(n.ext_v4), norm(n.mapped_v4)) for n in dn if n.ext_v4 and n.mapped_v4]
+    pairs = [(n, e, m) for n, e, m in pairs if not iv_overlap(e, m)]
+    if not pairs:
+        return
+    right = norm([r for _, e, m in pairs for r in (m if asa else e)])
+    for v in ctx.active:
+        if v.empty or v.dst.atoms or v.dst.v6 or not v.dst.v4 or v.r.dst_negate or iv_overlap(v.dst.v4, right):
+            continue
+        for n, e, m in pairs:
+            wrong = e if asa else m
+            if v.r.scope != n.scope or not iv_subset(v.dst.v4, wrong):
+                continue
+            if "any" not in n.src_zones + v.r.src_zones and not set(v.r.src_zones) <= set(n.src_zones):
+                continue
+            if n.port_forward:
+                ps = port_set(n, not asa)
+                if ps is None or not ps.covers(v.svc):
+                    continue
+            if not asa and v.src_kinds != {"external"}:
+                continue                                       # inside a private network the address may be reached directly
+            deny = v.r.action == "deny"
+            ctx.add("NAT_WRONG_ADDRESS", ctx.rule_subject(v.r), impact=.65 if deny else .35, exploit=.4 if deny else .1, exposure=.7 if deny else .3, refs=[v.r.ref], related=[(subject(n), n.ref)], view=v,
+                    params=base_params(v, ctx) | {"nat": n.name or n.id, "used": n.external if asa else n.mapped, "needed": n.mapped if asa else n.external, "deny": deny},
+                    reasons=why("imp_policy_failure", "xpl_direct" if deny else "xpl_none", "exp_internet" if deny and "external" in v.src_kinds else "exp_unknown"),
+                    exposure_kind="exp_internet" if deny and "external" in v.src_kinds else "exp_unknown", confidence=92 if asa else 80, assurance="confirmed" if asa else "potential")
+            break
 

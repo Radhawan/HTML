@@ -263,6 +263,10 @@ class ServiceSet:
     def empty(self) -> bool:
         return not self.rest and not self.atoms and not any(r for _, r in self.protos)
 
+    @property
+    def icmp_only(self) -> bool:
+        return not self.empty and not self.rest and not self.atoms and all(p in (1, 58) for p, r in self.protos if r)
+
     def covers(self, o: "ServiceSet") -> bool:
         if self.is_any:
             return True

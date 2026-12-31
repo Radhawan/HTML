@@ -59,7 +59,7 @@ def access(ctx: Context) -> None:
             protos = sorted({m.protocol for m in admin})
             ctx.add("MGMT_EXPOSED", sj, impact=1.0, exploit=.9 if {"telnet", "http"} & set(protos) else .8, exposure=e, mitigation=mit, refs=[m.ref for m in admin[:3]],
                     context=[ifs[scope, itf].ref if (scope, itf) in ifs else None],
-                    params={"interface": itf, "protocols": short(p + (f"/{next((m.port for m in admin if m.protocol == p), None) or ''}").rstrip("/") for p in protos), "evidence": short(x["detail"] for x in kind.evidence),
+                    params={"interface": itf, "protocols": short(p + (f"/{next((m.port for m in admin if m.protocol == p), None) or ''}").rstrip("/") for p in protos), "evidence": short(x["detail"] for x in kind.evidence), "evidence_code": [x["code"] for x in kind.evidence],
                             "admins": short(open_admins) or "-", "restricted": restricted and not wide, "sources": short(src) or ("trusted hosts" if hosts_restrict else "any"), "local_in": short(p["id"] for p in blocks) or "-"},
                     reasons=why("imp_mgmt_takeover", "xpl_creds", code, itf, why_m), exposure_kind=code, confidence=min(97, max(60, kind.confidence)), assurance="confirmed" if kind.confidence >= 75 and not blocks else "potential", **z)
         for check, proto, imp in (("MGMT_TELNET", "telnet", .85), ("MGMT_HTTP", "http", .7)):
@@ -78,11 +78,11 @@ def access(ctx: Context) -> None:
                             reasons=why("imp_recon" if proto == "ping" else "imp_attack_surface", "xpl_chain", "exp_internet"), exposure_kind="exp_internet", **z)
 
 
-@module("management", "MGMT_NO_TRUSTED_HOSTS", "MGMT_NO_MFA", "MGMT_SUPERUSERS", "MGMT_DEFAULT_ADMIN", "MGMT_API_UNRESTRICTED")
+@module("management", "MGMT_NO_TRUSTED_HOSTS", "MGMT_NO_MFA", "MGMT_SUPERUSERS", "MGMT_DEFAULT_ADMIN", "MGMT_API_UNRESTRICTED", "MGMT_SHARED_LOGIN", "MGMT_NO_PASSWORD", "MGMT_FACTORY_PASSWORD")
 def admins(ctx: Context) -> None:
     cfg = ctx.cfg
     if "admins" not in cfg.capabilities:
-        ctx.na(["MGMT_NO_TRUSTED_HOSTS", "MGMT_NO_MFA", "MGMT_SUPERUSERS", "MGMT_DEFAULT_ADMIN", "MGMT_API_UNRESTRICTED"], "na_no_admins")
+        ctx.na(["MGMT_NO_TRUSTED_HOSTS", "MGMT_NO_MFA", "MGMT_SUPERUSERS", "MGMT_DEFAULT_ADMIN", "MGMT_API_UNRESTRICTED", "MGMT_SHARED_LOGIN", "MGMT_NO_PASSWORD", "MGMT_FACTORY_PASSWORD"], "na_no_admins")
         return
     ext = any(ctx.zones.classify(m.scope, m.interface).kind == "external" and m.protocol in ("https", "ssh", "http", "telnet") for m in cfg.mgmt_access)
     human = [a for a in cfg.admins if a.enabled and not a.api]
@@ -105,7 +105,28 @@ def admins(ctx: Context) -> None:
     su = [a for a in human if a.superuser]
     if len(su) > ctx.p.max_superusers:
         grp("MGMT_SUPERUSERS", su, .4, .25, "imp_mgmt_takeover", params={"limit": ctx.p.max_superusers}, assurance="potential")
-    grp("MGMT_DEFAULT_ADMIN", [a for a in human if a.name == "admin" and not a.remote_auth], .3, .3, "imp_mgmt_takeover")
+    shared, nopw = cfg.setting("mgmt.shared_login"), cfg.setting("mgmt.no_password_accounts")
+    if not shared.known:
+        ctx.na(["MGMT_SHARED_LOGIN"], "na_vendor", status="not_applicable")
+    elif shared.value:
+        net = [x for x in shared.value if x in ("http", "telnet")]
+        ctx.add("MGMT_SHARED_LOGIN", DEVICE, impact=.7 if net else .4, exploit=.5 if net else .2, exposure=(e if net else .2), refs=[shared.ref], params={"methods": [f"login_{x}" for x in shared.value], "origin": shared.origin.value},
+                reasons=why("imp_mgmt_takeover", "xpl_creds", code if net else "exp_local"), exposure_kind=code if net else "exp_local", confidence=90)
+    if not nopw.known:
+        ctx.na(["MGMT_NO_PASSWORD"], "na_setting")
+    elif nopw.value:
+        grp("MGMT_NO_PASSWORD", [a for a in human if a.name in nopw.value] or [], 1.0, .9, "imp_mgmt_takeover", exposure=1.0 if ext else .6)
+    fac = cfg.setting("mgmt.factory_password")
+    if not fac.known:
+        ctx.na(["MGMT_FACTORY_PASSWORD"], "na_setting")
+    elif fac.value:
+        inuse = set(fac.value) & {f"login_{x}" for x in shared.value or []} or "login_enable" in fac.value
+        ctx.add("MGMT_FACTORY_PASSWORD", DEVICE, impact=.9, exploit=.75 if inuse else .3, exposure=(e if inuse else .2), refs=[fac.ref], params={"methods": list(fac.value)},
+                reasons=why("imp_mgmt_takeover", "xpl_direct" if inuse else "xpl_chain", code), exposure_kind=code, confidence=95)
+    if ctx.vendor == "cisco_asa":
+        ctx.na(["MGMT_DEFAULT_ADMIN"], "na_vendor", status="not_applicable")
+    else:
+        grp("MGMT_DEFAULT_ADMIN", [a for a in human if a.name == "admin" and not a.remote_auth], .3, .3, "imp_mgmt_takeover")
     grp("MGMT_API_UNRESTRICTED", [a for a in cfg.admins if a.api and a.enabled and not a.trusted_hosts], .7, .45, "imp_mgmt_takeover")
 
 
@@ -132,7 +153,7 @@ def hardening(ctx: Context) -> None:
         t, d = s("mgmt.lockout_threshold"), s("mgmt.lockout_seconds")
         weak_d = d.known and d.origin is Origin.explicit and d.value < 60
         if t.value == 0 or t.value > 10 or weak_d:
-            device(ctx, "MGMT_LOCKOUT", t if not weak_d else d, impact=.45, exploit=.45, params={"threshold": t.value, "seconds": d.value if d.known else "-"}, reasons=why("imp_mgmt_takeover", "xpl_creds", "exp_device"))
+            device(ctx, "MGMT_LOCKOUT", t if not weak_d else d, impact=.45, exploit=.45, params={"threshold": t.value, "seconds": d.value if d.known else "-", "has_seconds": d.known}, reasons=why("imp_mgmt_takeover", "xpl_creds", "exp_device"))
     if need("MGMT_WEAK_TLS", "mgmt.tls_versions"):
         t = s("mgmt.tls_versions")
         old = [x for x in str(t.value).lower().replace("tlsv", "tls").split() if x in ("tls1-0", "tls1-1", "sslv3", "ssl3", "tls1", "tls1.0", "tls1.1", "sslv2")]
@@ -145,7 +166,7 @@ def hardening(ctx: Context) -> None:
     if need("MGMT_WEAK_CRYPTO", "mgmt.strong_crypto"):
         t = s("mgmt.strong_crypto")
         if t.value in ("disable", False):
-            device(ctx, "MGMT_WEAK_CRYPTO", t, impact=.6, exploit=.4, params={"value": str(t.value)}, reasons=why("imp_crypto", "xpl_position", "exp_device"))
+            device(ctx, "MGMT_WEAK_CRYPTO", t, impact=.6, exploit=.4, params={"value": short(s("mgmt.weak_crypto_items").value or []) or str(t.value)}, reasons=why("imp_crypto", "xpl_position", "exp_device"))
     if need("MGMT_BANNER", "mgmt.login_banner"):
         t = s("mgmt.login_banner")
         if t.value in ("disable", False, ""):
@@ -157,11 +178,11 @@ def hardening(ctx: Context) -> None:
             continue
         imp = .55 + (.2 if x.weak_name else 0) + (.2 if x.write else 0)
         ctx.add("MGMT_SNMP", Subject(type="snmp", id=x.name, name=x.name, key=f"snmp:{x.name}"), impact=min(1, imp), exploit=.65 if x.weak_name else .4, exposure=.35 if x.hosts else .6, refs=[x.ref],
-                params={"name": x.name, "version": x.version, "hosts": short(x.hosts) or "any", "weak_name": x.weak_name, "write": x.write, "level": x.security or "-", "state": "v3weak" if weak3 else "legacy"},
+                params={"name": x.name, "version": x.version, "hosts": short(x.hosts) or "any", "weak_name": x.weak_name, "write": x.write, "level": x.security or "-", "v3": bool(x.security), "state": "v3weak" if weak3 else "legacy"},
                 reasons=why("imp_recon", "xpl_direct" if x.weak_name else "xpl_position", "exp_internal" if x.hosts else "exp_unknown"), exposure_kind="exp_internal" if x.hosts else "exp_unknown")
 
 
-@module("system", "SYS_EOS", "SYS_AUTOINSTALL", "SYS_ANTISPOOF", "SYS_ASYMROUTE", "SYS_NO_DOS", "SYS_NTP")
+@module("system", "SYS_EOS", "SYS_AUTOINSTALL", "SYS_ANTISPOOF", "SYS_ASYMROUTE", "SYS_NO_DOS", "SYS_NTP", "SYS_THREAT_DETECTION")
 def system(ctx: Context) -> None:
     cfg = ctx.cfg
     vt = cfg.device.version_tuple
@@ -189,6 +210,8 @@ def system(ctx: Context) -> None:
         bad = [i for i in cfg.interfaces if i.enabled and i.extra.get("src_check") == "disable"]
         for i in bad:
             ext = ctx.zones.classify(i.scope, i.name).kind == "external"
+            if ctx.vendor == "cisco_asa" and not ext:
+                continue                                   # off by default everywhere; it matters most at the edge
             ctx.add("SYS_ANTISPOOF", Subject(type="interface", id=i.name, name=i.name, scope=i.scope, key=f"{i.scope}/{i.name}"), impact=.5, exploit=.4, exposure=.7 if ext else .4, refs=[i.ref], params={"interface": i.name, "origin": i.extra.get("src_check_origin", "explicit")},
                     reasons=why("imp_policy_failure", "xpl_position", "exp_internet" if ext else "exp_internal"), exposure_kind="exp_internet" if ext else "exp_internal", src_zones=[i.name], confidence=90)
     else:
@@ -202,8 +225,13 @@ def system(ctx: Context) -> None:
         miss = [i for i in wan if i.name not in have and "any" not in have and (i.zone or "") not in have]
         if miss:
             ctx.add("SYS_NO_DOS", DEVICE, impact=.3, exploit=.3, exposure=.5, refs=[i.ref for i in miss[:4]], params={"interfaces": short(i.name for i in miss)}, reasons=why("imp_availability", "xpl_direct", "exp_internet"), exposure_kind="exp_internet", confidence=85)
-    elif cfg.device.vendor != "fortios":
-        ctx.na(["SYS_NO_DOS"], "na_vendor", status="not_applicable")
+    elif cfg.device.vendor == "cisco_asa":
+        ctx.na(["SYS_NO_DOS"], "na_asa_conn_limits")
+    td = cfg.setting("sys.basic_threat_detection")
+    if not td.known:
+        ctx.na(["SYS_THREAT_DETECTION"], "na_vendor", status="not_applicable")
+    elif not td.value:
+        device(ctx, "SYS_THREAT_DETECTION", td, impact=.3, exploit=.1, reasons=why("imp_visibility", "xpl_none", "exp_device"))
     n = cfg.setting("sys.ntp")
     if n.known:
         if not n.value:

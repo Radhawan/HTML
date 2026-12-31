@@ -91,7 +91,7 @@ RULE_BROAD_ADDR:
     s: ["Check from the logs which subnets appear in rule {rule}.", "Create objects for those subnets.", "Replace the broad object in the rule."]
   ar:
     t: القاعدة {rule} تغطي نطاق عناوين كبيراً جداً
-    w: "القاعدة {rule} ({rule_name}) تستخدم {sides:t} يغطي {count} عنوان IPv4، بينما الحد المضبوط للقاعدة المحددة هو {limit}."
+    w: "في القاعدة {rule} ({rule_name}) يغطي {sides:t} {count} عنوان IPv4، بينما الحد المضبوط للقاعدة المحددة هو {limit}."
     y: نطاق بهذا الحجم يضم عادة شبكات بمستويات ثقة مختلفة، فتمنح القاعدة وصولاً يتجاوز أي حاجة عمل واحدة.
     a: أي جهاز مخترق داخل النطاق يستطيع استخدام القاعدة، رغم أن من يحتاجها عدد قليل من الأجهزة.
     b: اتساع نطاق الضرر عند حدوث اختراق داخلي.

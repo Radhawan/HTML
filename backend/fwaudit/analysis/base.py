@@ -187,6 +187,10 @@ class Context:
         return out
 
     @cached_property
+    def rule_ids(self) -> dict[str, str]:
+        return {r.key: r.id for r in self.cfg.rules}
+
+    @cached_property
     def active(self) -> list[RuleView]:
         return [v for v in self.views if v.r.enabled]
 
@@ -277,7 +281,7 @@ class Context:
         f = Finding(check_id=check, module=self._current[0], category=spec.category, assurance=assurance, severity=sc.severity,
                     score=sc.technical, business_score=sc.business, priority=priority(sc.severity, sc.business), confidence=confidence,
                     exposure=exposure_kind, factors=[x.model_dump() for x in sc.factors], subject=subject, related=rel,
-                    params=params or {}, evidence=ev, rule=self.rule_snapshot(view) if view else None,
+                    params=(params or {}) | {"_v": self.vendor}, evidence=ev, rule=self.rule_snapshot(view) if view else None,
                     src_zones=src_zones if src_zones is not None else (view.r.src_zones if view else []),
                     dst_zones=dst_zones if dst_zones is not None else (view.r.dst_zones if view else []))
         ident = subject.key or f"{subject.scope}/{subject.type}/{subject.id or subject.name}"

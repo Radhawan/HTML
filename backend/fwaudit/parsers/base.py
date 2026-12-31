@@ -113,8 +113,9 @@ def decode(raw: bytes) -> SourceText:
 
 def registry() -> list[Parser]:
     """Add a vendor here; nothing else in the engine has to change."""
+    from .cisco_asa.parser import ASAParser
     from .fortios.parser import FortiOSParser
-    return [FortiOSParser()]
+    return [FortiOSParser(), ASAParser()]
 
 
 def get_parser(vendor: str) -> Parser:
